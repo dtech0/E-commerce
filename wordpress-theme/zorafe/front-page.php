@@ -674,32 +674,29 @@ $social_posts = array(
         </div>
 
         <div class="relative z-10 mx-auto max-w-4xl px-4 text-center">
-            <p class="font-display text-2xl font-medium tracking-wide text-black sm:text-3xl">@zorafe.bd</p>
+            <p class="font-display text-2xl font-medium tracking-wide text-black sm:text-3xl">@zorafe.com</p>
 
             <div class="zorafe-social-fan">
                 <?php
                 $fan_cards = array(
                     'is-left'   => array(
-                        'img'  => get_template_directory_uri() . '/assets/images/fan-model-left.jpg',
-                        'alt'  => 'Zorafe Fashion Model Left',
-                        'href' => $ig_url,
+                        'img' => get_template_directory_uri() . '/assets/images/fan-model-left.jpg',
+                        'alt' => 'Zorafe Fashion Model Left',
                     ),
                     'is-center' => array(
-                        'img'  => get_template_directory_uri() . '/assets/images/fan-model-center.jpg',
-                        'alt'  => 'Zorafe Fashion Model Center',
-                        'href' => $fb_url,
+                        'img' => get_template_directory_uri() . '/assets/images/fan-model-center.jpg',
+                        'alt' => 'Zorafe Fashion Model Center',
                     ),
                     'is-right'  => array(
-                        'img'  => get_template_directory_uri() . '/assets/images/fan-model-right.jpg',
-                        'alt'  => 'Zorafe Fashion Model Right',
-                        'href' => $tt_url,
+                        'img' => get_template_directory_uri() . '/assets/images/fan-model-right.jpg',
+                        'alt' => 'Zorafe Fashion Model Right',
                     ),
                 );
                 foreach ( $fan_cards as $role_cls => $card ) :
                     ?>
-                    <a href="<?php echo esc_url( $card['href'] ); ?>" target="_blank" rel="noreferrer" class="zorafe-fan-card <?php echo esc_attr( $role_cls ); ?>">
+                    <div class="zorafe-fan-card <?php echo esc_attr( $role_cls ); ?>" style="cursor:default;">
                         <img src="<?php echo esc_url( $card['img'] ); ?>" alt="<?php echo esc_attr( $card['alt'] ); ?>" />
-                    </a>
+                    </div>
                 <?php endforeach; ?>
             </div>
 
