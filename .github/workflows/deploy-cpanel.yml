@@ -1,0 +1,32 @@
+name: Deploy Zorafe Theme to cPanel
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'wordpress-theme/zorafe/**'
+      - '.github/workflows/deploy-cpanel.yml'
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    name: Upload Zorafe Theme via FTP
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Sync Zorafe Theme to cPanel
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          local-dir: ./wordpress-theme/zorafe/
+          server-dir: /public_html/wp-content/themes/zorafe/
+          exclude: |
+            **/.git*
+            **/.DS_Store
+            **/Thumbs.db
+            **/zorafe-theme.zip

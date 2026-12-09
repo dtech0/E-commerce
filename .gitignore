@@ -1,0 +1,7 @@
+# WordPress & OS
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+.env*
+wordpress-theme/zorafe-theme.zip

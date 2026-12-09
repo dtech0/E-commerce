@@ -1,0 +1,5251 @@
+/* Zorafe Monochrome Styling for WooCommerce Checkout, Cart, Order Received & My Account */
+
+.woocommerce,
+.woocommerce-page {
+  color: #111111;
+  font-family: "Inter", ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Notices (Success, Info, Error) */
+.woocommerce-message,
+.woocommerce-info,
+.woocommerce-error {
+  list-style: none;
+  margin: 0 0 24px 0;
+  padding: 14px 18px;
+  font-size: 13px;
+  line-height: 1.5;
+  border: 1px solid #e5e5e5;
+  background: #f7f7f7;
+  color: #111111;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.woocommerce-error {
+  border-color: #e60000;
+  background: #fff5f5;
+  color: #991b1b;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.woocommerce-message a,
+.woocommerce-info a {
+  color: #000000;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Coupon Box on Checkout */
+form.checkout_coupon {
+  border: 1px solid #e5e5e5;
+  background: #fafafa;
+  padding: 18px 20px;
+  margin-bottom: 24px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+form.checkout_coupon p {
+  margin: 0;
+}
+
+form.checkout_coupon .form-row-first {
+  flex: 1 1 220px;
+}
+
+form.checkout_coupon input.input-text {
+  width: 100%;
+  height: 42px;
+  padding: 0 12px;
+  border: 1px solid #d4d4d4;
+  background: #ffffff;
+  font-size: 13px;
+}
+
+/* Checkout 2-Column Layout */
+form.woocommerce-checkout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+@media (min-width: 960px) {
+  form.woocommerce-checkout {
+    grid-template-columns: 1.2fr 0.9fr;
+    gap: 26px;
+  }
+
+  form.woocommerce-checkout > .woocommerce-NoticeGroup,
+  form.woocommerce-checkout > .woocommerce-error,
+  form.woocommerce-checkout > .woocommerce-message,
+  form.woocommerce-checkout > .woocommerce-info {
+    grid-column: 1 / -1;
+    margin-bottom: 0;
+  }
+
+  form.woocommerce-checkout > #customer_details {
+    grid-column: 1;
+  }
+
+  form.woocommerce-checkout > #order_review {
+    grid-column: 2;
+    position: sticky;
+    top: 84px;
+  }
+}
+
+form.woocommerce-checkout .col2-set {
+  width: 100% !important;
+  float: none !important;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+form.woocommerce-checkout .col2-set .col-1,
+form.woocommerce-checkout .col2-set .col-2 {
+  width: 100% !important;
+  float: none !important;
+}
+
+.woocommerce-billing-fields h3,
+.woocommerce-shipping-fields h3,
+.woocommerce-additional-fields h3,
+#order_review_heading {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 20px;
+  font-weight: 600;
+  color: #000000;
+  margin: 0 0 12px 0;
+  padding-bottom: 6px;
+  border-bottom: 1px solid #e5e5e5;
+}
+
+/* Form Fields */
+.woocommerce form .form-row {
+  margin: 0 0 10px 0;
+  padding: 0;
+}
+
+.woocommerce form .form-row-first,
+.woocommerce form .form-row-last {
+  width: 100%;
+  float: none;
+}
+
+@media (min-width: 640px) {
+  .woocommerce-billing-fields__field-wrapper,
+  .woocommerce-shipping-fields__field-wrapper {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 12px;
+  }
+
+  .woocommerce form .form-row-wide {
+    grid-column: 1 / -1;
+  }
+}
+
+.woocommerce form .form-row label {
+  display: block;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #404040;
+  margin-bottom: 4px;
+}
+
+.woocommerce form .form-row .required {
+  color: #e60000;
+  text-decoration: none;
+}
+
+.woocommerce form .form-row input.input-text,
+.woocommerce form .form-row select,
+.woocommerce form .form-row textarea,
+.select2-container--default .select2-selection--single {
+  width: 100%;
+  min-height: 36px;
+  height: 36px;
+  padding: 6px 10px;
+  border: 1px solid #d4d4d4 !important;
+  border-radius: 0 !important;
+  background: #ffffff !important;
+  color: #000000 !important;
+  font-size: 12.5px;
+  line-height: 1.35;
+  transition: border-color 0.15s ease;
+  box-sizing: border-box;
+}
+
+.woocommerce form .form-row textarea {
+  min-height: 76px;
+  height: auto;
+}
+
+.woocommerce form .form-row input.input-text:focus,
+.woocommerce form .form-row select:focus,
+.woocommerce form .form-row textarea:focus {
+  border-color: #000000 !important;
+  outline: none;
+}
+
+.select2-container--default .select2-selection--single .select2-selection__rendered {
+  line-height: 22px !important;
+  padding-left: 0 !important;
+  color: #000000 !important;
+}
+
+.select2-container--default .select2-selection--single .select2-selection__arrow {
+  height: 34px !important;
+}
+
+/* Right Column: Order Review & Payment Card */
+#order_review_heading {
+  display: none;
+}
+
+#order_review.woocommerce-checkout-review-order {
+  background: #f7f7f7;
+  border: 1px solid #e5e5e5;
+  padding: 18px;
+}
+
+#order_review::before {
+  content: "YOUR ORDER";
+  display: block;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: #000000;
+  margin-bottom: 10px;
+  padding-bottom: 7px;
+  border-bottom: 1px solid #e0e0e0;
+}
+
+table.woocommerce-checkout-review-order-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+  margin-bottom: 8px !important;
+}
+
+table.woocommerce-checkout-review-order-table th,
+table.woocommerce-checkout-review-order-table td {
+  padding: 8px 0 !important;
+  border-bottom: 1px solid #e5e5e5;
+  text-align: left;
+  vertical-align: top;
+}
+
+table.woocommerce-checkout-review-order-table thead th {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #525252;
+}
+
+table.woocommerce-checkout-review-order-table td.product-total,
+table.woocommerce-checkout-review-order-table th.product-total,
+table.woocommerce-checkout-review-order-table tfoot td {
+  text-align: right;
+}
+
+table.woocommerce-checkout-review-order-table tr.order-total th,
+table.woocommerce-checkout-review-order-table tr.order-total td {
+  font-size: 15px;
+  font-weight: 700;
+  color: #000000;
+  border-bottom: none;
+  padding: 10px 0 4px !important;
+}
+
+/* Checkout Product Thumbnail Row (Splayd / Shopify style) */
+.zorafe-checkout-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.zorafe-checkout-thumb {
+  width: 44px !important;
+  height: 44px !important;
+  object-fit: cover;
+  background: #ffffff;
+  border: 1px solid #e5e5e5;
+  flex-shrink: 0;
+}
+
+.zorafe-checkout-item-name {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #111111;
+  line-height: 1.3;
+}
+
+/* Shipping Radio List */
+#shipping_method {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  align-items: stretch;
+  width: 100%;
+}
+
+#shipping_method li {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  font-size: 12px;
+  background: #ffffff;
+  border: 1px solid #e0e0e0;
+  padding: 6px 8px;
+}
+
+#shipping_method li input[type="radio"] {
+  accent-color: #000000;
+}
+
+/* Payment Methods (Matched to Reference Screenshot) */
+.zorafe-pay-head {
+  margin: 2px 0 8px 0;
+  border-top: 1px solid #e0e0e0;
+  padding-top: 12px;
+}
+
+.zorafe-pay-title {
+  margin: 0;
+  font-family: "Inter", ui-sans-serif, system-ui, sans-serif;
+  font-size: 17px;
+  font-weight: 700;
+  color: #111111;
+  line-height: 1.2;
+}
+
+.zorafe-pay-sub {
+  margin: 3px 0 0 0;
+  font-size: 11.5px;
+  color: #737373;
+}
+
+#payment.woocommerce-checkout-payment {
+  background: transparent !important;
+  border: 0 !important;
+  padding-top: 0 !important;
+}
+
+#payment ul.wc_payment_methods {
+  list-style: none !important;
+  margin: 0 0 12px 0 !important;
+  padding: 0 !important;
+  border: 1px solid #d4d4d4 !important;
+  border-radius: 8px !important;
+  background: #ffffff !important;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 0 !important;
+}
+
+#payment ul.wc_payment_methods li.wc_payment_method {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  background: #ffffff !important;
+  border: 0 !important;
+  border-bottom: 1px solid #e5e5e5 !important;
+  padding: 11px 14px !important;
+  margin: 0 !important;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+#payment ul.wc_payment_methods li.wc_payment_method:last-child {
+  border-bottom: 0 !important;
+}
+
+#payment ul.wc_payment_methods li.wc_payment_method.is-selected,
+#payment ul.wc_payment_methods li.wc_payment_method:has(input.input-radio:checked) {
+  background: #f5f5f5 !important;
+  box-shadow: inset 0 0 0 1px #111111;
+}
+
+#payment ul.wc_payment_methods li.wc_payment_method input.input-radio {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  min-width: 18px;
+  margin: 0 12px 0 0 !important;
+  border-radius: 9999px;
+  border: 1.5px solid #d4d4d4;
+  background: #ffffff;
+  cursor: pointer;
+  position: relative;
+  flex-shrink: 0;
+  transition: all 0.15s ease;
+}
+
+#payment ul.wc_payment_methods li.wc_payment_method input.input-radio:checked {
+  border: 5.5px solid #000000;
+  background: #ffffff;
+}
+
+#payment ul.wc_payment_methods li.wc_payment_method label {
+  flex: 1;
+  min-width: 0;
+  margin: 0 !important;
+  font-size: 13px;
+  font-weight: 600;
+  color: #111111;
+  cursor: pointer;
+  display: flex !important;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.zorafe-pay-badges-img {
+  height: 22px !important;
+  max-height: 22px !important;
+  width: auto !important;
+  display: block;
+  flex-shrink: 0;
+}
+
+.zorafe-pay-badge-visa {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 22px;
+  padding: 0 7px;
+  border-radius: 3px;
+  background: #1434cb;
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 800;
+  font-style: italic;
+  letter-spacing: 0.04em;
+}
+
+.zorafe-pay-badge-mc {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 22px;
+  width: 32px;
+  border-radius: 3px;
+  background: #1a1a1a;
+}
+
+.zorafe-pay-badge-amex {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 3px;
+  background: #006fcf;
+  color: #ffffff;
+  font-size: 7.5px;
+  font-weight: 800;
+  line-height: 1;
+  text-align: center;
+}
+
+.zorafe-pay-badge-more {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 3px;
+  border: 1px solid #d4d4d4;
+  background: #ffffff;
+  color: #525252;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+#payment div.payment_box {
+  flex-basis: 100%;
+  width: 100%;
+  margin: 8px 0 0 0 !important;
+  padding: 2px 0 0 30px !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  font-size: 12.5px;
+  color: #333333;
+  line-height: 1.5;
+}
+
+#payment div.payment_box::before {
+  display: none !important;
+}
+
+#payment div.payment_box p {
+  margin: 0;
+}
+
+.woocommerce-privacy-policy-text {
+  display: none !important;
+}
+
+/* Primary Buttons (Place Order, Apply Coupon, Proceed to Checkout, Login) */
+.woocommerce button.button,
+.woocommerce a.button,
+.woocommerce input.button,
+#place_order {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #000000 !important;
+  color: #ffffff !important;
+  border: 1px solid #000000 !important;
+  border-radius: 0 !important;
+  padding: 13px 24px !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.16em !important;
+  text-transform: uppercase !important;
+  cursor: pointer;
+  text-decoration: none !important;
+  transition: background-color 0.2s ease;
+}
+
+.woocommerce button.button:hover,
+.woocommerce a.button:hover,
+.woocommerce input.button:hover,
+#place_order:hover {
+  background: #262626 !important;
+}
+
+#place_order {
+  width: 100%;
+  min-height: 48px;
+}
+
+/* Order Confirmation / Thank You Page */
+.woocommerce-order {
+  max-width: 820px;
+  margin: 0 auto;
+}
+
+.woocommerce-thankyou-order-received {
+  background: #000000;
+  color: #ffffff;
+  padding: 18px 22px;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  margin-bottom: 24px;
+}
+
+ul.woocommerce-thankyou-order-details,
+.woocommerce ul.order_details {
+  list-style: none;
+  margin: 0 0 28px 0 !important;
+  padding: 20px 22px !important;
+  background: #f7f7f7;
+  border: 1px solid #e5e5e5;
+  display: flex !important;
+  flex-wrap: wrap;
+  gap: 18px 28px;
+  box-sizing: border-box;
+  width: 100%;
+  overflow: hidden;
+}
+
+ul.woocommerce-thankyou-order-details::before,
+ul.woocommerce-thankyou-order-details::after,
+.woocommerce ul.order_details::before,
+.woocommerce ul.order_details::after {
+  content: none !important;
+  display: none !important;
+}
+
+ul.woocommerce-thankyou-order-details li,
+.woocommerce ul.order_details li {
+  float: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  flex: 1 1 130px;
+  min-width: 0;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #666666;
+}
+
+ul.woocommerce-thankyou-order-details li.woocommerce-order-overview__email,
+.woocommerce ul.order_details li.email {
+  flex: 1.8 1 220px;
+}
+
+ul.woocommerce-thankyou-order-details li strong,
+.woocommerce ul.order_details li strong {
+  display: block;
+  margin-top: 4px;
+  font-size: 14px;
+  line-height: 1.4;
+  color: #000000;
+  text-transform: none;
+  letter-spacing: 0;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.woocommerce-order-details h2,
+.woocommerce-customer-details h2 {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 24px;
+  font-weight: 600;
+  margin: 28px 0 14px 0;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #e5e5e5;
+}
+
+table.woocommerce-table--order-details,
+table.shop_table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  margin-bottom: 24px;
+}
+
+table.woocommerce-table--order-details th,
+table.woocommerce-table--order-details td,
+table.shop_table th,
+table.shop_table td {
+  padding: 12px 10px;
+  border-bottom: 1px solid #e5e5e5;
+  text-align: left;
+}
+
+.woocommerce-customer-details address {
+  font-style: normal;
+  background: #f7f7f7;
+  border: 1px solid #e5e5e5;
+  padding: 18px;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+/* =========================================================================
+   MY ACCOUNT: AUTH (LOGGED OUT) & DASHBOARD (LOGGED IN)
+   ========================================================================= */
+
+/* Logged-out wrapper: full centered single column (no 220px sidebar squeeze) */
+body.woocommerce-account:not(.logged-in) .woocommerce {
+  display: block !important;
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+/* Auth Shell & Card */
+.zorafe-auth-shell {
+  padding: 12px 0 28px;
+}
+
+.zorafe-auth-header {
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+.zorafe-auth-eyebrow {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #737373;
+  margin-bottom: 6px;
+}
+
+.zorafe-auth-title {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 34px;
+  font-weight: 600;
+  color: #000000;
+  margin: 0 0 8px 0;
+  line-height: 1.15;
+}
+
+.zorafe-auth-subtitle {
+  margin: 0;
+  font-size: 13px;
+  color: #525252;
+  line-height: 1.5;
+}
+
+.zorafe-auth-card {
+  background: #ffffff;
+  border: 1px solid #e5e5e5;
+  padding: 28px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.04);
+}
+
+@media (max-width: 480px) {
+  .zorafe-auth-card {
+    padding: 22px 18px;
+  }
+}
+
+.zorafe-auth-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-bottom: 1px solid #e5e5e5;
+  margin-bottom: 24px;
+}
+
+.zorafe-auth-tab {
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  padding: 0 8px 13px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #8c8c8c;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.zorafe-auth-tab:hover {
+  color: #000000;
+}
+
+.zorafe-auth-tab.is-active {
+  color: #000000;
+  border-bottom-color: #000000;
+}
+
+.zorafe-auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.zorafe-auth-form.is-hidden {
+  display: none !important;
+}
+
+.zorafe-auth-field label {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #404040;
+  margin-bottom: 7px;
+}
+
+.zorafe-auth-field input[type="text"],
+.zorafe-auth-field input[type="password"],
+.zorafe-auth-field input[type="email"] {
+  width: 100%;
+  height: 46px;
+  border: 1px solid #d4d4d4;
+  background: #ffffff;
+  padding: 0 14px;
+  font-size: 14px;
+  color: #000000;
+  border-radius: 0;
+  transition: border-color 0.15s ease;
+}
+
+.zorafe-auth-field input:focus {
+  outline: none;
+  border-color: #000000;
+}
+
+.zorafe-pwd-wrap {
+  position: relative;
+}
+
+.zorafe-pwd-wrap input {
+  padding-right: 44px !important;
+}
+
+.zorafe-pwd-toggle {
+  position: absolute;
+  top: 50%;
+  right: 10px;
+  transform: translateY(-50%);
+  background: transparent;
+  border: none;
+  padding: 6px;
+  color: #737373;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.zorafe-pwd-toggle:hover,
+.zorafe-pwd-toggle.is-visible {
+  color: #000000;
+}
+
+.zorafe-auth-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 12px;
+}
+
+.zorafe-auth-remember {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #525252;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.zorafe-auth-remember input {
+  width: 15px;
+  height: 15px;
+  accent-color: #000000;
+}
+
+.zorafe-auth-forgot {
+  color: #525252;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  white-space: nowrap;
+}
+
+.zorafe-auth-forgot:hover {
+  color: #000000;
+}
+
+.zorafe-auth-submit {
+  width: 100%;
+  height: 46px;
+  background: #000000;
+  color: #ffffff;
+  border: 1px solid #000000;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.zorafe-auth-submit:hover {
+  background: #262626;
+}
+
+.zorafe-auth-switch-hint {
+  margin: 2px 0 0 0;
+  text-align: center;
+  font-size: 12px;
+  color: #737373;
+}
+
+.zorafe-auth-switch-hint button {
+  background: transparent;
+  border: none;
+  padding: 0;
+  margin-left: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #000000;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+/* Logged-in My Account Grid Layout */
+body.woocommerce-account.logged-in .woocommerce {
+  display: grid !important;
+  grid-template-columns: 1fr;
+  gap: 24px;
+  align-items: start;
+}
+
+@media (min-width: 860px) {
+  body.woocommerce-account.logged-in .woocommerce {
+    grid-template-columns: 240px minmax(0, 1fr);
+    gap: 28px;
+  }
+
+  body.woocommerce-account.logged-in .woocommerce > * {
+    grid-column: 1 / -1;
+  }
+
+  body.woocommerce-account.logged-in .woocommerce > .woocommerce-MyAccount-navigation {
+    grid-column: 1;
+  }
+
+  body.woocommerce-account.logged-in .woocommerce > .woocommerce-MyAccount-content {
+    grid-column: 2;
+  }
+}
+
+/* Neutralize default WooCommerce float/width styles */
+.woocommerce-account .woocommerce-MyAccount-navigation,
+.woocommerce-account .woocommerce-MyAccount-content {
+  float: none !important;
+  width: 100% !important;
+  margin: 0 !important;
+}
+
+/* Profile Top Bar */
+.zorafe-acc-topbar {
+  background: #fafafa;
+  border: 1px solid #e5e5e5;
+  padding: 20px 24px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.zorafe-acc-profile {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.zorafe-acc-avatar {
+  width: 46px;
+  height: 46px;
+  border-radius: 9999px;
+  background: #000000;
+  color: #ffffff;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 22px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.zorafe-acc-greeting {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 24px;
+  font-weight: 600;
+  color: #000000;
+  line-height: 1.2;
+}
+
+.zorafe-acc-contact {
+  font-size: 12px;
+  color: #737373;
+  margin-top: 3px;
+}
+
+.zorafe-acc-topbar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.zorafe-acc-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 9px 14px;
+  border: 1px solid #d4d4d4;
+  background: #ffffff;
+  color: #111111;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: all 0.15s ease;
+}
+
+.zorafe-acc-pill:hover {
+  border-color: #000000;
+  background: #000000;
+  color: #ffffff;
+}
+
+.zorafe-acc-pill.is-dark {
+  background: #000000;
+  border-color: #000000;
+  color: #ffffff;
+}
+
+.zorafe-acc-pill.is-dark:hover {
+  background: #262626;
+}
+
+.zorafe-acc-pill.is-logout {
+  border-color: #fecaca;
+  color: #b91c1c;
+}
+
+.zorafe-acc-pill.is-logout:hover {
+  background: #b91c1c;
+  border-color: #b91c1c;
+  color: #ffffff;
+}
+
+/* My Account Navigation */
+.woocommerce-MyAccount-navigation ul {
+  list-style: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 1px solid #e5e5e5;
+  background: #ffffff;
+}
+
+@media (max-width: 859px) {
+  .woocommerce-MyAccount-navigation ul {
+    display: flex;
+    overflow-x: auto;
+    border-right: 1px solid #e5e5e5;
+  }
+
+  .woocommerce-MyAccount-navigation li {
+    flex: 0 0 auto;
+  }
+
+  .woocommerce-MyAccount-navigation li a {
+    border-bottom: none !important;
+    border-right: 1px solid #e5e5e5;
+    white-space: nowrap;
+  }
+}
+
+.woocommerce-MyAccount-navigation li a {
+  display: block;
+  padding: 13px 18px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #262626;
+  border-bottom: 1px solid #e5e5e5;
+  text-decoration: none;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.woocommerce-MyAccount-navigation li:last-child a {
+  border-bottom: none;
+}
+
+.woocommerce-MyAccount-navigation li.is-active a,
+.woocommerce-MyAccount-navigation li a:hover {
+  background: #000000;
+  color: #ffffff;
+}
+
+.woocommerce-MyAccount-navigation li.woocommerce-MyAccount-navigation-link--customer-logout a {
+  color: #b91c1c;
+}
+
+.woocommerce-MyAccount-navigation li.woocommerce-MyAccount-navigation-link--customer-logout a:hover {
+  background: #b91c1c;
+  color: #ffffff;
+}
+
+/* Dashboard Cards & Recent Orders */
+.zorafe-acc-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 16px;
+  margin-bottom: 28px;
+}
+
+.zorafe-acc-card {
+  border: 1px solid #e5e5e5;
+  background: #ffffff;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+}
+
+.zorafe-acc-card-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #737373;
+  margin-bottom: 8px;
+}
+
+.zorafe-acc-card-value {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 26px;
+  font-weight: 600;
+  color: #000000;
+  line-height: 1.25;
+  margin-bottom: 8px;
+}
+
+.zorafe-acc-card-value.is-small {
+  font-family: "Inter", ui-sans-serif, system-ui, sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.45;
+  word-break: break-word;
+}
+
+.zorafe-acc-card-desc {
+  margin: 0 0 16px 0;
+  font-size: 12px;
+  color: #666666;
+  line-height: 1.5;
+  flex-grow: 1;
+}
+
+.zorafe-acc-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.zorafe-acc-card-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 14px;
+  background: #000000;
+  color: #ffffff !important;
+  border: 1px solid #000000;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-decoration: none !important;
+  align-self: flex-start;
+  transition: background-color 0.15s ease;
+}
+
+.zorafe-acc-card-btn:hover {
+  background: #262626;
+}
+
+.zorafe-acc-card-btn.is-outline {
+  background: #ffffff;
+  color: #b91c1c !important;
+  border-color: #fecaca;
+}
+
+.zorafe-acc-card-btn.is-outline:hover {
+  background: #b91c1c;
+  border-color: #b91c1c;
+  color: #ffffff !important;
+}
+
+.zorafe-acc-recent {
+  border: 1px solid #e5e5e5;
+  background: #ffffff;
+  padding: 20px;
+}
+
+.zorafe-acc-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #e5e5e5;
+}
+
+.zorafe-acc-section-head h3 {
+  margin: 0;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 22px;
+  font-weight: 600;
+  color: #000000;
+}
+
+.zorafe-acc-section-head a {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #000000;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.zorafe-acc-table-wrap {
+  overflow-x: auto;
+}
+
+.zorafe-acc-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.zorafe-acc-table th {
+  text-align: left;
+  padding: 10px 8px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #737373;
+  border-bottom: 1px solid #e5e5e5;
+}
+
+.zorafe-acc-table td {
+  padding: 12px 8px;
+  border-bottom: 1px solid #f0f0f0;
+  color: #262626;
+  vertical-align: middle;
+}
+
+.zorafe-order-id {
+  font-weight: 700;
+  color: #000000;
+  text-decoration: none;
+}
+
+.zorafe-order-id:hover {
+  text-decoration: underline;
+}
+
+.zorafe-status-badge {
+  display: inline-block;
+  padding: 3px 9px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  background: #f3f4f6;
+  color: #111827;
+}
+
+.zorafe-status-badge.status-completed {
+  background: #ecfdf5;
+  color: #065f46;
+}
+
+.zorafe-status-badge.status-processing {
+  background: #eff6ff;
+  color: #1e40af;
+}
+
+.zorafe-status-badge.status-cancelled,
+.zorafe-status-badge.status-failed {
+  background: #fef2f2;
+  color: #991b1b;
+}
+
+.zorafe-order-view-btn {
+  display: inline-block;
+  padding: 6px 12px;
+  border: 1px solid #000000;
+  color: #000000 !important;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none !important;
+}
+
+.zorafe-order-view-btn:hover {
+  background: #000000;
+  color: #ffffff !important;
+}
+
+.zorafe-acc-empty {
+  text-align: center;
+  padding: 28px 16px;
+}
+
+.zorafe-acc-empty p {
+  margin: 0 0 14px 0;
+  font-size: 13px;
+  color: #666666;
+}
+
+.zorafe-acc-shop-btn {
+  display: inline-block;
+  padding: 11px 22px;
+  background: #000000;
+  color: #ffffff !important;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  text-decoration: none !important;
+}
+
+/* Sub-pages: Addresses, Edit Account & Lost Password */
+.woocommerce-Addresses.col2-set {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20px;
+  width: 100% !important;
+  float: none !important;
+}
+
+@media (min-width: 640px) {
+  .woocommerce-Addresses.col2-set {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.woocommerce-Addresses .woocommerce-Address {
+  width: 100% !important;
+  float: none !important;
+  border: 1px solid #e5e5e5;
+  padding: 20px;
+  background: #fafafa;
+}
+
+.woocommerce-Address-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border-bottom: 1px solid #e5e5e5;
+  padding-bottom: 10px;
+  margin-bottom: 12px;
+}
+
+.woocommerce-Address-title h3,
+.woocommerce-Address-title h2 {
+  margin: 0;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.woocommerce-Address address {
+  font-style: normal;
+  font-size: 13px;
+  line-height: 1.7;
+  color: #404040;
+}
+
+form.woocommerce-EditAccountForm,
+form.woocommerce-address-fields,
+form.lost_reset_password {
+  border: 1px solid #e5e5e5;
+  background: #ffffff;
+  padding: 24px;
+}
+
+form.lost_reset_password {
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+form.woocommerce-EditAccountForm .form-row label,
+form.lost_reset_password .form-row label {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #404040;
+  margin-bottom: 6px;
+}
+
+form.woocommerce-EditAccountForm input.input-text,
+form.lost_reset_password input.input-text {
+  width: 100%;
+  height: 44px;
+  border: 1px solid #d4d4d4;
+  padding: 0 12px;
+  font-size: 14px;
+  background: #ffffff;
+}
+
+form.woocommerce-EditAccountForm fieldset {
+  border: 1px solid #e5e5e5;
+  padding: 18px;
+  margin: 20px 0;
+}
+
+form.woocommerce-EditAccountForm fieldset legend {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 0 8px;
+}
+
+/* Wishlist Heart Buttons & Checkout District Notice */
+.zorafe-wish-card-btn {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 10;
+  width: 32px;
+  height: 32px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid #e5e5e5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #111111;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.zorafe-wish-card-btn:hover {
+  border-color: #000000;
+  transform: scale(1.05);
+}
+
+.zorafe-wish-card-btn svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+}
+
+.zorafe-wish-card-btn.is-wishlisted {
+  background: #000000;
+  border-color: #000000;
+  color: #ffffff;
+}
+
+.zorafe-wish-card-btn.is-wishlisted svg {
+  fill: currentColor;
+}
+
+.zorafe-wish-pdp-btn {
+  width: 100%;
+  height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid #d4d4d4;
+  background: #ffffff;
+  color: #111111;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.zorafe-wish-pdp-btn:hover {
+  border-color: #000000;
+}
+
+.zorafe-wish-pdp-btn svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+}
+
+.zorafe-wish-pdp-btn.is-wishlisted {
+  border-color: #000000;
+  background: #f7f7f7;
+}
+
+.zorafe-wish-pdp-btn.is-wishlisted svg {
+  fill: #e60000;
+  stroke: #e60000;
+}
+
+.zorafe-district-notice {
+  margin: 4px 0 16px;
+  padding: 12px 14px;
+  background: #f7f7f7;
+  border-left: 3px solid #000000;
+  border-top: 1px solid #e5e5e5;
+  border-right: 1px solid #e5e5e5;
+  border-bottom: 1px solid #e5e5e5;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: #262626;
+}
+
+/* Prevent WordPress Admin Bar from clipping Cart Drawer top header */
+body.admin-bar #zorafe-cart-drawer,
+body.admin-bar #zorafe-cart-backdrop {
+  top: 32px;
+  height: calc(100% - 32px);
+}
+
+@media (max-width: 782px) {
+  body.admin-bar #zorafe-cart-drawer,
+  body.admin-bar #zorafe-cart-backdrop {
+    top: 46px;
+    height: calc(100% - 46px);
+  }
+}
+
+/* Monochrome Live Stock Alert Modal */
+.zorafe-stock-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 999999;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.68);
+  backdrop-filter: blur(2px);
+}
+
+.zorafe-stock-modal.is-open {
+  display: flex;
+}
+
+.zorafe-stock-modal-card {
+  width: 100%;
+  max-width: 420px;
+  background: #ffffff;
+  border: 1px solid #000000;
+  padding: 28px 24px;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35);
+  text-align: center;
+}
+
+.zorafe-stock-modal-pill {
+  display: inline-block;
+  background: #e60000;
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  padding: 3px 9px;
+  text-transform: uppercase;
+}
+
+.zorafe-stock-modal-title {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 26px;
+  font-weight: 600;
+  color: #000000;
+  margin: 12px 0 8px;
+}
+
+.zorafe-stock-modal-desc {
+  font-size: 13px;
+  line-height: 1.55;
+  color: #525252;
+  margin: 0 0 16px;
+}
+
+.zorafe-stock-modal-list {
+  list-style: none;
+  margin: 0 0 20px;
+  padding: 10px 12px;
+  background: #f7f7f7;
+  border: 1px solid #e5e5e5;
+  text-align: left;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #111111;
+}
+
+.zorafe-stock-modal-list li {
+  padding: 4px 0;
+}
+
+.zorafe-stock-modal-ok {
+  width: 100%;
+  height: 44px;
+  background: #000000;
+  color: #ffffff;
+  border: 1px solid #000000;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.zorafe-stock-modal-ok:hover {
+  background: #262626;
+}
+
+/* =========================================================================
+   STATIC INFO & POLICY PAGES (.zorafe-page-content)
+   ========================================================================= */
+.zorafe-page-content h2 {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.55rem;
+  font-weight: 600;
+  color: #000000;
+  margin-top: 2rem;
+  margin-bottom: 0.75rem;
+  line-height: 1.25;
+}
+
+.zorafe-page-content h2:first-child {
+  margin-top: 0;
+}
+
+.zorafe-page-content h3 {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #000000;
+  margin-top: 1.5rem;
+  margin-bottom: 0.5rem;
+  letter-spacing: 0.01em;
+}
+
+.zorafe-page-content p {
+  margin-bottom: 1rem;
+  line-height: 1.75;
+  color: #404040;
+}
+
+.zorafe-page-content ul,
+.zorafe-page-content ol {
+  margin-bottom: 1.15rem;
+  padding-left: 1.35rem;
+  color: #404040;
+}
+
+.zorafe-page-content ul {
+  list-style-type: disc;
+}
+
+.zorafe-page-content ol {
+  list-style-type: decimal;
+}
+
+.zorafe-page-content li {
+  margin-bottom: 0.45rem;
+  line-height: 1.65;
+}
+
+.zorafe-page-content table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.25rem 0 1.5rem;
+  font-size: 0.875rem;
+  border: 1px solid #e5e5e5;
+}
+
+.zorafe-page-content th {
+  background: #000000;
+  color: #ffffff;
+  text-align: left;
+  padding: 10px 14px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.zorafe-page-content td {
+  padding: 10px 14px;
+  border-bottom: 1px solid #e5e5e5;
+  color: #262626;
+}
+
+.zorafe-page-content tr:nth-child(even) td {
+  background: #fafafa;
+}
+
+/* =========================================================================
+   CART SIDEBAR SELECTION CHECKBOXES & PARTIAL CHECKOUT BUTTON
+   ========================================================================= */
+.zorafe-cart-select-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 20px;
+  border-bottom: 1px solid #e5e5e5;
+  background: #fafafa;
+}
+
+.zorafe-cart-select-all-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #111111;
+  cursor: pointer;
+}
+
+.zorafe-cart-selected-count {
+  font-size: 11px;
+  font-weight: 500;
+  color: #737373;
+}
+
+.zorafe-cart-checkbox {
+  width: 17px;
+  height: 17px;
+  accent-color: #000000;
+  cursor: pointer;
+  flex-shrink: 0;
+  margin: 0;
+}
+
+.zorafe-cart-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 0;
+  transition: opacity 0.15s ease;
+}
+
+.zorafe-cart-row:first-child {
+  padding-top: 0;
+}
+
+.zorafe-cart-row.is-unselected {
+  opacity: 0.55;
+}
+
+.zorafe-drawer-checkout-btn {
+  display: block;
+  width: 100%;
+  height: 46px;
+  background: #000000;
+  color: #ffffff;
+  border: 1px solid #000000;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 0.2s ease, opacity 0.2s ease;
+}
+
+.zorafe-drawer-checkout-btn:hover {
+  background: #262626;
+}
+
+.zorafe-drawer-checkout-btn:disabled {
+  background: #d4d4d4;
+  border-color: #d4d4d4;
+  color: #737373;
+  cursor: not-allowed;
+}
+
+/* =========================================================================
+   APP-STYLE MY ADDRESSES PAGE (.zorafe-addr-*)
+   ========================================================================= */
+.zorafe-acc-order-count {
+  font-size: 12px;
+  font-weight: 600;
+  color: #737373;
+}
+
+.zorafe-addr-page {
+  max-width: 720px;
+}
+
+.zorafe-addr-heading {
+  margin: 0 0 18px 0;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 28px;
+  font-weight: 600;
+  color: #000000;
+  line-height: 1.2;
+}
+
+.zorafe-addr-add-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 15px 18px;
+  background: #ffffff;
+  border: 1px solid #e5e5e5;
+  border-radius: 14px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #dc2626;
+  cursor: pointer;
+  text-align: left;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.zorafe-addr-add-btn:hover {
+  border-color: #d4d4d4;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+}
+
+.zorafe-addr-plus-icon {
+  width: 24px;
+  height: 24px;
+  border-radius: 9999px;
+  background: #dc2626;
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.zorafe-addr-form-card {
+  margin-top: 14px;
+  background: #ffffff;
+  border: 1px solid #e5e5e5;
+  border-radius: 14px;
+  padding: 22px;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.04);
+}
+
+.zorafe-addr-form-card.is-hidden,
+.zorafe-addr-error.is-hidden {
+  display: none !important;
+}
+
+.zorafe-addr-form-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.zorafe-addr-form-head h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: #000000;
+}
+
+.zorafe-addr-close-x {
+  background: transparent;
+  border: none;
+  font-size: 22px;
+  line-height: 1;
+  color: #737373;
+  cursor: pointer;
+  padding: 2px 6px;
+}
+
+.zorafe-addr-close-x:hover {
+  color: #000000;
+}
+
+.zorafe-addr-form-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+
+@media (min-width: 560px) {
+  .zorafe-addr-form-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.zorafe-addr-field {
+  margin-bottom: 14px;
+}
+
+.zorafe-addr-field label {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #525252;
+  margin-bottom: 6px;
+}
+
+.zorafe-addr-field input,
+.zorafe-addr-field select {
+  width: 100%;
+  height: 44px;
+  border: 1px solid #d4d4d4;
+  border-radius: 8px;
+  padding: 0 12px;
+  font-size: 14px;
+  color: #000000;
+  background: #ffffff;
+}
+
+.zorafe-addr-field input:focus,
+.zorafe-addr-field select:focus {
+  outline: none;
+  border-color: #000000;
+}
+
+.zorafe-addr-label-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.zorafe-addr-label-pill {
+  padding: 7px 16px;
+  border-radius: 9999px;
+  border: 1px solid #d4d4d4;
+  background: #ffffff;
+  font-size: 12px;
+  font-weight: 600;
+  color: #404040;
+  cursor: pointer;
+}
+
+.zorafe-addr-label-pill.is-active {
+  background: #000000;
+  border-color: #000000;
+  color: #ffffff;
+}
+
+.zorafe-addr-error {
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #991b1b;
+  font-size: 12px;
+}
+
+.zorafe-addr-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.zorafe-addr-save-btn {
+  padding: 11px 22px;
+  border-radius: 8px;
+  background: #000000;
+  color: #ffffff;
+  border: 1px solid #000000;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.zorafe-addr-save-btn:hover {
+  background: #262626;
+}
+
+.zorafe-addr-cancel-btn {
+  padding: 11px 18px;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #404040;
+  border: 1px solid #d4d4d4;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.zorafe-addr-saved-wrap {
+  margin-top: 26px;
+}
+
+.zorafe-addr-section-title {
+  margin: 0 0 12px 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: #111111;
+}
+
+.zorafe-addr-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.zorafe-addr-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  background: #ffffff;
+  border: 1px solid #ececec;
+  border-radius: 14px;
+  padding: 16px 18px;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.zorafe-addr-card:hover {
+  border-color: #d4d4d4;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+.zorafe-addr-card.is-selected {
+  border-color: #059669;
+  box-shadow: 0 2px 12px rgba(5, 150, 105, 0.08);
+}
+
+.zorafe-addr-pin-box {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: #f5f5f5;
+  color: #262626;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.zorafe-addr-card-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.zorafe-addr-card-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.zorafe-addr-card-label {
+  font-size: 16px;
+  font-weight: 700;
+  color: #111111;
+}
+
+.zorafe-addr-selected-badge {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 9999px;
+  background: #e6f9f0;
+  color: #059669;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.zorafe-addr-card-line {
+  font-size: 13px;
+  color: #525252;
+  line-height: 1.5;
+}
+
+.zorafe-addr-card-meta {
+  margin-top: 4px;
+  font-size: 12px;
+  color: #8c8c8c;
+}
+
+.zorafe-addr-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.zorafe-addr-icon-btn {
+  padding: 6px 10px;
+  border-radius: 7px;
+  border: 1px solid #e5e5e5;
+  background: #ffffff;
+  color: #404040;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.zorafe-addr-icon-btn:hover {
+  border-color: #000000;
+  color: #000000;
+}
+
+.zorafe-addr-icon-btn.is-danger:hover {
+  border-color: #dc2626;
+  color: #dc2626;
+}
+
+.zorafe-addr-empty {
+  padding: 24px 18px;
+  border: 1px dashed #d4d4d4;
+  border-radius: 14px;
+  background: #fafafa;
+  font-size: 13px;
+  color: #737373;
+  text-align: center;
+}
+
+/* =========================================================================
+   MOBILE SINGLE-TAP PRODUCT CARD IMAGE (Desktop-only hover crossfade)
+   ========================================================================= */
+.zorafe-card-img-alt {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .zorafe-card-img-alt {
+    display: block;
+    opacity: 0;
+    transition: opacity 0.45s ease, transform 0.5s ease;
+  }
+
+  .zorafe-card-media-link:hover .zorafe-card-img-main:not(.has-alt) {
+    transform: scale(1.05);
+  }
+
+  .zorafe-card-media-link:hover .zorafe-card-img-main.has-alt {
+    opacity: 0;
+  }
+
+  .zorafe-card-media-link:hover .zorafe-card-img-alt {
+    opacity: 1;
+    transform: scale(1.05);
+  }
+}
+
+/* =========================================================================
+   MOBILE HEADER & 4-COLUMN BOTTOM BAR CLEANUP
+   ========================================================================= */
+.zorafe-desktop-only-action {
+  display: none !important;
+}
+
+@media (min-width: 768px) {
+  .zorafe-desktop-only-action {
+    display: inline-flex !important;
+  }
+}
+
+.zorafe-mobile-bottom-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  height: 64px;
+}
+
+/* =========================================================================
+   FEATURES VIDEO MOBILE ORDER (Video first, 2x2 product pics below)
+   ========================================================================= */
+@media (max-width: 1023px) {
+  .zorafe-fv-showcase {
+    order: 1;
+    border-bottom: 1px solid #e5e5e5;
+    min-height: auto !important;
+  }
+
+  .zorafe-fv-products {
+    order: 2;
+    border-bottom: 0 !important;
+  }
+}
+
+@media (min-width: 1024px) {
+  .zorafe-fv-products {
+    order: 1;
+  }
+
+  .zorafe-fv-showcase {
+    order: 2;
+  }
+}
+
+/* =========================================================================
+   FEATURES VIDEO PLAYER WIDTH (Wide & shorter showcase frame)
+   ========================================================================= */
+.zorafe-fv-player-box {
+  width: 100%;
+  max-width: 100%;
+  height: 220px;
+}
+
+@media (min-width: 640px) {
+  .zorafe-fv-player-box {
+    max-width: 580px;
+    height: 260px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .zorafe-fv-player-box {
+    max-width: 680px;
+    height: 300px;
+  }
+}
+
+/* =========================================================================
+   HERO BANNER & DEAL OF THE DAY 3 LAYOUT TYPES (Poster & Split Studio)
+   ========================================================================= */
+.zorafe-hero-poster-link {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.zorafe-hero-poster-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.zorafe-hero-split {
+  display: grid;
+  grid-template-columns: 1fr;
+  width: 100%;
+  height: 100%;
+  background: #f5f4f0;
+  color: #000000;
+}
+
+@media (min-width: 768px) {
+  .zorafe-hero-split {
+    grid-template-columns: 1fr 1.15fr;
+  }
+}
+
+.zorafe-hero-split-text {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 28px 24px;
+}
+
+@media (min-width: 1024px) {
+  .zorafe-hero-split-text {
+    padding: 40px 56px;
+  }
+}
+
+.zorafe-hero-split-eyebrow {
+  margin: 0 0 10px 0;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #525252;
+}
+
+.zorafe-hero-split-title {
+  margin: 0 0 20px 0;
+  font-size: 32px;
+  font-weight: 600;
+  line-height: 1.05;
+  color: #000000;
+  white-space: pre-line;
+}
+
+@media (min-width: 1024px) {
+  .zorafe-hero-split-title {
+    font-size: 52px;
+  }
+}
+
+.zorafe-hero-split-btn {
+  display: inline-block;
+  padding: 11px 28px;
+  border-radius: 9999px;
+  background: #000000;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: background-color 0.2s ease;
+}
+
+.zorafe-hero-split-btn:hover {
+  background: #262626;
+}
+
+.zorafe-hero-split-media {
+  position: relative;
+  overflow: hidden;
+  min-height: 180px;
+}
+
+.zorafe-hero-split-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Deal Type 2: Graphic Poster */
+.zorafe-deal-poster-sec {
+  width: 100%;
+  background: #ffffff;
+  overflow: hidden;
+}
+
+.zorafe-deal-poster-link {
+  display: block;
+  width: 100%;
+}
+
+.zorafe-deal-poster-img {
+  width: 100%;
+  height: 260px;
+  object-fit: cover;
+  display: block;
+}
+
+@media (min-width: 768px) {
+  .zorafe-deal-poster-img {
+    height: 440px;
+  }
+}
+
+/* Deal Type 3: Split Studio Showcase */
+.zorafe-deal-split-sec {
+  background: #f5f4f0;
+  border-top: 1px solid #e5e5e5;
+  border-bottom: 1px solid #e5e5e5;
+}
+
+.zorafe-deal-split-inner {
+  margin: 0 auto;
+  max-width: 1280px;
+  padding: 40px 16px;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 28px;
+  align-items: center;
+}
+
+@media (min-width: 1024px) {
+  .zorafe-deal-split-inner {
+    padding: 52px 32px;
+    grid-template-columns: 1.05fr 0.95fr;
+    gap: 44px;
+  }
+}
+
+.zorafe-deal-split-media {
+  display: block;
+  overflow: hidden;
+  background: #ffffff;
+  border: 1px solid #e5e5e5;
+  height: 280px;
+}
+
+@media (min-width: 768px) {
+  .zorafe-deal-split-media {
+    height: 380px;
+  }
+}
+
+.zorafe-deal-split-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.5s ease;
+}
+
+.zorafe-deal-split-media:hover img {
+  transform: scale(1.04);
+}
+
+/* =========================================================================
+   PRODUCT LISTING PAGE (FILTERS, SORTING & LOAD MORE)
+   ========================================================================= */
+.zorafe-plp-header {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+  border-bottom: 1px solid #e5e5e5;
+  padding-bottom: 24px;
+}
+
+@media (min-width: 768px) {
+  .zorafe-plp-header {
+    flex-direction: row;
+    align-items: flex-end;
+  }
+}
+
+.zorafe-plp-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.zorafe-plp-filter-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border-radius: 9999px;
+  border: 1px solid #000000;
+  background: #ffffff;
+  color: #000000;
+  padding: 8px 16px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+@media (min-width: 1024px) {
+  .zorafe-plp-filter-trigger {
+    display: none;
+  }
+}
+
+.zorafe-plp-filter-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 9999px;
+  background: #000000;
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.zorafe-plp-sort-select {
+  border-radius: 9999px;
+  border: 1px solid #d4d4d4;
+  background: #ffffff;
+  color: #111111;
+  padding: 8px 16px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  outline: none;
+}
+
+.zorafe-plp-sort-select:focus {
+  border-color: #000000;
+}
+
+.zorafe-plp-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.zorafe-plp-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 9999px;
+  border: 0;
+  background: #f5f5f5;
+  color: #000000;
+  padding: 5px 12px;
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.zorafe-plp-chip:hover {
+  background: #e5e5e5;
+}
+
+.zorafe-plp-clear-all {
+  background: none;
+  border: 0;
+  padding: 4px 6px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #737373;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.zorafe-plp-clear-all:hover {
+  color: #000000;
+}
+
+.zorafe-plp-layout {
+  display: flex;
+  gap: 32px;
+  margin-top: 28px;
+  align-items: flex-start;
+}
+
+.zorafe-plp-sidebar {
+  display: none;
+  width: 240px;
+  flex-shrink: 0;
+}
+
+@media (min-width: 1024px) {
+  .zorafe-plp-sidebar {
+    display: block;
+    position: sticky;
+    top: 92px;
+  }
+}
+
+.zorafe-plp-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.zorafe-plp-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 32px 16px;
+}
+
+@media (min-width: 640px) {
+  .zorafe-plp-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1280px) {
+  .zorafe-plp-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.zorafe-plp-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.zorafe-plp-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #e5e5e5;
+  padding-bottom: 12px;
+}
+
+.zorafe-plp-panel-title {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #000000;
+}
+
+.zorafe-plp-reset-link {
+  background: none;
+  border: 0;
+  padding: 0;
+  font-size: 11px;
+  color: #737373;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.zorafe-plp-reset-link:hover {
+  color: #000000;
+}
+
+.zorafe-plp-group-title {
+  margin: 0 0 10px 0;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #404040;
+}
+
+.zorafe-plp-price-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 500;
+  color: #171717;
+}
+
+.zorafe-plp-range {
+  width: 100%;
+  margin-top: 10px;
+  accent-color: #000000;
+  cursor: pointer;
+}
+
+.zorafe-plp-price-bounds {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 4px;
+  font-size: 10px;
+  color: #737373;
+}
+
+.zorafe-plp-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.zorafe-plp-pill {
+  border-radius: 9999px;
+  border: 1px solid #d4d4d4;
+  background: #ffffff;
+  color: #262626;
+  padding: 5px 12px;
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.zorafe-plp-pill:hover {
+  border-color: #000000;
+  color: #000000;
+}
+
+.zorafe-plp-pill.is-active {
+  border-color: #000000;
+  background: #000000;
+  color: #ffffff;
+}
+
+.zorafe-plp-empty {
+  border-radius: 8px;
+  background: #f7f7f7;
+  padding: 48px 20px;
+  text-align: center;
+}
+
+.zorafe-plp-empty-text {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 500;
+  color: #404040;
+}
+
+.zorafe-plp-empty-btn {
+  margin-top: 16px;
+  border-radius: 9999px;
+  border: 0;
+  background: #000000;
+  color: #ffffff;
+  padding: 10px 26px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.zorafe-plp-load-more-wrap {
+  margin-top: 40px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.zorafe-plp-load-status {
+  margin: 0;
+  font-size: 12px;
+  color: #737373;
+}
+
+.zorafe-plp-load-more-btn {
+  border-radius: 9999px;
+  border: 1px solid #000000;
+  background: #ffffff;
+  color: #000000;
+  padding: 11px 40px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.zorafe-plp-load-more-btn:hover {
+  background: #000000;
+  color: #ffffff;
+}
+
+/* Mobile Filter Drawer */
+.zorafe-plp-drawer-wrap {
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.zorafe-plp-drawer-wrap.is-open {
+  pointer-events: auto;
+  visibility: visible;
+}
+
+.zorafe-plp-drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.58);
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.zorafe-plp-drawer-wrap.is-open .zorafe-plp-drawer-backdrop {
+  opacity: 1;
+}
+
+.zorafe-plp-drawer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  z-index: 9999;
+  width: 320px;
+  max-width: 88vw;
+  background: #ffffff;
+  display: flex;
+  flex-direction: column;
+  transform: translateX(-100%);
+  transition: transform 0.25s ease;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+}
+
+.zorafe-plp-drawer-wrap.is-open .zorafe-plp-drawer {
+  transform: translateX(0);
+}
+
+.zorafe-plp-drawer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid #e5e5e5;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.zorafe-plp-drawer-close {
+  background: none;
+  border: 0;
+  padding: 4px;
+  cursor: pointer;
+  color: #111111;
+}
+
+.zorafe-plp-drawer-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px;
+}
+
+.zorafe-plp-drawer-foot {
+  padding: 14px 20px;
+  border-top: 1px solid #e5e5e5;
+  background: #ffffff;
+}
+
+.zorafe-plp-drawer-apply {
+  width: 100%;
+  border-radius: 9999px;
+  border: 0;
+  background: #000000;
+  color: #ffffff;
+  padding: 12px 16px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+/* =========================================================================
+   HEADER ACTIVE CATEGORY UNDERLINE
+   ========================================================================= */
+.zorafe-nav-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 0;
+  color: #e5e5e5;
+}
+
+.zorafe-nav-link:hover,
+.zorafe-nav-link.is-active {
+  color: #ffffff;
+}
+
+.zorafe-nav-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 1.5px;
+  background: #ffffff;
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 0.2s ease;
+}
+
+.zorafe-nav-link.is-active::after {
+  transform: scaleX(1);
+}
+
+.zorafe-subnav-link.is-active,
+.zorafe-mobile-nav-link.is-active {
+  color: #ffffff !important;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* =========================================================================
+   TRUSTED BY COMMUNITY (FANS & CELEBRITIES PORTRAIT STRIP)
+   ========================================================================= */
+.zorafe-community-sec {
+  background: #ffffff;
+  padding: 20px 6px 56px;
+}
+
+.zorafe-community-head {
+  text-align: center;
+  margin-bottom: 24px;
+  padding: 0 12px;
+}
+
+.zorafe-community-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #000000;
+}
+
+@media (min-width: 640px) {
+  .zorafe-community-title {
+    font-size: 18px;
+  }
+}
+
+.zorafe-community-sub {
+  margin: 6px 0 0 0;
+  font-size: 12px;
+  color: #737373;
+}
+
+.zorafe-community-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+@media (min-width: 640px) {
+  .zorafe-community-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .zorafe-community-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+.zorafe-community-card {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  background: #f5f5f5;
+  cursor: pointer;
+  text-align: left;
+}
+
+.zorafe-community-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.5s ease;
+}
+
+.zorafe-community-card:hover .zorafe-community-img {
+  transform: scale(1.05);
+}
+
+.zorafe-community-hover {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0);
+  transition: background-color 0.25s ease;
+  pointer-events: none;
+}
+
+.zorafe-community-card:hover .zorafe-community-hover {
+  background: rgba(0, 0, 0, 0.24);
+}
+
+/* Splayd-Style 2-Column Community Lightbox Modal */
+.zorafe-comm-lb {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.zorafe-comm-lb.is-open {
+  display: flex;
+}
+
+.zorafe-comm-lb-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.76);
+}
+
+.zorafe-comm-lb-dialog {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 768px;
+  display: grid;
+  grid-template-columns: 1fr;
+  overflow: hidden;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #000000;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45);
+}
+
+@media (min-width: 640px) {
+  .zorafe-comm-lb-dialog {
+    grid-template-columns: 1.05fr 0.95fr;
+    min-height: 460px;
+  }
+}
+
+.zorafe-comm-lb-media {
+  background: #000000;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+}
+
+@media (min-width: 640px) {
+  .zorafe-comm-lb-media {
+    aspect-ratio: auto;
+    max-height: 540px;
+  }
+}
+
+.zorafe-comm-lb-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.zorafe-comm-lb-body {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 24px;
+}
+
+.zorafe-comm-lb-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1px solid #e5e5e5;
+  padding-bottom: 16px;
+}
+
+.zorafe-comm-lb-user {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.zorafe-comm-lb-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 9999px;
+  background: #000000;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.zorafe-comm-lb-name {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: #000000;
+}
+
+.zorafe-comm-lb-role {
+  margin: 2px 0 0 0;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #737373;
+}
+
+.zorafe-comm-lb-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 9999px;
+  border: 0;
+  background: #000000;
+  color: #ffffff;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.zorafe-comm-lb-close:hover {
+  background: #262626;
+}
+
+.zorafe-comm-lb-caption {
+  margin: 20px 0 0 0;
+  font-size: 14px;
+  line-height: 1.65;
+  color: #404040;
+}
+
+.zorafe-comm-lb-foot {
+  margin-top: 24px;
+  border-top: 1px solid #e5e5e5;
+  padding-top: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.zorafe-comm-lb-count {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  color: #525252;
+}
+
+.zorafe-comm-lb-nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.zorafe-comm-lb-nav-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 9999px;
+  border: 1px solid #d4d4d4;
+  background: #ffffff;
+  color: #000000;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.zorafe-comm-lb-nav-btn:hover {
+  border-color: #000000;
+  background: #f5f5f5;
+}
+
+/* =========================================================================
+   PDP PAYMENT STRIP, ACCORDIONS, TRUST ROW & 2-STEP CUSTOMER REVIEWS
+   ========================================================================= */
+.zorafe-pdp-pay-strip {
+  padding: 6px 0 4px;
+}
+
+.zorafe-pdp-pay-img {
+  width: 100%;
+  max-width: 560px;
+  height: auto;
+  display: block;
+}
+
+.zorafe-pdp-accordions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 2px;
+}
+
+.zorafe-pdp-acc-item {
+  border: 0;
+  background: #ffffff;
+}
+
+.zorafe-pdp-acc-btn {
+  display: flex;
+  width: 100%;
+  height: 50px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 0 0 22px;
+  border: 0;
+  background: #f2f2f2;
+  color: #000000;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.zorafe-pdp-acc-btn:hover {
+  background: #eaeaea;
+}
+
+.zorafe-pdp-acc-title {
+  font-size: 14px;
+  font-weight: 500;
+  color: #000000;
+  letter-spacing: 0.01em;
+}
+
+.zorafe-pdp-acc-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 50px;
+  height: 50px;
+  flex-shrink: 0;
+  background: #222222;
+  color: #ffffff;
+  font-size: 22px;
+  font-weight: 400;
+  line-height: 1;
+}
+
+.zorafe-pdp-acc-body {
+  padding: 16px 20px;
+  border: 1px solid #ececec;
+  border-top: 0;
+  background: #ffffff;
+  font-size: 13px;
+  line-height: 1.65;
+  color: #525252;
+}
+
+.zorafe-pdp-acc-body p {
+  margin: 0 0 8px 0;
+}
+
+.zorafe-pdp-acc-body p:last-child {
+  margin-bottom: 0;
+}
+
+.zorafe-pdp-trust-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  padding: 16px 4px 4px;
+  text-align: center;
+}
+
+.zorafe-pdp-trust-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  color: #171717;
+}
+
+.zorafe-pdp-trust-svg {
+  width: 34px;
+  height: 26px;
+  color: #000000;
+}
+
+.zorafe-pdp-trust-item span {
+  font-size: 12px;
+  font-weight: 500;
+  color: #262626;
+  line-height: 1.3;
+}
+
+/* Splayd-Style Customer Reviews Section */
+.zorafe-rev-sec {
+  margin-top: 64px;
+  border-top: 1px solid #e5e5e5;
+  padding-top: 48px;
+}
+
+.zorafe-rev-layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 32px;
+}
+
+@media (min-width: 1024px) {
+  .zorafe-rev-layout {
+    grid-template-columns: 320px 1fr;
+    align-items: start;
+  }
+}
+
+.zorafe-rev-summary {
+  border: 1px solid #e5e5e5;
+  background: #f7f7f7;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.zorafe-rev-summary-top {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.zorafe-rev-avg-num {
+  font-size: 46px;
+  font-weight: 600;
+  line-height: 1;
+  color: #000000;
+}
+
+.zorafe-rev-stars-row {
+  font-size: 15px;
+  letter-spacing: 2px;
+  color: #000000;
+}
+
+.zorafe-rev-subcount {
+  margin: 4px 0 0 0;
+  font-size: 12px;
+  color: #737373;
+}
+
+.zorafe-rev-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.zorafe-rev-bar-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  color: #525252;
+}
+
+.zorafe-rev-bar-lbl {
+  width: 24px;
+  flex-shrink: 0;
+  font-weight: 600;
+}
+
+.zorafe-rev-bar-track {
+  flex: 1;
+  height: 6px;
+  background: #e5e5e5;
+  overflow: hidden;
+}
+
+.zorafe-rev-bar-fill {
+  height: 100%;
+  background: #000000;
+}
+
+.zorafe-rev-bar-cnt {
+  width: 22px;
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.zorafe-rev-cta-btn {
+  width: 100%;
+  padding: 13px 16px;
+  border: 0;
+  background: #000000;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.zorafe-rev-cta-btn:hover {
+  background: #262626;
+}
+
+.zorafe-rev-main {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.zorafe-rev-notice {
+  padding: 12px 16px;
+  border: 1px solid #bbf7d0;
+  background: #f0fdf4;
+  color: #166534;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.zorafe-rev-form-box {
+  border: 1px solid #d4d4d4;
+  background: #ffffff;
+  padding: 22px;
+}
+
+.zorafe-rev-form-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #ececec;
+  padding-bottom: 12px;
+  margin-bottom: 16px;
+}
+
+.zorafe-rev-form-head h3 {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #000000;
+}
+
+.zorafe-rev-close-x {
+  background: none;
+  border: 0;
+  font-size: 20px;
+  line-height: 1;
+  color: #737373;
+  cursor: pointer;
+}
+
+.zorafe-rev-field-lbl {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #404040;
+}
+
+.zorafe-rev-star-picker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.zorafe-rev-star-btn {
+  border: 0;
+  background: none;
+  padding: 2px 3px;
+  font-size: 28px;
+  line-height: 1;
+  color: #d4d4d4;
+  cursor: pointer;
+  transition: transform 0.12s ease, color 0.12s ease;
+}
+
+.zorafe-rev-star-btn:hover {
+  transform: scale(1.12);
+}
+
+.zorafe-rev-star-btn.is-filled {
+  color: #000000;
+}
+
+.zorafe-rev-rating-label {
+  margin-left: 8px;
+  font-size: 12px;
+  font-weight: 500;
+  color: #525252;
+}
+
+.zorafe-rev-step-form {
+  margin-top: 18px;
+  padding-top: 18px;
+  border-top: 1px dashed #e5e5e5;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.zorafe-rev-two-col {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+@media (min-width: 640px) {
+  .zorafe-rev-two-col {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.zorafe-rev-input,
+.zorafe-rev-textarea {
+  width: 100%;
+  border: 1px solid #d4d4d4;
+  background: #ffffff;
+  color: #000000;
+  padding: 10px 12px;
+  font-size: 13px;
+  outline: none;
+}
+
+.zorafe-rev-input:focus,
+.zorafe-rev-textarea:focus {
+  border-color: #000000;
+}
+
+.zorafe-rev-err {
+  padding: 10px 12px;
+  border: 1px solid #fecaca;
+  background: #fef2f2;
+  color: #b91c1c;
+  font-size: 12px;
+}
+
+.zorafe-rev-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.zorafe-rev-submit-btn {
+  padding: 11px 28px;
+  border: 0;
+  background: #000000;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.zorafe-rev-submit-btn:hover {
+  background: #262626;
+}
+
+.zorafe-rev-cancel-btn {
+  padding: 11px 20px;
+  border: 1px solid #d4d4d4;
+  background: #ffffff;
+  color: #404040;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.zorafe-rev-list {
+  border-top: 1px solid #e5e5e5;
+}
+
+.zorafe-rev-empty {
+  padding: 28px 18px;
+  border-bottom: 1px solid #e5e5e5;
+  background: #fafafa;
+  font-size: 13px;
+  color: #737373;
+  text-align: center;
+}
+
+.zorafe-rev-card {
+  padding: 20px 0;
+  border-bottom: 1px solid #e5e5e5;
+}
+
+.zorafe-rev-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.zorafe-rev-card-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.zorafe-rev-card-stars {
+  font-size: 13px;
+  letter-spacing: 1px;
+  color: #000000;
+}
+
+.zorafe-rev-verified {
+  border: 1px solid #d4d4d4;
+  background: #f7f7f7;
+  padding: 2px 8px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #404040;
+}
+
+.zorafe-rev-card-date {
+  font-size: 11px;
+  color: #8c8c8c;
+}
+
+.zorafe-rev-card-title {
+  margin: 8px 0 4px 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: #000000;
+}
+
+.zorafe-rev-card-text {
+  margin: 6px 0 0 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: #525252;
+}
+
+.zorafe-rev-card-author {
+  margin: 8px 0 0 0;
+  font-size: 11px;
+  font-weight: 600;
+  color: #737373;
+}
+
+.zorafe-rev-card-right {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.zorafe-rev-mine-badge {
+  border: 1px solid #000000;
+  background: #000000;
+  color: #ffffff;
+  padding: 2px 8px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.zorafe-rev-owner-btn {
+  border: 1px solid #d4d4d4;
+  background: #ffffff;
+  color: #262626;
+  padding: 3px 10px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+
+.zorafe-rev-owner-btn:hover {
+  border-color: #000000;
+  color: #000000;
+}
+
+.zorafe-rev-owner-btn.is-danger {
+  color: #b91c1c;
+  border-color: #fecaca;
+}
+
+.zorafe-rev-owner-btn.is-danger:hover {
+  background: #fef2f2;
+  border-color: #dc2626;
+}
+
+.zorafe-rev-del-confirm {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border: 1px solid #fecaca;
+  background: #fef2f2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #991b1b;
+}
+
+/* =========================================================================
+   CHECKOUT "YOUR ORDER" PREMIUM APPLY COUPON BOX
+   ========================================================================= */
+table.woocommerce-checkout-review-order-table tr.cart-discount th {
+  color: #15803d;
+  font-weight: 600;
+}
+
+table.woocommerce-checkout-review-order-table tr.cart-discount td {
+  color: #15803d;
+  font-weight: 700;
+}
+
+.zorafe-chk-coupon-wrap {
+  margin: 4px 0 8px 0;
+  padding-top: 0;
+}
+
+.zorafe-chk-coupon-trigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 12px;
+  border: 1px dashed #bdbdbd;
+  background: #ffffff;
+  color: #111111;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.zorafe-chk-coupon-trigger:hover,
+.zorafe-chk-coupon-trigger.is-open {
+  border-style: solid;
+  border-color: #000000;
+  background: #ffffff;
+}
+
+.zorafe-chk-coupon-trigger-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.zorafe-chk-coupon-chev {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  background: #000000;
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.zorafe-chk-applied-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.zorafe-chk-applied-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  background: #ecfdf5;
+  border: 1px solid #86efac;
+  color: #166534;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.zorafe-chk-applied-rm {
+  background: none;
+  border: 0;
+  padding: 0 2px;
+  font-size: 15px;
+  line-height: 1;
+  color: #166534;
+  cursor: pointer;
+}
+
+.zorafe-chk-applied-rm:hover {
+  color: #dc2626;
+}
+
+.zorafe-chk-coupon-box {
+  margin-top: 8px;
+  padding: 12px;
+  background: #ffffff;
+  border: 1px solid #000000;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.07);
+}
+
+.zorafe-chk-coupon-lbl {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #525252;
+}
+
+.zorafe-chk-coupon-row {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.zorafe-chk-coupon-input {
+  flex: 1;
+  min-width: 0;
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid #d4d4d4;
+  background: #fafafa;
+  color: #000000;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  outline: none;
+}
+
+.zorafe-chk-coupon-input::placeholder {
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 400;
+  color: #8c8c8c;
+}
+
+.zorafe-chk-coupon-input:focus {
+  border-color: #000000;
+  background: #ffffff;
+}
+
+.zorafe-chk-coupon-apply-btn {
+  height: 36px;
+  padding: 0 16px;
+  border: 1px solid #000000;
+  background: #000000;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 0.2s ease;
+}
+
+.zorafe-chk-coupon-apply-btn:hover {
+  background: #262626;
+}
+
+.zorafe-chk-coupon-apply-btn:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+
+.zorafe-chk-coupon-msg {
+  margin-top: 10px;
+  padding: 9px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.zorafe-chk-coupon-msg.is-error {
+  border: 1px solid #fecaca;
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
+.zorafe-chk-coupon-msg.is-success {
+  border: 1px solid #bbf7d0;
+  background: #f0fdf4;
+  color: #166534;
+}
+
+/* =========================================================================
+   CHECKOUT SHIPPING ADDRESS OPTION CARDS (SAME AS BILLING VS DIFFERENT)
+   ========================================================================= */
+.zorafe-ship-choice-wrap {
+  margin-bottom: 12px;
+}
+
+.zorafe-ship-mode-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+
+@media (min-width: 640px) {
+  .zorafe-ship-mode-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.zorafe-ship-mode-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid #d4d4d4;
+  background: #ffffff;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.zorafe-ship-mode-card:hover {
+  border-color: #737373;
+}
+
+.zorafe-ship-mode-card.is-active {
+  border-color: #000000;
+  background: #fafafa;
+  box-shadow: inset 0 0 0 1px #000000;
+}
+
+.zorafe-ship-mode-card input[type="radio"] {
+  margin-top: 2px;
+  accent-color: #000000;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.zorafe-ship-mode-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.zorafe-ship-mode-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: #000000;
+  line-height: 1.3;
+}
+
+.zorafe-ship-mode-sub {
+  font-size: 11px;
+  color: #737373;
+  line-height: 1.35;
+}
+
+.woocommerce-shipping-fields .shipping_address {
+  padding: 12px;
+  margin-bottom: 12px;
+  border: 1px solid #e5e5e5;
+  background: #fafafa;
+}
+
+/* =========================================================================
+   SPLAYD / SHOPIFY ONE-PAGE CHECKOUT LAYOUT
+   ========================================================================= */
+form.zorafe-sp-checkout {
+  display: block !important;
+}
+
+.zorafe-sp-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+@media (min-width: 960px) {
+  .zorafe-sp-grid {
+    grid-template-columns: 1.18fr 0.82fr;
+    gap: 0;
+  }
+}
+
+.zorafe-sp-mobile-bar {
+  display: block;
+}
+
+@media (min-width: 960px) {
+  .zorafe-sp-mobile-bar {
+    display: none;
+  }
+}
+
+.zorafe-sp-mobile-toggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+  border: 1px solid #e5e5e5;
+  border-radius: 8px;
+  background: #f5f5f5;
+  color: #111111;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.zorafe-sp-mobile-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.zorafe-sp-mobile-chev {
+  transition: transform 0.2s ease;
+}
+
+.zorafe-sp-mobile-toggle.is-open .zorafe-sp-mobile-chev {
+  transform: rotate(180deg);
+}
+
+.zorafe-sp-left {
+  background: #ffffff;
+  order: 2;
+}
+
+@media (min-width: 960px) {
+  .zorafe-sp-left {
+    order: 1;
+    padding-right: 36px;
+    padding-bottom: 24px;
+  }
+}
+
+.zorafe-sp-right {
+  order: 1;
+}
+
+@media (min-width: 960px) {
+  .zorafe-sp-right {
+    order: 2;
+    position: sticky;
+    top: 84px;
+    padding: 24px !important;
+    border: 1px solid #e5e5e5 !important;
+    border-radius: 8px !important;
+    background: #f5f5f5 !important;
+  }
+}
+
+form.zorafe-sp-checkout #order_review::before {
+  content: none !important;
+  display: none !important;
+}
+
+.zorafe-sp-summary-body {
+  display: none;
+  padding: 16px;
+  border: 1px solid #e5e5e5;
+  border-radius: 8px;
+  background: #f5f5f5;
+}
+
+.zorafe-sp-summary-body.is-open {
+  display: block;
+}
+
+@media (min-width: 960px) {
+  .zorafe-sp-summary-body {
+    display: block;
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+}
+
+.zorafe-sp-summary-title {
+  display: none;
+  margin: 0 0 14px 0;
+  font-family: "Inter", ui-sans-serif, system-ui, sans-serif;
+  font-size: 17px;
+  font-weight: 700;
+  color: #111111;
+}
+
+@media (min-width: 960px) {
+  .zorafe-sp-summary-title {
+    display: block;
+  }
+}
+
+.zorafe-sp-section {
+  margin-bottom: 20px;
+}
+
+.zorafe-sp-head-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.zorafe-sp-heading,
+form.zorafe-sp-checkout .woocommerce-shipping-fields h3 {
+  margin: 0 0 10px 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  font-family: "Inter", ui-sans-serif, system-ui, sans-serif !important;
+  font-size: 18px !important;
+  font-weight: 700 !important;
+  color: #111111 !important;
+}
+
+.zorafe-sp-head-row .zorafe-sp-heading {
+  margin-bottom: 0 !important;
+}
+
+.zorafe-sp-login-link {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #111111;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+form.zorafe-sp-checkout .woocommerce-billing-fields > h3 {
+  display: none !important;
+}
+
+form.zorafe-sp-checkout .form-row input.input-text,
+form.zorafe-sp-checkout .form-row select,
+form.zorafe-sp-checkout .select2-container--default .select2-selection--single {
+  min-height: 40px !important;
+  height: 40px !important;
+  border-radius: 6px !important;
+  border: 1px solid #d4d4d4 !important;
+  padding: 8px 12px !important;
+  font-size: 13px !important;
+}
+
+form.zorafe-sp-checkout .form-row input.input-text:focus,
+form.zorafe-sp-checkout .form-row select:focus {
+  border-color: #000000 !important;
+  box-shadow: 0 0 0 1px #000000;
+}
+
+form.zorafe-sp-checkout .zorafe-ship-mode-card {
+  border-radius: 7px;
+}
+
+/* Left Column Shopify Shipping Method Radio Cards */
+.zorafe-sp-ship-list {
+  list-style: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 1px solid #d4d4d4 !important;
+  border-radius: 8px !important;
+  background: #ffffff !important;
+  overflow: hidden;
+  gap: 0 !important;
+}
+
+#shipping_method.zorafe-sp-ship-list li.zorafe-sp-ship-card {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 12px !important;
+  padding: 12px 15px !important;
+  border: 0 !important;
+  border-bottom: 1px solid #e5e5e5 !important;
+  background: #ffffff !important;
+  cursor: pointer;
+}
+
+#shipping_method.zorafe-sp-ship-list li.zorafe-sp-ship-card:last-child {
+  border-bottom: 0 !important;
+}
+
+#shipping_method.zorafe-sp-ship-list li.zorafe-sp-ship-card.is-selected {
+  background: #f5f5f5 !important;
+  box-shadow: inset 0 0 0 1px #111111;
+}
+
+#shipping_method.zorafe-sp-ship-list li.zorafe-sp-ship-card input[type="radio"] {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  min-width: 18px;
+  margin: 0 !important;
+  border-radius: 9999px;
+  border: 1.5px solid #d4d4d4;
+  background: #ffffff;
+  cursor: pointer;
+}
+
+#shipping_method.zorafe-sp-ship-list li.zorafe-sp-ship-card input[type="radio"]:checked {
+  border: 5.5px solid #000000;
+}
+
+#shipping_method.zorafe-sp-ship-list li.zorafe-sp-ship-card label {
+  flex: 1;
+  margin: 0 !important;
+  display: flex !important;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #111111;
+  cursor: pointer;
+}
+
+.zorafe-sp-ship-cost {
+  font-weight: 600;
+  color: #111111;
+  white-space: nowrap;
+}
+
+.zorafe-sp-muted {
+  margin: 0;
+  font-size: 12.5px;
+  color: #737373;
+}
+
+/* Shopify Order Summary Items (64px rounded thumb + top-right qty pill) */
+.zorafe-sp-items-box {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.zorafe-sp-item-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.zorafe-sp-thumb-wrap {
+  position: relative;
+  width: 60px;
+  height: 60px;
+  flex-shrink: 0;
+  border: 1px solid #d9d9d9;
+  border-radius: 8px;
+  background: #ffffff;
+}
+
+.zorafe-sp-thumb {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover;
+  border-radius: 7px;
+  display: block;
+}
+
+.zorafe-sp-qty-badge {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 9999px;
+  background: rgba(82, 82, 82, 0.92);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 20px;
+  text-align: center;
+}
+
+.zorafe-sp-item-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.zorafe-sp-item-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: #111111;
+  line-height: 1.35;
+}
+
+.zorafe-sp-item-meta {
+  margin-top: 2px;
+  font-size: 11.5px;
+  color: #737373;
+}
+
+.zorafe-sp-item-price {
+  font-size: 13px;
+  font-weight: 600;
+  color: #111111;
+  white-space: nowrap;
+}
+
+/* Shopify Discount Code Input Bar inside Order Summary */
+.zorafe-sp-coupon-wrap {
+  margin: 14px 0 12px 0 !important;
+  padding-top: 14px !important;
+  border-top: 1px solid #e0e0e0;
+}
+
+.zorafe-sp-discount-bar {
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+}
+
+.zorafe-sp-discount-bar .zorafe-chk-coupon-input {
+  height: 42px;
+  border-radius: 6px;
+  border: 1px solid #d4d4d4;
+  background: #ffffff;
+  padding: 0 12px;
+}
+
+.zorafe-sp-discount-bar .zorafe-chk-coupon-apply-btn {
+  height: 42px;
+  border-radius: 6px;
+  padding: 0 18px;
+}
+
+/* Totals Table in Order Summary */
+.zorafe-sp-totals-table {
+  margin: 0 !important;
+  border-top: 1px solid #e0e0e0;
+}
+
+.zorafe-sp-totals-table th,
+.zorafe-sp-totals-table td {
+  border-bottom: 0 !important;
+  padding: 6px 0 !important;
+  font-size: 13px;
+}
+
+.zorafe-sp-totals-table tbody tr:first-child th,
+.zorafe-sp-totals-table tbody tr:first-child td {
+  padding-top: 12px !important;
+}
+
+.zorafe-sp-totals-table th {
+  font-weight: 400;
+  color: #404040;
+}
+
+.zorafe-sp-totals-table td {
+  font-weight: 500;
+  color: #111111;
+  text-align: right;
+}
+
+.zorafe-sp-sub-count,
+.zorafe-sp-ship-tag {
+  font-size: 12px;
+  color: #737373;
+}
+
+.zorafe-sp-totals-table tr.order-total th,
+.zorafe-sp-totals-table tr.order-total td {
+  border-top: 1px solid #e0e0e0 !important;
+  padding-top: 12px !important;
+  font-size: 17px !important;
+  font-weight: 700 !important;
+  color: #000000;
+}
+
+.zorafe-sp-bdt {
+  font-size: 11px;
+  font-weight: 500;
+  color: #737373;
+  margin-right: 4px;
+}
+
+form.zorafe-sp-checkout .zorafe-pay-head {
+  border-top: 0;
+  padding-top: 0;
+  margin: 0 0 10px 0;
+}
+
+form.zorafe-sp-checkout #place_order {
+  border-radius: 6px !important;
+  min-height: 48px;
+  font-size: 13px !important;
+  letter-spacing: 0.12em !important;
+}
+
+/* =========================================================================
+   PDP SIZE GUIDE POPUP MODAL
+   ========================================================================= */
+.zorafe-sg-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: none;
+  border: 0;
+  padding: 0;
+  font-size: 11px;
+  font-weight: 500;
+  color: #525252;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.zorafe-sg-trigger:hover {
+  color: #000000;
+}
+
+.zorafe-sg-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.zorafe-sg-modal.is-open {
+  display: flex;
+}
+
+.zorafe-sg-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.68);
+}
+
+.zorafe-sg-dialog {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 560px;
+  max-height: 88vh;
+  overflow-y: auto;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #111111;
+  padding: 22px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+}
+
+.zorafe-sg-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #e5e5e5;
+  padding-bottom: 12px;
+}
+
+.zorafe-sg-head h3 {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #000000;
+}
+
+.zorafe-sg-close {
+  background: none;
+  border: 0;
+  padding: 2px 6px;
+  font-size: 22px;
+  line-height: 1;
+  color: #525252;
+  cursor: pointer;
+}
+
+.zorafe-sg-close:hover {
+  color: #000000;
+}
+
+.zorafe-sg-note {
+  margin: 12px 0 14px 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #525252;
+}
+
+.zorafe-sg-table-wrap {
+  overflow-x: auto;
+}
+
+.zorafe-sg-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  text-align: left;
+}
+
+.zorafe-sg-table thead tr {
+  background: #f5f5f5;
+  border-bottom: 1px solid #e0e0e0;
+}
+
+.zorafe-sg-table th,
+.zorafe-sg-table td {
+  padding: 9px 10px;
+  border-bottom: 1px solid #f0f0f0;
+  white-space: nowrap;
+}
+
+.zorafe-sg-table th {
+  font-weight: 700;
+  color: #000000;
+}
+
+.zorafe-sg-table td:first-child {
+  font-weight: 600;
+  color: #000000;
+}
+
+/* ==========================================================================
+   SHOP THIS (COMPLETE THE LOOK) Slide-Over Drawer
+   ========================================================================== */
+.zorafe-st-panel {
+  width: 100%;
+  max-width: 410px;
+}
+
+.zorafe-st-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 22px 16px;
+  border-bottom: 1px solid #ebebeb;
+  background: #ffffff;
+}
+
+.zorafe-st-eyebrow {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #6b6b6b;
+}
+
+.zorafe-st-title-heading {
+  margin: 4px 0 0;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: #000000;
+}
+
+.zorafe-st-body {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 6px 22px 18px;
+}
+
+.zorafe-st-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 18px 0;
+  border-bottom: 1px solid #eaeaea;
+}
+
+.zorafe-st-card:last-child {
+  border-bottom: none;
+}
+
+.zorafe-st-check {
+  appearance: none;
+  -webkit-appearance: none;
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  border: 1px solid #c5c5c5;
+  border-radius: 2px;
+  background: #ffffff;
+  cursor: pointer;
+  position: relative;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.zorafe-st-check:checked {
+  background: #111111;
+  border-color: #111111;
+}
+
+.zorafe-st-check:checked::after {
+  content: "";
+  position: absolute;
+  left: 5px;
+  top: 2px;
+  width: 5px;
+  height: 9px;
+  border: solid #ffffff;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+.zorafe-st-check:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.zorafe-st-thumb {
+  display: block;
+  flex-shrink: 0;
+  width: 74px;
+  height: 94px;
+  background: #f4f4f4;
+  overflow: hidden;
+}
+
+.zorafe-st-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.zorafe-st-info {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.zorafe-st-prod-title {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.35;
+  color: #111111;
+  text-decoration: none;
+}
+
+.zorafe-st-prod-title:hover {
+  text-decoration: underline;
+}
+
+.zorafe-st-price-row {
+  margin-top: 6px;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 13px;
+  color: #3f3f3f;
+}
+
+.zorafe-st-reg {
+  font-size: 11px;
+  color: #9ca3af;
+  text-decoration: line-through;
+}
+
+.zorafe-st-sz-label {
+  margin-top: 12px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #111111;
+}
+
+.zorafe-st-sz-label span {
+  font-weight: 500;
+  color: #6b6b6b;
+  margin-left: 4px;
+}
+
+.zorafe-st-sz-label span.is-chosen {
+  font-weight: 700;
+  color: #000000;
+}
+
+.zorafe-st-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.zorafe-st-pill {
+  min-width: 48px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 9999px;
+  border: 1px solid #d4d4d4;
+  background: #ffffff;
+  color: #111111;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.zorafe-st-pill:hover:not(:disabled) {
+  border-color: #000000;
+}
+
+.zorafe-st-pill.is-selected {
+  background: #000000;
+  border-color: #000000;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.zorafe-st-pill.is-oos,
+.zorafe-st-pill:disabled {
+  border-color: #ececec;
+  background: #f9f9f9;
+  color: #c4c4c4;
+  text-decoration: line-through;
+  cursor: not-allowed;
+}
+
+.zorafe-st-hint {
+  margin: 8px 0 0;
+  font-size: 11px;
+  font-weight: 500;
+  color: #9a6700;
+}
+
+.zorafe-st-hint.is-error {
+  color: #dc2626;
+  font-weight: 600;
+}
+
+.zorafe-st-footer {
+  border-top: 1px solid #e5e5e5;
+  background: #ffffff;
+  padding: 16px 22px 20px;
+}
+
+.zorafe-st-total-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+  color: #3f3f3f;
+  margin-bottom: 16px;
+}
+
+.zorafe-st-total-row strong {
+  font-size: 14px;
+  font-weight: 700;
+  color: #000000;
+}
+
+.zorafe-st-add-all-btn {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  background: #080808;
+  color: #ffffff;
+  border: none;
+  padding: 15px 18px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 0.2s ease, opacity 0.2s ease;
+}
+
+.zorafe-st-add-all-btn:hover:not(:disabled) {
+  background: #262626;
+}
+
+.zorafe-st-add-all-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* ==========================================================================
+   QUICK ADD (+) Centered Product Modal (Splayd-Style)
+   ========================================================================== */
+.zorafe-qa-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.58);
+  backdrop-filter: blur(2px);
+}
+
+.zorafe-qa-overlay.hidden {
+  display: none;
+}
+
+.zorafe-qa-card {
+  position: relative;
+  width: 100%;
+  max-width: 820px;
+  max-height: 92vh;
+  overflow-y: auto;
+  background: #ffffff;
+  color: #111111;
+  display: grid;
+  grid-template-columns: 1fr;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25);
+}
+
+@media (min-width: 720px) {
+  .zorafe-qa-card {
+    grid-template-columns: 1fr 1fr;
+    overflow: hidden;
+  }
+}
+
+.zorafe-qa-close {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  z-index: 5;
+  background: rgba(255, 255, 255, 0.9);
+  border: none;
+  padding: 6px;
+  color: #525252;
+  cursor: pointer;
+  line-height: 1;
+  transition: color 0.15s ease;
+}
+
+.zorafe-qa-close:hover {
+  color: #000000;
+}
+
+.zorafe-qa-media {
+  padding: 0 0 14px;
+  background: #ffffff;
+  display: flex;
+  flex-direction: column;
+}
+
+.zorafe-qa-main-wrap {
+  width: 100%;
+  aspect-ratio: 4 / 4.4;
+  background: #eef2f6;
+  overflow: hidden;
+}
+
+.zorafe-qa-main-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.zorafe-qa-thumbs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px 0;
+  overflow-x: auto;
+}
+
+.zorafe-qa-thumb-btn {
+  width: 54px;
+  height: 62px;
+  flex-shrink: 0;
+  padding: 0;
+  border: 1px solid #e5e5e5;
+  background: #f5f5f5;
+  overflow: hidden;
+  cursor: pointer;
+  transition: border-color 0.15s ease;
+}
+
+.zorafe-qa-thumb-btn.is-active {
+  border: 1.5px solid #000000;
+}
+
+.zorafe-qa-thumb-btn img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.zorafe-qa-details {
+  padding: 28px 34px 30px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  overflow-y: auto;
+}
+
+.zorafe-qa-eyebrow {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #737373;
+}
+
+.zorafe-qa-title {
+  margin: 6px 0 0;
+  padding-right: 24px;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: #000000;
+}
+
+.zorafe-qa-price-row {
+  margin-top: 8px;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 15px;
+  color: #262626;
+}
+
+.zorafe-qa-add-btn {
+  margin-top: 22px;
+  width: 100%;
+  background: #080808;
+  color: #ffffff;
+  border: none;
+  padding: 15px 18px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 0.2s ease, opacity 0.2s ease;
+}
+
+.zorafe-qa-add-btn:hover:not(:disabled) {
+  background: #262626;
+}
+
+.zorafe-qa-add-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.zorafe-qa-full-link {
+  display: inline-block;
+  align-self: flex-start;
+  margin-top: 24px;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #262626;
+  text-decoration: none;
+  border-bottom: 1px solid #262626;
+  padding-bottom: 3px;
+}
+
+.zorafe-qa-full-link:hover {
+  color: #000000;
+  border-bottom-color: #000000;
+}
+
+/* ==========================================================================
+   Site Footer Typography Scale
+   ========================================================================== */
+.zorafe-site-footer h3 {
+  font-size: 15px !important;
+}
+
+.zorafe-site-footer ul,
+.zorafe-site-footer ul li,
+.zorafe-site-footer ul li a,
+.zorafe-site-footer p,
+.zorafe-site-footer .space-y-3 {
+  font-size: 13.5px !important;
+  line-height: 1.55 !important;
+}
+
+.zorafe-site-footer input[type="email"] {
+  font-size: 13px !important;
+}
+
+.zorafe-site-footer button[type="submit"] {
+  font-size: 12px !important;
+}
+
+/* ==========================================================================
+   Scrollable Center Header Category Bar (Logo & Right Actions Fixed)
+   ========================================================================== */
+.zorafe-header-nav-shell {
+  flex: 1 1 0%;
+  min-width: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.zorafe-header-nav-track {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 26px;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  white-space: nowrap;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  padding: 4px 2px;
+}
+
+.zorafe-header-nav-track::-webkit-scrollbar {
+  display: none;
+}
+
+.zorafe-header-nav-shell.is-overflowing .zorafe-header-nav-track {
+  justify-content: flex-start;
+  gap: 22px;
+}
+
+.zorafe-header-nav-track > a,
+.zorafe-nav-dd-wrap {
+  flex-shrink: 0;
+}
+
+.zorafe-header-nav-arrow {
+  display: none;
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  border: 1px solid #3f3f46;
+  background: #141414;
+  color: #ffffff;
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.zorafe-header-nav-arrow:hover {
+  border-color: #ffffff;
+  background: #ffffff;
+  color: #000000;
+}
+
+.zorafe-header-nav-shell.is-overflowing .zorafe-header-nav-arrow {
+  display: inline-flex;
+}
+
+.zorafe-nav-dd-wrap {
+  position: relative;
+  padding: 12px 0;
+}
+
+.zorafe-nav-dd-menu {
+  display: none;
+  position: fixed;
+  z-index: 9999;
+  min-width: 196px;
+  border: 1px solid #262626;
+  background: #000000;
+  padding: 8px 0;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
+}
+
+.zorafe-nav-dd-menu.is-open {
+  display: block;
+}
+
+/* ==========================================================================
+   PDP Main Image Stage (No Empty Space Below Image)
+   ========================================================================== */
+.zorafe-pdp-gallery-col {
+  align-items: flex-start;
+  align-self: flex-start;
+}
+
+@media (min-width: 1024px) {
+  .zorafe-pdp-gallery-col {
+    position: sticky;
+    top: 88px;
+  }
+}
+
+.zorafe-pdp-main-stage {
+  width: 100%;
+  background: transparent;
+  align-self: flex-start;
+}
+
+.zorafe-pdp-main-img {
+  display: block;
+  width: 100%;
+  height: auto !important;
+  max-height: 640px;
+  object-fit: contain;
+  object-position: top center;
+}
+
+/* ==========================================================================
+   Icon-Only Floating Chat Speed-Dial (WhatsApp & Facebook)
+   ========================================================================== */
+.zorafe-fab-wrap {
+  position: fixed;
+  right: 16px;
+  bottom: 124px;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+@media (min-width: 768px) {
+  .zorafe-fab-wrap {
+    right: 22px;
+    bottom: 76px;
+  }
+}
+
+.zorafe-fab-card {
+  background: #ffffff;
+  border: 1px solid #e5e5e5;
+  border-radius: 14px;
+  padding: 12px 16px 14px;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.16);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 136px;
+}
+
+.zorafe-fab-card.hidden {
+  display: none;
+}
+
+.zorafe-fab-title {
+  margin: 0 0 10px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #111111;
+  white-space: nowrap;
+}
+
+.zorafe-fab-icons-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.zorafe-fab-icon,
+.zorafe-fab-trigger {
+  width: 44px;
+  height: 44px;
+  border-radius: 9999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
+}
+
+.zorafe-fab-icon:hover,
+.zorafe-fab-trigger:hover {
+  transform: translateY(-2px) scale(1.06);
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.28);
+}
+
+.zorafe-fab-icon svg {
+  width: 23px;
+  height: 23px;
+  display: block;
+}
+
+.zorafe-fab-icon.is-whatsapp {
+  background: #25D366;
+}
+
+.zorafe-fab-icon.is-facebook {
+  background: #1877F2;
+}
+
+.zorafe-fab-trigger {
+  background: #0a0a0a;
+  color: #ffffff;
+}
+
+.zorafe-fab-trigger svg {
+  width: 20px;
+  height: 20px;
+}
+
+.zorafe-fab-trigger .zorafe-fab-ico-close {
+  display: none;
+}
+
+.zorafe-fab-trigger.is-open .zorafe-fab-ico-open {
+  display: none;
+}
+
+.zorafe-fab-trigger.is-open .zorafe-fab-ico-close {
+  display: block;
+}
+
+/* ==========================================================================
+   Splayd-Style Interactive 3-Card Fan (@zorafe.bd Social Showcase)
+   ========================================================================== */
+.zorafe-social-fan {
+  position: relative;
+  margin: 34px auto 0;
+  height: 360px;
+  max-width: 680px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+@media (min-width: 640px) {
+  .zorafe-social-fan {
+    height: 410px;
+  }
+}
+
+.zorafe-fan-card {
+  display: block;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #f2f2f2;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.48s ease, opacity 0.35s ease;
+  will-change: transform;
+}
+
+.zorafe-fan-card img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 4.2;
+  object-fit: cover;
+}
+
+.zorafe-fan-card.is-center {
+  position: relative;
+  z-index: 20;
+  width: 210px;
+  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.16);
+}
+
+.zorafe-fan-card.is-left,
+.zorafe-fan-card.is-right {
+  position: absolute;
+  z-index: 10;
+  width: 185px;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.11);
+  opacity: 0.92;
+}
+
+.zorafe-fan-card.is-left {
+  transform: translateX(-82px) translateY(12px) rotate(-11deg) scale(0.92);
+}
+
+.zorafe-fan-card.is-right {
+  transform: translateX(82px) translateY(12px) rotate(11deg) scale(0.92);
+}
+
+@media (min-width: 640px) {
+  .zorafe-fan-card.is-center {
+    width: 248px;
+  }
+  .zorafe-fan-card.is-left,
+  .zorafe-fan-card.is-right {
+    width: 216px;
+  }
+  .zorafe-fan-card.is-left {
+    transform: translateX(-118px) translateY(14px) rotate(-11deg) scale(0.92);
+  }
+  .zorafe-fan-card.is-right {
+    transform: translateX(118px) translateY(14px) rotate(11deg) scale(0.92);
+  }
+}
+
+/* Hover Effect: Center enlarges slightly, Left & Right fan open */
+.zorafe-social-fan:hover .zorafe-fan-card.is-center {
+  transform: translateY(-6px) scale(1.06);
+  box-shadow: 0 28px 58px rgba(0, 0, 0, 0.22);
+}
+
+.zorafe-social-fan:hover .zorafe-fan-card.is-left {
+  transform: translateX(-112px) translateY(6px) rotate(-15deg) scale(0.95);
+  opacity: 1;
+}
+
+.zorafe-social-fan:hover .zorafe-fan-card.is-right {
+  transform: translateX(112px) translateY(6px) rotate(15deg) scale(0.95);
+  opacity: 1;
+}
+
+@media (min-width: 640px) {
+  .zorafe-social-fan:hover .zorafe-fan-card.is-left {
+    transform: translateX(-176px) translateY(4px) rotate(-15deg) scale(0.96);
+  }
+  .zorafe-social-fan:hover .zorafe-fan-card.is-right {
+    transform: translateX(176px) translateY(4px) rotate(15deg) scale(0.96);
+  }
+}
+
+.zorafe-social-fan .zorafe-fan-card.is-left:hover {
+  transform: translateX(-186px) translateY(-2px) rotate(-13deg) scale(1);
+  z-index: 25;
+}
+
+.zorafe-social-fan .zorafe-fan-card.is-right:hover {
+  transform: translateX(186px) translateY(-2px) rotate(13deg) scale(1);
+  z-index: 25;
+}
