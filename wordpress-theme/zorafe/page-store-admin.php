@@ -528,10 +528,6 @@ foreach ( $all_products as $lp ) {
             } elseif ( 'subscriber' === $active_cust['type'] ) {
                 $ac_type_label = 'Subscriber';
             }
-            $ac_pdf_url = wp_nonce_url(
-                add_query_arg( array( 'tab' => 'customers', 'zorafe_export_customers' => '1', 'customer_key' => $active_cust['key'] ), $base ),
-                'zorafe_export_customers_csv'
-            );
             $back_url   = add_query_arg( 'tab', 'customers', $base );
             ?>
             <!-- Single Customer Detail Page -->
@@ -550,7 +546,6 @@ foreach ( $all_products as $lp ) {
                     </div>
                 </div>
                 <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                    <a href="<?php echo esc_url( $ac_pdf_url ); ?>" class="za-btn za-btn-outline" style="padding:8px 14px;">Export PDF</a>
                     <?php if ( '' !== $ac_wa ) : ?>
                         <a href="https://wa.me/<?php echo esc_attr( $ac_wa ); ?>" target="_blank" class="za-btn za-btn-whatsapp" style="padding:8px 14px;">WhatsApp</a>
                     <?php endif; ?>
@@ -704,17 +699,12 @@ foreach ( $all_products as $lp ) {
             </div>
         <?php
         else :
-            $export_url = wp_nonce_url(
-                add_query_arg( array( 'tab' => 'customers', 'zorafe_export_customers' => '1' ), $base ),
-                'zorafe_export_customers_csv'
-            );
             ?>
             <div class="za-card" style="width:100%;">
                 <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; margin-bottom:14px;">
                     <h2 style="border:none; margin:0; padding:0;">Customers</h2>
                     <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px;">
                         <input type="search" placeholder="Search name, phone or email..." oninput="zorafeFilterCustomers(this.value)" class="za-input" style="width:250px; min-height:38px;" />
-                        <a href="<?php echo esc_url( $export_url ); ?>" class="za-btn za-btn-outline" style="padding:8px 14px;">Export PDF</a>
                     </div>
                 </div>
 
