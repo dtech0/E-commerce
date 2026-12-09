@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-define( 'ZORAFE_VERSION', '2.7.0' );
+define( 'ZORAFE_VERSION', '2.7.1' );
 
 /**
  * Dynamically rewrite local dev URLs (zorafe.local / localhost / 127.0.0.1) to the active
@@ -639,6 +639,7 @@ function zorafe_custom_wp_login_styles() {
 add_action( 'login_enqueue_scripts', 'zorafe_custom_wp_login_styles' );
 add_filter( 'login_headerurl', function() { return home_url( '/' ); } );
 add_filter( 'login_headertext', function() { return 'ZORAFE'; } );
+add_filter( 'show_admin_bar', '__return_false' );
 
 /**
  * Ensure WooCommerce session cookie exists for guest cart selection & stashing.
