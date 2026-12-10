@@ -266,3 +266,132 @@ function zorafe_render_live_stock_modal() {
 }
 add_action( 'wp_footer', 'zorafe_render_live_stock_modal', 5 );
 
+
+/**
+ * Atomic Checkout Stock Reservation (Prevents Race Conditions & Negative Stock)
+ * Uses MySQL row-level locking (SELECT ... FOR UPDATE) inside a transaction so
+ * concurrent orders for the last remaining unit(s) never oversell or go negative.
+ */
+function zorafe_atomic_reserve_stock_on_checkout( $order, $data ) {
+    global $wpdb;
+
+    if ( ! is_a( $order, 'WC_Order' ) || '1' === $order->get_meta( '_zorafe_atomic_stock_reserved' ) ) {
+        return;
+    }
+
+    $targets = array();
+    foreach ( $order->get_items() as $item ) {
+        if ( ! is_a( $item, 'WC_Order_Item_Product' ) ) {
+            continue;
+        }
+        $prod = $item->get_product();
+        if ( ! $prod || ! $prod->managing_stock() || $prod->backorders_allowed() ) {
+            continue;
+        }
+        $target_id = $prod->get_stock_managed_by_id();
+        $qty       = max( 1, (int) $item->get_quantity() );
+        if ( ! isset( $targets[ $target_id ] ) ) {
+            $targets[ $target_id ] = array(
+                'qty'     => 0,
+                'prod_id' => (int) $item->get_product_id(),
+                'name'    => $prod->get_name(),
+            );
+        }
+        $targets[ $target_id ]['qty'] += $qty;
+    }
+
+    if ( empty( $targets ) ) {
+        return;
+    }
+
+    // Lock in deterministic ID order to prevent deadlocks across concurrent checkouts.
+    ksort( $targets, SORT_NUMERIC );
+
+    $wpdb->query( 'START TRANSACTION' );
+    $updated_ids = array();
+
+    try {
+        foreach ( $targets as $target_id => $info ) {
+            $row_val = $wpdb->get_var(
+                $wpdb->prepare(
+                    "SELECT meta_value FROM {$wpdb->postmeta} WHERE post_id = %d AND meta_key = '_stock' LIMIT 1 FOR UPDATE",
+                    $target_id
+                )
+            );
+            $current_stock = ( null !== $row_val ) ? (int) floor( floatval( $row_val ) ) : 0;
+
+            if ( $current_stock < $info['qty'] ) {
+                $wpdb->query( 'ROLLBACK' );
+                throw new Exception(
+                    sprintf(
+                        'Sorry, "%s" just sold out (only %d left in stock).',
+                        esc_html( $info['name'] ),
+                        max( 0, $current_stock )
+                    )
+                );
+            }
+
+            $new_stock  = $current_stock - $info['qty'];
+            $new_status = $new_stock > 0 ? 'instock' : 'outofstock';
+
+            $wpdb->update(
+                $wpdb->postmeta,
+                array( 'meta_value' => (string) $new_stock ),
+                array( 'post_id' => $target_id, 'meta_key' => '_stock' ),
+                array( '%s' ),
+                array( '%d', '%s' )
+            );
+            $wpdb->update(
+                $wpdb->postmeta,
+                array( 'meta_value' => $new_status ),
+                array( 'post_id' => $target_id, 'meta_key' => '_stock_status' ),
+                array( '%s' ),
+                array( '%d', '%s' )
+            );
+
+            $lookup_table = $wpdb->prefix . 'wc_product_meta_lookup';
+            if ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $lookup_table ) ) === $lookup_table ) {
+                $wpdb->update(
+                    $lookup_table,
+                    array(
+                        'stock_quantity' => $new_stock,
+                        'stock_status'   => $new_status,
+                    ),
+                    array( 'product_id' => $target_id ),
+                    array( '%d', '%s' ),
+                    array( '%d' )
+                );
+            }
+
+            $updated_ids[] = array( 'target' => $target_id, 'parent' => $info['prod_id'] );
+        }
+
+        $wpdb->query( 'COMMIT' );
+    } catch ( Exception $e ) {
+        $wpdb->query( 'ROLLBACK' );
+        throw $e;
+    }
+
+    foreach ( $updated_ids as $ids ) {
+        wp_cache_delete( $ids['target'], 'post_meta' );
+        clean_post_cache( $ids['target'] );
+        wc_delete_product_transients( $ids['parent'] );
+        if ( $ids['parent'] !== $ids['target'] ) {
+            WC_Product_Variable::sync( $ids['parent'] );
+        }
+    }
+
+    $order->update_meta_data( '_zorafe_atomic_stock_reserved', '1' );
+    $order->update_meta_data( '_order_stock_reduced', 'yes' );
+}
+add_action( 'woocommerce_checkout_create_order', 'zorafe_atomic_reserve_stock_on_checkout', 20, 2 );
+
+/**
+ * Prevent WooCommerce from reducing stock a second time when already reserved atomically.
+ */
+add_filter( 'woocommerce_can_reduce_order_stock', function( $can_reduce, $order ) {
+    if ( is_a( $order, 'WC_Order' ) && '1' === $order->get_meta( '_zorafe_atomic_stock_reserved' ) ) {
+        return false;
+    }
+    return $can_reduce;
+}, 10, 2 );
