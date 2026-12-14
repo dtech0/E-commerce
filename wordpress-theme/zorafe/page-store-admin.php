@@ -1629,14 +1629,7 @@ foreach ( $all_products as $lp ) {
 
             <!-- Right: All Categories List (Edit & Delete) -->
             <div class="za-card">
-                <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px;">
-                    <h2 style="margin:0; border:none; padding:0;">All Store Categories</h2>
-                    <form method="post" style="margin:0;" onsubmit="return confirm('This will set up all 8 categories with cover photos and ensure 6 products in each category. Hero banners will not be changed. Continue?');">
-                        <?php wp_nonce_field( 'zorafe_store_admin_nonce', 'zorafe_admin_nonce' ); ?>
-                        <input type="hidden" name="zorafe_admin_action" value="sync_catalog" />
-                        <button type="submit" class="za-btn" style="padding:7px 14px; font-size:11px;">1-Click Sync Demo Categories &amp; 6 Products/Cat</button>
-                    </form>
-                </div>
+                <h2>All Store Categories</h2>
                 <?php if ( is_wp_error( $all_cats ) || empty( $all_cats ) ) : ?>
                     <p style="color:#737373;">No categories found.</p>
                 <?php else : ?>

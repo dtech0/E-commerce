@@ -801,4 +801,23 @@ function zorafe_sync_catalog_to_live() {
     );
 }
 
+/**
+ * Automatically run 1-time catalog sync on theme deploy (v2.9.19), then hand full control to WordPress/Store Admin.
+ */
+function zorafe_maybe_auto_sync_catalog() {
+    if ( wp_doing_ajax() || wp_doing_cron() ) {
+        return;
+    }
+    if ( '2.9.19' === get_option( 'zorafe_catalog_synced_ver' ) ) {
+        return;
+    }
+    if ( ! class_exists( 'WooCommerce' ) || ! function_exists( 'zorafe_sync_catalog_to_live' ) ) {
+        return;
+    }
+    // Lock immediately before running so concurrent requests do not duplicate work.
+    update_option( 'zorafe_catalog_synced_ver', '2.9.19', true );
+    zorafe_sync_catalog_to_live();
+}
+add_action( 'init', 'zorafe_maybe_auto_sync_catalog', 20 );
+
 
