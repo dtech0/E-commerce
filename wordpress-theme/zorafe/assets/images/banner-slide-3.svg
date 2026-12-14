@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 420" fill="none">
+  <ellipse cx="360" cy="390" rx="280" ry="18" fill="#000000" fill-opacity="0.16"/>
+  <!-- Punjabi -->
+  <g transform="translate(30, 34)">
+    <path d="M90 12 L140 12 L195 45 L245 105 L205 136 L175 96 L175 330 L55 330 L55 96 L25 136 L-15 105 L35 45 Z" fill="#D8D8D8" stroke="#A3A3A3" stroke-width="2"/>
+    <path d="M90 12 L115 44 L140 12 L126 6 L115 28 L104 6 Z" fill="#9E9E9E"/>
+    <rect x="108" y="42" width="14" height="92" fill="#A3A3A3"/>
+    <circle cx="115" cy="64" r="3.5" fill="#737373"/>
+    <circle cx="115" cy="88" r="3.5" fill="#737373"/>
+    <circle cx="115" cy="112" r="3.5" fill="#737373"/>
+  </g>
+  <!-- Trousers -->
+  <g transform="translate(275, 22)">
+    <path d="M20 0 H150 L170 358 H108 L85 110 L62 358 H0 Z" fill="#262626"/>
+    <rect x="20" y="0" width="130" height="24" fill="#171717"/>
+    <line x1="48" y1="0" x2="48" y2="24" stroke="#404040" stroke-width="3"/>
+    <line x1="85" y1="0" x2="85" y2="24" stroke="#404040" stroke-width="3"/>
+    <line x1="122" y1="0" x2="122" y2="24" stroke="#404040" stroke-width="3"/>
+  </g>
+  <!-- Black T-Shirt -->
+  <g transform="translate(465, 58) rotate(-4 110 140)">
+    <path d="M72 0 H148 L225 46 L202 108 L170 86 L170 296 H50 L50 86 L18 108 L-5 46 Z" fill="#141414"/>
+    <path d="M84 0 L110 24 L136 0" stroke="#404040" stroke-width="6" fill="none"/>
+    <rect x="88" y="88" width="44" height="46" rx="6" stroke="#525252" stroke-width="2" fill="none"/>
+  </g>
+</svg>
+

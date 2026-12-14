@@ -342,7 +342,7 @@ foreach ( $all_products as $lp ) {
             'add-product' => 'Add Product',
             'banners'     => 'Banners',
             'deal'        => 'Deal of the Day',
-            'collections' => 'Collections',
+            'categories'  => 'Categories',
             'videos'      => 'Features Videos',
             'community'   => 'Community',
             'settings'    => 'Settings & Coupons',
@@ -1045,49 +1045,13 @@ foreach ( $all_products as $lp ) {
                         <div class="za-field" id="za-cat-manager-wrap">
                             <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-bottom:6px;">
                                 <label style="margin:0;">Categories</label>
-                                <div style="display:flex; align-items:center; gap:6px;">
-                                    <button type="button" onclick="zorafeToggleCatAddBox()" class="za-btn za-btn-outline" style="padding:4px 10px; font-size:10px;">+ Add Category</button>
-                                    <button type="button" id="za-cat-del-toggle-btn" onclick="zorafeToggleCatDeleteMode()" class="za-btn za-btn-outline" style="padding:4px 10px; font-size:10px; color:#b91c1c; border-color:#fecaca;">Delete</button>
-                                </div>
+                                <a href="<?php echo esc_url( add_query_arg( 'tab', 'categories', $base ) ); ?>" style="font-size:11px; font-weight:600; color:#525252; text-decoration:underline;">Manage Categories &rarr;</a>
                             </div>
-
-                            <!-- Inline Add Category Panel -->
-                            <div id="za-cat-add-box" style="display:none; border:1px solid #000000; background:#ffffff; padding:12px; margin-bottom:8px;">
-                                <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;">
-                                    <div>
-                                        <label for="za-new-cat-name" style="display:block; font-size:10px; margin-bottom:4px; color:#525252;">Category Name *</label>
-                                        <input type="text" id="za-new-cat-name" class="za-input" placeholder="e.g. Loafers" style="min-height:36px; padding:6px 10px;" />
-                                    </div>
-                                    <div>
-                                        <label for="za-new-cat-parent" style="display:block; font-size:10px; margin-bottom:4px; color:#525252;">Menu Placement</label>
-                                        <select id="za-new-cat-parent" class="za-select" style="min-height:36px; padding:6px 10px;">
-                                            <option value="0">Main Header Category</option>
-                                            <?php if ( ! is_wp_error( $cats ) ) : foreach ( $cats as $pc ) : ?>
-                                                <option value="<?php echo esc_attr( $pc->term_id ); ?>">Inside: <?php echo esc_html( $pc->name ); ?></option>
-                                            <?php endforeach; endif; ?>
-                                        </select>
-                                    </div>
-                                </div>
-                                <div style="display:flex; justify-content:flex-end; gap:6px;">
-                                    <button type="button" onclick="zorafeAjaxAddCategory(this)" class="za-btn" style="padding:6px 12px; font-size:10px;">Save Category</button>
-                                    <button type="button" onclick="zorafeToggleCatAddBox(false)" class="za-btn za-btn-outline" style="padding:6px 10px; font-size:10px;">Cancel</button>
-                                </div>
-                            </div>
-
-                            <!-- Inline Delete Categories Bar -->
-                            <div id="za-cat-delete-bar" style="display:none; align-items:center; justify-content:flex-end; gap:6px; margin-bottom:8px;">
-                                <button type="button" onclick="zorafeAjaxDeleteCategories(this)" class="za-btn za-btn-danger" style="padding:5px 12px; font-size:10px;">Delete</button>
-                                <button type="button" onclick="zorafeToggleCatDeleteMode(false)" class="za-btn za-btn-outline" style="padding:5px 10px; font-size:10px;">Cancel</button>
-                            </div>
-
-                            <p id="za-cat-action-msg" style="display:none; margin:0 0 6px; font-size:11px; font-weight:600;"></p>
 
                             <div id="za-prod-cat-list" style="display:flex; flex-wrap:wrap; gap:10px; padding:12px; border:1px solid #e5e5e5; background:#fafafa;">
                                 <?php
-                                $default_cat_id = (int) get_option( 'default_product_cat', 0 );
                                 if ( ! is_wp_error( $cats ) ) : foreach ( $cats as $c ) :
-                                    $cat_label  = $c->name;
-                                    $is_default = ( (int) $c->term_id === $default_cat_id || 'uncategorized' === $c->slug );
+                                    $cat_label = $c->name;
                                     if ( $c->parent ) {
                                         $p_term = get_term( (int) $c->parent, 'product_cat' );
                                         if ( $p_term && ! is_wp_error( $p_term ) ) {
@@ -1095,11 +1059,8 @@ foreach ( $all_products as $lp ) {
                                         }
                                     }
                                     ?>
-                                    <label class="za-cat-item" data-term-id="<?php echo esc_attr( $c->term_id ); ?>" data-default="<?php echo $is_default ? '1' : '0'; ?>" style="display:inline-flex; align-items:center; gap:5px; text-transform:none; font-size:12px; margin:0; cursor:pointer;">
+                                    <label class="za-cat-item" data-term-id="<?php echo esc_attr( $c->term_id ); ?>" style="display:inline-flex; align-items:center; gap:5px; text-transform:none; font-size:12px; margin:0; cursor:pointer;">
                                         <input type="checkbox" class="za-prod-cat-cb" name="prod_cats[]" value="<?php echo esc_attr( $c->term_id ); ?>" />
-                                        <?php if ( ! $is_default ) : ?>
-                                            <input type="checkbox" class="za-del-cat-cb" value="<?php echo esc_attr( $c->term_id ); ?>" style="display:none; accent-color:#dc2626;" />
-                                        <?php endif; ?>
                                         <span><?php echo esc_html( $cat_label ); ?></span>
                                     </label>
                                 <?php endforeach; endif; ?>
@@ -1173,84 +1134,241 @@ foreach ( $all_products as $lp ) {
     // TAB 3: HERO BANNERS
     // =========================================================================
     elseif ( 'banners' === $tab ) :
-        $banners = get_posts( array( 'post_type' => 'zorafe_banner', 'posts_per_page' => 20, 'post_status' => 'publish' ) );
+        $banners = get_posts( array(
+            'post_type'      => 'zorafe_banner',
+            'posts_per_page' => 20,
+            'post_status'    => 'publish',
+            'orderby'        => array( 'menu_order' => 'ASC', 'ID' => 'ASC' ),
+        ) );
         ?>
-        <div class="za-grid-2">
+        <div class="za-grid-2" style="align-items:start;">
+            <!-- Left Column: Simple Non-Tech Friendly Form -->
             <div class="za-card">
-                <h2>Add Homepage Hero Slider Banner</h2>
-                <p style="font-size:12px; color:#525252; margin-top:-6px; margin-bottom:14px;">Choose from 3 banner formats below. Every banner appears in the homepage Hero Slider.</p>
-                <form method="post" enctype="multipart/form-data">
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px;">
+                    <h2 id="za-banner-form-heading" style="margin:0; border:none; padding:0;">Add New Hero Banner</h2>
+                    <button type="button" id="za-banner-cancel-edit" onclick="zorafeResetBannerForm()" style="display:none; padding:5px 10px; font-size:11px; font-weight:600; border:1px solid #d4d4d4; background:#fff; border-radius:6px; cursor:pointer;">Cancel Edit</button>
+                </div>
+                <p style="font-size:12px; color:#525252; margin-top:0; margin-bottom:16px;">Select a style, upload your photo, and check the <strong>Live Preview on the top-right</strong> before saving.</p>
+
+                <form method="post" enctype="multipart/form-data" id="za-banner-main-form">
                     <?php wp_nonce_field( 'zorafe_store_admin_nonce', 'zorafe_admin_nonce' ); ?>
                     <input type="hidden" name="zorafe_admin_action" value="add_banner" />
+                    <input type="hidden" name="banner_id" id="za-banner-edit-id" value="0" />
+                    <input type="hidden" name="banner_style" id="za-banner-style-select" value="editorial" />
+                    <input type="hidden" name="banner_image_fit" id="za-banner-fit-select" value="cover" />
 
+                    <!-- Step 1: Layout Type Cards -->
                     <div class="za-field">
-                        <label>Banner Layout Type</label>
-                        <select name="banner_style" id="za-banner-style-select" class="za-select" onchange="zorafeToggleBannerStyleFields(this.value)">
-                            <option value="overlay">Type 1: Classic Text Overlay</option>
-                            <option value="poster">Type 2: Full-Color Graphic Poster (Image Only)</option>
-                            <option value="split">Type 3: Split Layout (Left Text + Right Image)</option>
-                        </select>
+                        <label>1. Choose Banner Style</label>
+                        <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px;">
+                            <button type="button" class="za-layout-card" data-layout="editorial" onclick="zorafePickBannerLayout('editorial')" style="padding:10px 8px; border:2px solid #111; background:#111; color:#fff; border-radius:8px; text-align:left; cursor:pointer;">
+                                <div style="font-size:12px; font-weight:700;">Photo + Text</div>
+                                <div style="font-size:10px; opacity:0.8; margin-top:2px;">Image with headline &amp; button</div>
+                            </button>
+                            <button type="button" class="za-layout-card" data-layout="poster" onclick="zorafePickBannerLayout('poster')" style="padding:10px 8px; border:1px solid #d4d4d4; background:#fff; color:#111; border-radius:8px; text-align:left; cursor:pointer;">
+                                <div style="font-size:12px; font-weight:700;">Canva Poster</div>
+                                <div style="font-size:10px; opacity:0.7; margin-top:2px;">Ready-made design image only</div>
+                            </button>
+                            <button type="button" class="za-layout-card" data-layout="overlay" onclick="zorafePickBannerLayout('overlay')" style="padding:10px 8px; border:1px solid #d4d4d4; background:#fff; color:#111; border-radius:8px; text-align:left; cursor:pointer;">
+                                <div style="font-size:12px; font-weight:700;">Photo Overlay</div>
+                                <div style="font-size:10px; opacity:0.7; margin-top:2px;">Centered text over full photo</div>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Step 2: Upload Photo -->
+                    <div class="za-field">
+                        <label>2. Upload Banner Image <span id="za-banner-img-hint" style="font-weight:400; color:#737373;">(Preview updates automatically)</span></label>
+                        <input type="file" id="za-banner-file-input" name="banner_image" accept="image/*" class="za-input" onchange="zorafeHandleBannerFilePreview(this)" />
                     </div>
 
                     <div id="za-banner-text-fields">
-                        <div class="za-field">
-                            <label>Headline *</label>
-                            <input type="text" id="za-banner-title-input" name="banner_title" required class="za-input" placeholder="MONOCHROME CULTURE" />
+                        <!-- Step 3: Background Color + Photo Fit -->
+                        <div class="za-field" id="za-banner-bg-row">
+                            <label>3. Background Color <span style="font-weight:400; color:#737373;">(Text color adjusts automatically)</span></label>
+                            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                                <button type="button" onclick="zorafePickBannerPreset('#111111','dark')" style="display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;border:1px solid #d4d4d4;background:#fff;font-size:11px;font-weight:600;cursor:pointer;"><span style="width:14px;height:14px;border-radius:999px;background:#111111;display:inline-block;"></span>Black</button>
+                                <button type="button" onclick="zorafePickBannerPreset('#1e293b','dark')" style="display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;border:1px solid #d4d4d4;background:#fff;font-size:11px;font-weight:600;cursor:pointer;"><span style="width:14px;height:14px;border-radius:999px;background:#1e293b;display:inline-block;"></span>Navy</button>
+                                <button type="button" onclick="zorafePickBannerPreset('#e5e5e5','light')" style="display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;border:1px solid #d4d4d4;background:#fff;font-size:11px;font-weight:600;cursor:pointer;"><span style="width:14px;height:14px;border-radius:999px;background:#e5e5e5;border:1px solid #bbb;display:inline-block;"></span>Light Grey</button>
+                                <button type="button" onclick="zorafePickBannerPreset('#b3b3b3','light')" style="display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;border:1px solid #d4d4d4;background:#fff;font-size:11px;font-weight:600;cursor:pointer;"><span style="width:14px;height:14px;border-radius:999px;background:#b3b3b3;display:inline-block;"></span>Silver</button>
+                                <button type="button" onclick="zorafePickBannerPreset('#ffffff','light')" style="display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;border:1px solid #d4d4d4;background:#fff;font-size:11px;font-weight:600;cursor:pointer;"><span style="width:14px;height:14px;border-radius:999px;background:#ffffff;border:1px solid #bbb;display:inline-block;"></span>White</button>
+                                <input type="color" id="za-banner-bg-input" name="banner_bg_color" value="#111111" title="Custom Color" style="padding:1px; width:34px; height:30px; border:1px solid #d4d4d4; border-radius:6px; cursor:pointer;" oninput="zorafeAutoContrastFromColor(this.value)" />
+                            </div>
                         </div>
+
+                        <div class="za-field" id="za-banner-fit-row">
+                            <label>Photo Fit Style</label>
+                            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                                <button type="button" class="za-fit-card" data-fit="cover" onclick="zorafePickBannerFit('cover')" style="padding:8px 10px; border:2px solid #111; background:#111; color:#fff; border-radius:6px; font-size:11px; font-weight:600; cursor:pointer;">Full Photo (Blends with BG)</button>
+                                <button type="button" class="za-fit-card" data-fit="contain" onclick="zorafePickBannerFit('contain')" style="padding:8px 10px; border:1px solid #d4d4d4; background:#fff; color:#111; border-radius:6px; font-size:11px; font-weight:600; cursor:pointer;">Product Cutout (Transparent PNG)</button>
+                            </div>
+                        </div>
+
+                        <!-- Step 4: Main Text & Button -->
                         <div class="za-field">
-                            <label>Subtitle</label>
-                            <input type="text" name="banner_subtitle" class="za-input" placeholder="LIMITED SNEAKER DROPS FOR DHAKA STREETS" />
+                            <label>4. Main Headline *</label>
+                            <input type="text" id="za-banner-title-input" name="banner_title" required class="za-input" placeholder="Monochrome Culture." oninput="zorafeUpdateBannerPreview()" />
                         </div>
                         <div class="za-field">
                             <label>Button Text</label>
-                            <input type="text" name="banner_cta_text" class="za-input" value="SHOP NOW" />
+                            <input type="text" id="za-banner-cta-input" name="banner_cta_text" class="za-input" value="SHOP NOW" oninput="zorafeUpdateBannerPreview()" />
                         </div>
+
+                        <!-- Optional Advanced Text -->
+                        <details style="margin:10px 0 14px; padding:10px 12px; background:#fafafa; border:1px solid #e5e5e5; border-radius:8px;">
+                            <summary style="font-size:12px; font-weight:600; color:#111; cursor:pointer;">+ Extra Options (Subtitle, Top Tag, Watermark, Text Color)</summary>
+                            <div style="margin-top:12px;">
+                                <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                                    <div class="za-field">
+                                        <label>Small Top Label</label>
+                                        <input type="text" id="za-banner-eyebrow-input" name="banner_eyebrow" class="za-input" placeholder="NEW DROP 01" oninput="zorafeUpdateBannerPreview()" />
+                                    </div>
+                                    <div class="za-field">
+                                        <label>Watermark (Cutout Mode)</label>
+                                        <input type="text" id="za-banner-watermark-input" name="banner_watermark" class="za-input" placeholder="MONO" oninput="zorafeUpdateBannerPreview()" />
+                                    </div>
+                                </div>
+                                <div class="za-field">
+                                    <label>Subtitle</label>
+                                    <input type="text" id="za-banner-sub-input" name="banner_subtitle" class="za-input" placeholder="LIMITED SNEAKER DROPS FOR BANGLADESH" oninput="zorafeUpdateBannerPreview()" />
+                                </div>
+                                <div class="za-field">
+                                    <label>Text Color Override</label>
+                                    <select id="za-banner-theme-select" name="banner_theme" class="za-select" onchange="zorafeUpdateBannerPreview()">
+                                        <option value="dark">White Text (for Dark BG)</option>
+                                        <option value="light">Black Text (for Light BG)</option>
+                                    </select>
+                                </div>
+                                <div class="za-field" style="margin-bottom:0; margin-top:8px;">
+                                    <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-weight:600;">
+                                        <input type="checkbox" id="za-banner-blend-input" name="banner_blend_white" value="1" onchange="zorafeUpdateBannerPreview()" />
+                                        <span>Auto Remove White Background (for white JPGs on light banners)</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </details>
                     </div>
 
                     <div class="za-field">
-                        <label>Target Link (Click URL / Button Link)</label>
-                        <input type="text" name="banner_cta_link" class="za-input" value="<?php echo esc_attr( home_url( '/shop/' ) ); ?>" />
+                        <label>Button / Banner Click Link</label>
+                        <input type="text" id="za-banner-link-input" name="banner_cta_link" class="za-input" value="<?php echo esc_attr( home_url( '/shop/' ) ); ?>" />
                     </div>
-                    <div class="za-field">
-                        <label>Banner Image (Wide 1600x800 recommended)</label>
-                        <input type="file" name="banner_image" accept="image/*" class="za-input" />
-                    </div>
-                    <button type="submit" class="za-btn" style="width:100%;">Add Banner</button>
+                    <button type="submit" id="za-banner-submit-btn" class="za-btn" style="width:100%;">Publish Banner</button>
                 </form>
             </div>
 
-            <div class="za-card">
-                <h2>Active Hero Banners</h2>
-                <?php if ( empty( $banners ) ) : ?>
-                    <p style="color:#737373;">No banners yet.</p>
-                <?php else : foreach ( $banners as $b ) :
-                    $img     = get_the_post_thumbnail_url( $b->ID, 'medium' );
-                    $b_style = get_post_meta( $b->ID, '_zorafe_banner_style', true ) ?: 'overlay';
-                    ?>
-                    <div class="za-banner-row" style="display:flex; flex-wrap:wrap; gap:12px; align-items:center; padding:12px 0; border-bottom:1px solid #efefef;">
-                        <?php if ( $img ) : ?>
-                            <img src="<?php echo esc_url( $img ); ?>" alt="" style="width:110px; height:62px; object-fit:cover; border:1px solid #e5e5e5;" />
-                        <?php endif; ?>
-                        <div style="flex:1; min-width:160px;">
-                            <strong><?php echo esc_html( $b->post_title ); ?></strong><br/>
-                            <small style="color:#525252;"><?php echo esc_html( get_post_meta( $b->ID, '_zorafe_banner_subtitle', true ) ); ?></small>
-                            <div style="display:flex; align-items:center; gap:8px; margin-top:6px;">
-                                <select class="za-select" onchange="zorafeUpdateBannerStyle(<?php echo esc_attr( $b->ID ); ?>, this)" style="min-height:30px; padding:4px 8px; font-size:11px; max-width:210px;">
-                                    <option value="overlay" <?php selected( $b_style, 'overlay' ); ?>>Type 1: Overlay</option>
-                                    <option value="poster" <?php selected( $b_style, 'poster' ); ?>>Type 2: Poster</option>
-                                    <option value="split" <?php selected( $b_style, 'split' ); ?>>Type 3: Split</option>
-                                </select>
-                                <span class="za-save-msg" style="font-size:11px; font-weight:600;"></span>
-                            </div>
+            <!-- Right Column: Top-Right Sticky Live Preview + Active Banners -->
+            <div style="display:flex; flex-direction:column; gap:16px;">
+                <div class="za-card" style="position:sticky; top:20px; z-index:10; margin-bottom:0;">
+                    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
+                        <h2 style="margin:0; border:none; padding:0; font-size:15px;">Live Banner Preview</h2>
+                        <div style="display:flex; gap:6px;">
+                            <button type="button" id="za-pv-btn-desktop" onclick="zorafeSetPreviewMode('desktop')" style="padding:4px 12px; font-size:11px; font-weight:600; border-radius:999px; border:1px solid #111; background:#111; color:#fff; cursor:pointer;">Laptop</button>
+                            <button type="button" id="za-pv-btn-mobile" onclick="zorafeSetPreviewMode('mobile')" style="padding:4px 12px; font-size:11px; font-weight:600; border-radius:999px; border:1px solid #d4d4d4; background:#fff; color:#111; cursor:pointer;">Mobile</button>
                         </div>
-                        <form method="post" onsubmit="return confirm('Remove this banner?');">
+                    </div>
+                    <div style="background:#f4f4f5; padding:12px; border-radius:8px; border:1px solid #e5e5e5;">
+                        <div id="za-banner-preview-stage" style="position:relative; width:100%; height:220px; border-radius:6px; overflow:hidden; background:#111111; color:#ffffff; display:flex; align-items:center; justify-content:space-between; padding:18px 22px; box-sizing:border-box; margin:0 auto; transition:all 0.2s ease;">
+                            <div id="za-pv-wm" style="position:absolute; right:24px; top:50%; transform:translateY(-50%); font-size:48px; font-weight:800; letter-spacing:0.04em; color:rgba(255,255,255,0.08); pointer-events:none; user-select:none; z-index:1; display:none;">MONO</div>
+                            <div id="za-pv-text" style="position:relative; z-index:4; max-width:54%;">
+                                <div id="za-pv-eyebrow" style="font-size:9px; font-weight:600; letter-spacing:0.2em; text-transform:uppercase; color:#a3a3a3; margin-bottom:4px;">NEW DROP 01</div>
+                                <div id="za-pv-title" style="font-family:Georgia, serif; font-size:24px; font-weight:500; line-height:1; color:#f5f5f5;">Monochrome Culture.</div>
+                                <div id="za-pv-sub" style="font-size:9px; letter-spacing:0.14em; text-transform:uppercase; color:#a3a3a3; margin-top:6px;">LIMITED SNEAKER DROPS</div>
+                                <span id="za-pv-btn" style="display:inline-block; margin-top:12px; padding:6px 16px; border-radius:999px; font-size:9px; font-weight:700; letter-spacing:0.14em; text-transform:uppercase; background:#d4d4d4; color:#111111;">SHOP NOW</span>
+                            </div>
+                            <div id="za-pv-media" style="position:absolute; top:0; right:0; bottom:0; width:58%; height:100%; overflow:hidden; display:flex; align-items:center; justify-content:center; -webkit-mask-image:linear-gradient(to right, transparent 0%, #000 34%, #000 100%); mask-image:linear-gradient(to right, transparent 0%, #000 34%, #000 100%); z-index:2;">
+                                <img id="za-pv-img" src="https://images.unsplash.com/photo-1600269452121-4f2416e55c28?auto=format&fit=crop&w=800&q=80" alt="" style="width:100%; height:100%; object-fit:cover; display:block;" />
+                            </div>
+                            <div id="za-pv-scrim" style="display:none; position:absolute; left:0; right:0; bottom:0; height:58%; z-index:3; pointer-events:none; background:linear-gradient(to top, rgba(0,0,0,0.82), rgba(0,0,0,0));"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="za-card" style="margin-bottom:0;">
+                    <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px;">
+                        <h2 style="margin:0; border:none; padding:0;">Active Hero Banners</h2>
+                        <form method="post" style="display:flex; align-items:center; gap:8px; margin:0;">
                             <?php wp_nonce_field( 'zorafe_store_admin_nonce', 'zorafe_admin_nonce' ); ?>
-                            <input type="hidden" name="zorafe_admin_action" value="delete_post" />
-                            <input type="hidden" name="post_id" value="<?php echo esc_attr( $b->ID ); ?>" />
-                            <button type="submit" class="za-btn za-btn-danger" style="padding:6px 10px;">Delete</button>
+                            <input type="hidden" name="zorafe_admin_action" value="set_banner_mode" />
+                            <?php $cur_bmode = get_option( 'zorafe_banner_mode', 'editorial_demo' ); ?>
+                            <select name="banner_mode" class="za-select" style="min-height:34px; padding:4px 10px; font-size:12px; width:auto;">
+                                <option value="custom" <?php selected( $cur_bmode, 'custom' ); ?>>My Custom Banners</option>
+                                <option value="editorial_demo" <?php selected( $cur_bmode, 'editorial_demo' ); ?>>4-Slide Default Demo</option>
+                            </select>
+                            <button type="submit" class="za-btn za-btn-outline" style="padding:6px 12px; font-size:11px;">Switch</button>
                         </form>
                     </div>
-                <?php endforeach; endif; ?>
+                    <?php if ( empty( $banners ) ) : ?>
+                        <p style="color:#737373;">No banners yet.</p>
+                    <?php else : $b_total = count( $banners ); foreach ( $banners as $b_idx => $b ) :
+                        $img       = get_the_post_thumbnail_url( $b->ID, 'large' ) ?: '';
+                        $b_style   = get_post_meta( $b->ID, '_zorafe_banner_style', true ) ?: 'editorial';
+                        $b_theme   = get_post_meta( $b->ID, '_zorafe_banner_theme', true ) ?: 'dark';
+                        $b_bg      = get_post_meta( $b->ID, '_zorafe_banner_bg_color', true ) ?: '#111111';
+                        $b_fit     = get_post_meta( $b->ID, '_zorafe_banner_image_fit', true ) ?: 'contain';
+                        $b_blend   = ( '1' === get_post_meta( $b->ID, '_zorafe_banner_blend_white', true ) );
+                        $b_eyebrow = get_post_meta( $b->ID, '_zorafe_banner_eyebrow', true ) ?: '';
+                        $b_wm      = get_post_meta( $b->ID, '_zorafe_banner_watermark', true ) ?: '';
+                        $b_sub     = get_post_meta( $b->ID, '_zorafe_banner_subtitle', true ) ?: '';
+                        $b_cta     = get_post_meta( $b->ID, '_zorafe_banner_cta_text', true ) ?: 'SHOP NOW';
+                        $b_link    = get_post_meta( $b->ID, '_zorafe_banner_cta_link', true ) ?: home_url( '/shop/' );
+                        $b_payload = wp_json_encode( array(
+                            'id'        => $b->ID,
+                            'title'     => $b->post_title,
+                            'style'     => $b_style,
+                            'theme'     => $b_theme,
+                            'bgColor'    => $b_bg,
+                            'imageFit'   => $b_fit,
+                            'blendWhite' => $b_blend,
+                            'eyebrow'    => $b_eyebrow,
+                            'watermark' => $b_wm,
+                            'subtitle'  => $b_sub,
+                            'ctaText'   => $b_cta,
+                            'ctaLink'   => $b_link,
+                            'image'     => $img,
+                        ) );
+                        ?>
+                        <div class="za-banner-row" style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; padding:10px 0; border-bottom:1px solid #efefef;">
+                            <?php if ( $img ) : ?>
+                                <img src="<?php echo esc_url( $img ); ?>" alt="" style="width:88px; height:54px; object-fit:cover; border:1px solid #e5e5e5; border-radius:4px;" />
+                            <?php endif; ?>
+                            <div style="flex:1; min-width:140px;">
+                                <strong style="font-size:13px;"><?php echo esc_html( $b->post_title ); ?></strong>
+                                <div style="font-size:11px; color:#737373; margin-top:2px;">
+                                    <?php echo esc_html( ucfirst( $b_style ) ); ?> &middot;
+                                    <span style="display:inline-block;width:10px;height:10px;border-radius:999px;background:<?php echo esc_attr( $b_bg ); ?>;border:1px solid #ccc;vertical-align:middle;"></span>
+                                </div>
+                            </div>
+                            <div style="display:flex; align-items:center; gap:4px;">
+                                <?php if ( $b_idx > 0 ) : ?>
+                                <form method="post" style="margin:0;">
+                                    <?php wp_nonce_field( 'zorafe_store_admin_nonce', 'zorafe_admin_nonce' ); ?>
+                                    <input type="hidden" name="zorafe_admin_action" value="move_banner" />
+                                    <input type="hidden" name="post_id" value="<?php echo esc_attr( $b->ID ); ?>" />
+                                    <input type="hidden" name="direction" value="up" />
+                                    <button type="submit" title="Move Up" class="za-btn za-btn-outline" style="padding:4px 8px; font-size:11px;">&uarr;</button>
+                                </form>
+                                <?php endif; ?>
+                                <?php if ( $b_idx < $b_total - 1 ) : ?>
+                                <form method="post" style="margin:0;">
+                                    <?php wp_nonce_field( 'zorafe_store_admin_nonce', 'zorafe_admin_nonce' ); ?>
+                                    <input type="hidden" name="zorafe_admin_action" value="move_banner" />
+                                    <input type="hidden" name="post_id" value="<?php echo esc_attr( $b->ID ); ?>" />
+                                    <input type="hidden" name="direction" value="down" />
+                                    <button type="submit" title="Move Down" class="za-btn za-btn-outline" style="padding:4px 8px; font-size:11px;">&darr;</button>
+                                </form>
+                                <?php endif; ?>
+                                <button type="button" onclick='zorafeEditBanner(<?php echo esc_attr( $b_payload ); ?>)' class="za-btn za-btn-outline" style="padding:5px 10px; font-size:11px;">Edit</button>
+                                <form method="post" style="margin:0;" onsubmit="return confirm('Remove this banner?');">
+                                    <?php wp_nonce_field( 'zorafe_store_admin_nonce', 'zorafe_admin_nonce' ); ?>
+                                    <input type="hidden" name="zorafe_admin_action" value="delete_post" />
+                                    <input type="hidden" name="post_id" value="<?php echo esc_attr( $b->ID ); ?>" />
+                                    <button type="submit" class="za-btn za-btn-danger" style="padding:5px 9px; font-size:11px;">Delete</button>
+                                </form>
+                            </div>
+                        </div>
+                    <?php endforeach; endif; ?>
+                </div>
             </div>
         </div>
 
@@ -1442,114 +1560,128 @@ foreach ( $all_products as $lp ) {
 
     <?php
     // =========================================================================
-    // TAB 5: SHOP BY COLLECTION MANAGER
+    // TAB 5: CATEGORIES MANAGER (ADD, EDIT, DELETE + COVER PHOTOS)
     // =========================================================================
-    elseif ( 'collections' === $tab ) :
-        $cols     = function_exists( 'zorafe_get_home_collections' ) ? zorafe_get_home_collections() : array();
-        $cat_list = get_terms( array( 'taxonomy' => 'product_cat', 'hide_empty' => false ) );
+    elseif ( 'categories' === $tab ) :
+        $default_cat_id = (int) get_option( 'default_product_cat', 0 );
+        $all_cats       = get_terms( array(
+            'taxonomy'   => 'product_cat',
+            'hide_empty' => false,
+            'orderby'    => 'menu_order',
+            'order'      => 'ASC',
+        ) );
+        $parent_cats    = array();
+        if ( ! is_wp_error( $all_cats ) ) {
+            foreach ( $all_cats as $ct ) {
+                if ( 0 === (int) $ct->parent && 'uncategorized' !== $ct->slug ) {
+                    $parent_cats[] = $ct;
+                }
+            }
+        }
         ?>
-        <div class="za-card" style="width:100%;">
-            <div style="display:flex; flex-wrap:wrap; align-items:flex-start; justify-content:space-between; gap:12px; border-bottom:1px solid #efefef; padding-bottom:14px; margin-bottom:18px;">
-                <div>
-                    <h2 style="border:none; margin:0 0 4px 0; padding:0;">SHOP BY COLLECTION (Homepage Cards)</h2>
-                    <p style="font-size:12px; color:#525252; margin:0;">
-                        Manage portrait collection cards shown on the Homepage. Click <strong>Edit</strong> or <strong>Remove</strong> on any card.
-                    </p>
+        <div class="za-grid-2" style="align-items:start;">
+            <!-- Left: Add / Edit Category Form -->
+            <div class="za-card">
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px;">
+                    <h2 id="za-cat-form-heading" style="margin:0; border:none; padding:0;">Add New Category</h2>
+                    <button type="button" id="za-cat-cancel-edit" onclick="zorafeResetCategoryForm()" style="display:none; padding:5px 10px; font-size:11px; font-weight:600; border:1px solid #d4d4d4; background:#fff; border-radius:6px; cursor:pointer;">Cancel Edit</button>
                 </div>
-                <button type="button" id="za-open-add-col-btn" class="za-btn" onclick="zorafeOpenAddCollectionForm()">+ Add Collection</button>
-            </div>
+                <p style="font-size:12px; color:#525252; margin-top:0; margin-bottom:14px;">Categories added here appear in the Header Navigation and Homepage Shop by Category grid.</p>
 
-            <!-- Collapsible Add / Edit Collection Form (First item above cards) -->
-            <div id="za-add-col-form" style="display:none; border:1px solid #000000; background:#fafafa; padding:18px; margin-bottom:20px;">
-                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
-                    <strong id="za-col-form-heading" style="font-size:13px; letter-spacing:0.08em; text-transform:uppercase;">Add New Collection</strong>
-                    <button type="button" class="za-link-btn" onclick="zorafeToggleAddCollectionForm(false)">Cancel</button>
-                </div>
-                <form method="post" enctype="multipart/form-data">
+                <form method="post" enctype="multipart/form-data" id="za-cat-main-form">
                     <?php wp_nonce_field( 'zorafe_store_admin_nonce', 'zorafe_admin_nonce' ); ?>
-                    <input type="hidden" name="zorafe_admin_action" value="add_collection" />
-                    <input type="hidden" id="za-edit-col-index" name="edit_col_index" value="-1" />
+                    <input type="hidden" name="zorafe_admin_action" value="save_category" />
+                    <input type="hidden" name="cat_id" id="za-cat-edit-id" value="0" />
 
-                    <div class="za-grid-3">
-                        <div class="za-field" style="margin:0;">
-                            <label>Collection Name *</label>
-                            <input type="text" id="za-new-col-title" name="new_col_title" required placeholder="e.g., YEEZY SLIDES" class="za-input" />
-                        </div>
+                    <div class="za-field">
+                        <label>Category Name *</label>
+                        <input type="text" name="cat_name" id="za-cat-name-input" required class="za-input" placeholder="e.g. Sneakers, Punjabi, Watches" />
+                    </div>
 
-                        <div class="za-field" style="margin:0;">
-                            <label>Target Link (URL or Pick Category)</label>
-                            <input type="text" id="za-new-col-link" name="new_col_link" placeholder="https://... or /product-category/..." class="za-input" style="margin-bottom:5px;" />
-                            <select id="za-new-col-cat-pick" class="za-select" onchange="if(this.value) this.previousElementSibling.value=this.value;" style="min-height:34px; font-size:11px;">
-                                <option value="">Quick pick category / brand...</option>
-                                <?php if ( ! is_wp_error( $cat_list ) ) : foreach ( $cat_list as $cl ) : ?>
-                                    <option value="<?php echo esc_attr( get_term_link( $cl ) ); ?>">Category: <?php echo esc_html( $cl->name ); ?></option>
-                                <?php endforeach; endif; ?>
+                    <div style="display:grid; grid-template-columns:1fr 110px; gap:10px;">
+                        <div class="za-field">
+                            <label>Menu Placement</label>
+                            <select name="cat_parent" id="za-cat-parent-select" class="za-select">
+                                <option value="0">Main Header Category</option>
+                                <?php foreach ( $parent_cats as $pc ) : ?>
+                                    <option value="<?php echo esc_attr( $pc->term_id ); ?>">Inside: <?php echo esc_html( $pc->name ); ?></option>
+                                <?php endforeach; ?>
                             </select>
                         </div>
-
-                        <div class="za-field" style="margin:0;">
-                            <label>Collection Image (Portrait 3:4)</label>
-                            <div id="za-edit-col-img-wrap" style="display:none; align-items:center; gap:8px; margin-bottom:6px;">
-                                <img id="za-edit-col-img-preview" src="" alt="" style="width:42px; height:52px; object-fit:cover; border:1px solid #d4d4d4;" />
-                                <span style="font-size:11px; color:#525252;">Current image (upload to replace)</span>
-                            </div>
-                            <input type="file" id="za-new-col-img" name="new_col_img" accept="image/*" class="za-input" style="padding:5px;" />
+                        <div class="za-field">
+                            <label>Order</label>
+                            <input type="number" name="cat_order" id="za-cat-order-input" value="0" min="0" class="za-input" />
                         </div>
                     </div>
 
-                    <div style="display:flex; gap:10px; margin-top:16px;">
-                        <button type="submit" id="za-col-submit-btn" class="za-btn">Save Collection</button>
-                        <button type="button" class="za-btn za-btn-outline" onclick="zorafeToggleAddCollectionForm(false)">Cancel</button>
+                    <div class="za-field">
+                        <label>Category Cover Photo (16:9 Landscape recommended)</label>
+                        <div id="za-cat-img-preview-wrap" style="display:none; align-items:center; gap:10px; margin-bottom:8px;">
+                            <img id="za-cat-img-preview" src="" alt="" style="width:96px; height:54px; object-fit:cover; border:1px solid #d4d4d4; border-radius:4px;" />
+                            <span style="font-size:11px; color:#525252;">Current cover photo (upload new to replace)</span>
+                        </div>
+                        <input type="file" name="cat_image" id="za-cat-file-input" accept="image/*" class="za-input" onchange="zorafePreviewCategoryImage(this)" />
                     </div>
+
+                    <button type="submit" id="za-cat-submit-btn" class="za-btn" style="width:100%;">Add Category</button>
                 </form>
             </div>
 
-            <div id="za-col-grid" class="za-grid-3">
-                <?php if ( empty( $cols ) ) : ?>
-                    <p id="za-col-empty" style="color:#737373; grid-column:1/-1;">No collections added yet. Click <strong>+ Add Collection</strong> above to create one.</p>
+            <!-- Right: All Categories List (Edit & Delete) -->
+            <div class="za-card">
+                <h2>All Store Categories</h2>
+                <?php if ( is_wp_error( $all_cats ) || empty( $all_cats ) ) : ?>
+                    <p style="color:#737373;">No categories found.</p>
                 <?php else : ?>
-                    <?php foreach ( $cols as $i => $c ) :
-                        $c_title = $c['title'] ?? '';
-                        $c_link  = $c['link'] ?? '';
-                        $c_img   = ! empty( $c['image'] ) ? $c['image'] : ( function_exists( 'wc_placeholder_img_src' ) ? wc_placeholder_img_src() : '' );
-                        ?>
-                        <div class="za-col-card" data-col-index="<?php echo esc_attr( $i ); ?>" data-col-title="<?php echo esc_attr( $c_title ); ?>" data-col-link="<?php echo esc_attr( $c_link ); ?>" data-col-image="<?php echo esc_attr( $c['image'] ?? '' ); ?>" style="border:1px solid #e5e5e5; background:#fafafa; padding:14px; display:flex; flex-direction:column; gap:10px;">
-                            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-                                <span class="za-badge za-col-badge">#<?php echo esc_html( str_pad( (string) ( $i + 1 ), 2, '0', STR_PAD_LEFT ) ); ?></span>
-                                <div style="display:flex; align-items:center; gap:6px;">
-                                    <button type="button" class="za-btn za-btn-outline" style="padding:5px 10px;" onclick="zorafeEditCollection(this)">Edit</button>
-                                    <button type="button" class="za-btn za-btn-danger" style="padding:5px 10px;" onclick="zorafeAskRemoveCollection(this)">Remove</button>
+                    <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(220px, 1fr)); gap:12px;">
+                        <?php foreach ( $all_cats as $c ) :
+                            if ( 'uncategorized' === $c->slug || (int) $c->term_id === $default_cat_id ) {
+                                continue;
+                            }
+                            $t_thumb_id = (int) get_term_meta( $c->term_id, 'thumbnail_id', true );
+                            $t_img      = $t_thumb_id ? wp_get_attachment_image_url( $t_thumb_id, 'medium' ) : '';
+                            $t_order    = (int) get_term_meta( $c->term_id, 'order', true );
+                            $t_parent   = '';
+                            if ( $c->parent ) {
+                                $pt = get_term( (int) $c->parent, 'product_cat' );
+                                if ( $pt && ! is_wp_error( $pt ) ) {
+                                    $t_parent = $pt->name . ' → ';
+                                }
+                            }
+                            $c_payload = wp_json_encode( array(
+                                'id'     => (int) $c->term_id,
+                                'name'   => $c->name,
+                                'parent' => (int) $c->parent,
+                                'order'  => $t_order,
+                                'image'  => $t_img ?: '',
+                            ) );
+                            ?>
+                            <div style="border:1px solid #e5e5e5; border-radius:8px; overflow:hidden; background:#fafafa; display:flex; flex-direction:column; justify-content:space-between;">
+                                <div style="height:110px; background:#171717; position:relative; overflow:hidden;">
+                                    <?php if ( $t_img ) : ?>
+                                        <img src="<?php echo esc_url( $t_img ); ?>" alt="<?php echo esc_attr( $c->name ); ?>" style="width:100%; height:100%; object-fit:cover; display:block;" />
+                                    <?php else : ?>
+                                        <div style="width:100%; height:100%; display:flex; align-items:center; justify-content:center; color:#737373; font-size:11px;">No Cover Photo</div>
+                                    <?php endif; ?>
+                                    <span style="position:absolute; top:8px; left:8px; background:rgba(0,0,0,0.75); color:#fff; font-size:10px; font-weight:700; padding:2px 7px; border-radius:4px;">#<?php echo esc_html( $t_order ); ?></span>
+                                </div>
+                                <div style="padding:10px 12px;">
+                                    <div style="font-size:13px; font-weight:700; color:#111;"><?php echo esc_html( $t_parent . $c->name ); ?></div>
+                                    <div style="font-size:11px; color:#737373; margin-top:2px;"><?php echo esc_html( $c->count ); ?> product(s)</div>
+                                    <div style="display:flex; gap:6px; margin-top:10px;">
+                                        <button type="button" onclick='zorafeEditCategory(<?php echo esc_attr( $c_payload ); ?>)' class="za-btn za-btn-outline" style="flex:1; padding:5px 8px; font-size:11px;">Edit</button>
+                                        <form method="post" style="margin:0;" onsubmit="return confirm('Delete category <?php echo esc_attr( $c->name ); ?>? Products inside will remain safe.');">
+                                            <?php wp_nonce_field( 'zorafe_store_admin_nonce', 'zorafe_admin_nonce' ); ?>
+                                            <input type="hidden" name="zorafe_admin_action" value="delete_category" />
+                                            <input type="hidden" name="cat_id" value="<?php echo esc_attr( $c->term_id ); ?>" />
+                                            <button type="submit" class="za-btn za-btn-danger" style="padding:5px 10px; font-size:11px;">Delete</button>
+                                        </form>
+                                    </div>
                                 </div>
                             </div>
-
-                            <?php if ( $c_img ) : ?>
-                                <img class="za-col-preview" src="<?php echo esc_url( $c_img ); ?>" alt="<?php echo esc_attr( $c_title ); ?>" style="width:100%; height:170px; object-fit:cover; border:1px solid #e5e5e5; display:block;" />
-                            <?php endif; ?>
-
-                            <div>
-                                <strong style="display:block; font-size:14px; color:#000000;"><?php echo esc_html( $c_title ); ?></strong>
-                                <span style="display:block; margin-top:3px; font-size:11px; color:#737373; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="<?php echo esc_attr( $c_link ); ?>">
-                                    <?php echo esc_html( $c_link ); ?>
-                                </span>
-                            </div>
-                        </div>
-                    <?php endforeach; ?>
+                        <?php endforeach; ?>
+                    </div>
                 <?php endif; ?>
-            </div>
-        </div>
-
-        <!-- Remove Collection Confirmation Modal -->
-        <div id="za-col-confirm-modal" class="za-modal-backdrop" style="display:none;" role="dialog" aria-modal="true">
-            <div class="za-modal-card">
-                <h3 class="za-modal-title">Remove Collection</h3>
-                <p class="za-modal-desc">
-                    Are you sure you want to remove <strong id="za-col-confirm-name">this collection</strong>?
-                </p>
-                <p id="za-col-confirm-err" style="display:none; font-size:12px; color:#dc2626; margin:0 0 12px 0;"></p>
-                <div class="za-modal-actions">
-                    <button type="button" class="za-btn za-btn-outline" onclick="zorafeCloseRemoveColModal()">Cancel</button>
-                    <button type="button" id="za-col-confirm-ok" class="za-btn za-btn-danger" onclick="zorafeConfirmRemoveCollection()">OK</button>
-                </div>
             </div>
         </div>
 
@@ -1778,8 +1910,12 @@ foreach ( $all_products as $lp ) {
                     endforeach; ?>
 
                     <div class="za-field">
-                        <label>Outlets Marquee Branches (Comma-separated)</label>
-                        <input type="text" name="zorafe_outlets_list" value="<?php echo esc_attr( get_theme_mod( 'zorafe_outlets_list', 'Bashundhara City Branch, Jamuna Future Park Branch, Dhanmondi Branch, Banani Branch, Uttara Branch, Chattogram Branch, Sylhet Branch' ) ); ?>" class="za-input" />
+                        <label>Why Zorafe Trust Bar (Comma-separated)</label>
+                        <input type="text" name="zorafe_why_marquee" value="<?php echo esc_attr( get_theme_mod( 'zorafe_why_marquee', 'CASH ON DELIVERY, DELIVERY ALL OVER BANGLADESH, WORLDWIDE SHIPPING, EASY EXCHANGE, NEW DROPS EVERY WEEK' ) ); ?>" class="za-input" />
+                    </div>
+                    <div class="za-field">
+                        <label>Outlet Branches (Comma-separated &mdash; Outlets Page)</label>
+                        <input type="text" name="zorafe_outlets_list" value="<?php echo esc_attr( get_theme_mod( 'zorafe_outlets_list', 'Chattogram Flagship Branch' ) ); ?>" class="za-input" />
                     </div>
                     <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
                         <div class="za-field">
@@ -1793,7 +1929,7 @@ foreach ( $all_products as $lp ) {
                     </div>
                     <div class="za-field">
                         <label>Store Address</label>
-                        <input type="text" name="zorafe_address" value="<?php echo esc_attr( get_theme_mod( 'zorafe_address', 'Dhanmondi / Banani, Dhaka, Bangladesh' ) ); ?>" class="za-input" />
+                        <input type="text" name="zorafe_address" value="<?php echo esc_attr( get_theme_mod( 'zorafe_address', 'Chattogram, Bangladesh' ) ); ?>" class="za-input" />
                     </div>
                     <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
                         <div class="za-field">
@@ -2603,12 +2739,245 @@ async function zorafeQuickUpdateProduct(ev, formEl) {
     return false;
 }
 
+function zorafePickBannerLayout(styleVal) {
+    const sel = document.getElementById('za-banner-style-select');
+    if (sel) sel.value = styleVal;
+    document.querySelectorAll('.za-layout-card').forEach((btn) => {
+        const active = (btn.getAttribute('data-layout') === styleVal);
+        btn.style.background = active ? '#111' : '#fff';
+        btn.style.color = active ? '#fff' : '#111';
+        btn.style.border = active ? '2px solid #111' : '1px solid #d4d4d4';
+    });
+    zorafeToggleBannerStyleFields(styleVal);
+}
+
+function zorafePickBannerFit(fitVal) {
+    const sel = document.getElementById('za-banner-fit-select');
+    if (sel) sel.value = fitVal;
+    document.querySelectorAll('.za-fit-card').forEach((btn) => {
+        const active = (btn.getAttribute('data-fit') === fitVal);
+        btn.style.background = active ? '#111' : '#fff';
+        btn.style.color = active ? '#fff' : '#111';
+        btn.style.border = active ? '2px solid #111' : '1px solid #d4d4d4';
+    });
+    zorafeUpdateBannerPreview();
+}
+
+function zorafeAutoContrastFromColor(hex) {
+    const clean = (hex || '#111111').replace('#', '');
+    let theme = 'dark';
+    if (clean.length === 6) {
+        const r = parseInt(clean.slice(0, 2), 16);
+        const g = parseInt(clean.slice(2, 4), 16);
+        const b = parseInt(clean.slice(4, 6), 16);
+        const lum = (0.299 * r + 0.587 * g + 0.114 * b);
+        theme = (lum > 145) ? 'light' : 'dark';
+    }
+    const themeSel = document.getElementById('za-banner-theme-select');
+    if (themeSel) themeSel.value = theme;
+    zorafeUpdateBannerPreview();
+}
+
 function zorafeToggleBannerStyleFields(styleVal) {
     const wrap = document.getElementById('za-banner-text-fields');
     const titleInp = document.getElementById('za-banner-title-input');
+    const bgRow = document.getElementById('za-banner-bg-row');
+    const fitRow = document.getElementById('za-banner-fit-row');
     const isPoster = (styleVal === 'poster');
+    const isOverlay = (styleVal === 'overlay');
     if (wrap) wrap.style.display = isPoster ? 'none' : 'block';
+    if (bgRow) bgRow.style.display = isOverlay ? 'none' : 'block';
+    if (fitRow) fitRow.style.display = isOverlay ? 'none' : 'block';
     if (titleInp) titleInp.required = !isPoster;
+    zorafeUpdateBannerPreview();
+}
+
+function zorafeEditBanner(data) {
+    if (!data) return;
+    document.getElementById('za-banner-edit-id').value = String(data.id || 0);
+    document.getElementById('za-banner-form-heading').textContent = 'Edit Banner #' + data.id;
+    document.getElementById('za-banner-cancel-edit').style.display = 'inline-block';
+    document.getElementById('za-banner-submit-btn').textContent = 'Save Banner Changes';
+    document.getElementById('za-banner-img-hint').textContent = '(Leave empty to keep current photo)';
+
+    document.getElementById('za-banner-title-input').value = data.title || '';
+    document.getElementById('za-banner-sub-input').value = data.subtitle || '';
+    document.getElementById('za-banner-eyebrow-input').value = data.eyebrow || '';
+    document.getElementById('za-banner-watermark-input').value = data.watermark || '';
+    document.getElementById('za-banner-cta-input').value = data.ctaText || 'SHOP NOW';
+    document.getElementById('za-banner-link-input').value = data.ctaLink || '';
+    document.getElementById('za-banner-bg-input').value = data.bgColor || '#111111';
+    document.getElementById('za-banner-theme-select').value = data.theme || 'dark';
+    const blendInp = document.getElementById('za-banner-blend-input');
+    if (blendInp) blendInp.checked = !!data.blendWhite;
+    if (data.image) zorafeBannerPreviewImgUrl = data.image;
+
+    zorafePickBannerLayout(data.style || 'editorial');
+    zorafePickBannerFit(data.imageFit || 'cover');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function zorafeResetBannerForm() {
+    document.getElementById('za-banner-main-form').reset();
+    document.getElementById('za-banner-edit-id').value = '0';
+    document.getElementById('za-banner-form-heading').textContent = 'Add New Hero Banner';
+    document.getElementById('za-banner-cancel-edit').style.display = 'none';
+    document.getElementById('za-banner-submit-btn').textContent = 'Publish Banner';
+    document.getElementById('za-banner-img-hint').textContent = '(Preview updates automatically)';
+    zorafeBannerPreviewImgUrl = 'https://images.unsplash.com/photo-1600269452121-4f2416e55c28?auto=format&fit=crop&w=800&q=80';
+    zorafePickBannerLayout('editorial');
+    zorafePickBannerFit('cover');
+    zorafePickBannerPreset('#111111', 'dark');
+}
+
+let zorafeBannerPreviewMode = 'desktop';
+let zorafeBannerPreviewImgUrl = 'https://images.unsplash.com/photo-1600269452121-4f2416e55c28?auto=format&fit=crop&w=800&q=80';
+
+function zorafePickBannerPreset(hex, themeVal) {
+    const bgInp = document.getElementById('za-banner-bg-input');
+    const themeSel = document.getElementById('za-banner-theme-select');
+    if (bgInp) bgInp.value = hex;
+    if (themeSel) themeSel.value = themeVal;
+    zorafeUpdateBannerPreview();
+}
+
+function zorafeSetPreviewMode(mode) {
+    zorafeBannerPreviewMode = (mode === 'mobile') ? 'mobile' : 'desktop';
+    const bDesk = document.getElementById('za-pv-btn-desktop');
+    const bMob = document.getElementById('za-pv-btn-mobile');
+    if (bDesk && bMob) {
+        const isMob = zorafeBannerPreviewMode === 'mobile';
+        bDesk.style.background = isMob ? '#fff' : '#111';
+        bDesk.style.color = isMob ? '#111' : '#fff';
+        bDesk.style.borderColor = isMob ? '#d4d4d4' : '#111';
+        bMob.style.background = isMob ? '#111' : '#fff';
+        bMob.style.color = isMob ? '#fff' : '#111';
+        bMob.style.borderColor = isMob ? '#111' : '#d4d4d4';
+    }
+    zorafeUpdateBannerPreview();
+}
+
+function zorafeHandleBannerFilePreview(input) {
+    if (input && input.files && input.files[0]) {
+        zorafeBannerPreviewImgUrl = URL.createObjectURL(input.files[0]);
+        zorafeUpdateBannerPreview();
+    }
+}
+
+function zorafeUpdateBannerPreview() {
+    const stage = document.getElementById('za-banner-preview-stage');
+    if (!stage) return;
+    const styleVal = (document.getElementById('za-banner-style-select')?.value) || 'editorial';
+    const themeVal = (document.getElementById('za-banner-theme-select')?.value) || 'dark';
+    const bgVal = (document.getElementById('za-banner-bg-input')?.value) || '#111111';
+    const fitVal = (document.getElementById('za-banner-fit-select')?.value) || 'cover';
+    const eyebrowVal = (document.getElementById('za-banner-eyebrow-input')?.value) || 'NEW DROP 01';
+    const wmVal = (document.getElementById('za-banner-watermark-input')?.value) || 'MONO';
+    const titleVal = (document.getElementById('za-banner-title-input')?.value) || 'Monochrome Culture.';
+    const subVal = (document.getElementById('za-banner-sub-input')?.value) || 'LIMITED SNEAKER DROPS';
+    const ctaVal = (document.getElementById('za-banner-cta-input')?.value) || 'SHOP NOW';
+
+    const isLight = (themeVal === 'light');
+    const isMob = (zorafeBannerPreviewMode === 'mobile');
+    const isPoster = (styleVal === 'poster');
+    const isOverlay = (styleVal === 'overlay');
+    const isCover = (fitVal === 'cover') || isPoster || isOverlay;
+    const blendWhite = !!(document.getElementById('za-banner-blend-input')?.checked);
+
+    const textBox = document.getElementById('za-pv-text');
+    const mediaBox = document.getElementById('za-pv-media');
+    const imgEl = document.getElementById('za-pv-img');
+    const wmEl = document.getElementById('za-pv-wm');
+    const ebEl = document.getElementById('za-pv-eyebrow');
+    const tiEl = document.getElementById('za-pv-title');
+    const suEl = document.getElementById('za-pv-sub');
+    const btnEl = document.getElementById('za-pv-btn');
+    const scrimEl = document.getElementById('za-pv-scrim');
+
+    stage.style.background = isOverlay ? '#000000' : bgVal;
+    stage.style.width = isMob ? '210px' : '100%';
+    stage.style.height = isMob ? '265px' : '220px';
+    stage.style.alignItems = (isMob && !isOverlay) ? 'flex-end' : 'center';
+    stage.style.justifyContent = (isMob || isOverlay) ? 'center' : 'space-between';
+    stage.style.padding = isMob ? '16px 14px 20px' : '18px 22px';
+
+    if (imgEl) {
+        imgEl.src = zorafeBannerPreviewImgUrl;
+        imgEl.style.objectFit = isCover ? 'cover' : 'contain';
+        imgEl.style.opacity = isOverlay ? '0.6' : '1';
+        imgEl.style.mixBlendMode = (!isCover && blendWhite) ? 'multiply' : 'normal';
+        imgEl.style.webkitMaskImage = 'none';
+        imgEl.style.maskImage = 'none';
+    }
+    if (wmEl) {
+        wmEl.textContent = wmVal;
+        wmEl.style.display = isCover ? 'none' : 'block';
+        wmEl.style.color = isLight ? 'rgba(0,0,0,0.08)' : 'rgba(255,255,255,0.08)';
+    }
+    if (mediaBox) {
+        if (isMob || isPoster || isOverlay) {
+            mediaBox.style.position = 'absolute';
+            mediaBox.style.inset = '0';
+            mediaBox.style.left = '0';
+            mediaBox.style.width = '100%';
+            mediaBox.style.height = '100%';
+            mediaBox.style.borderRadius = '0';
+            mediaBox.style.webkitMaskImage = 'none';
+            mediaBox.style.maskImage = 'none';
+            mediaBox.style.padding = (isMob && !isCover) ? '22px 14px 72px' : '0';
+        } else if (isCover) {
+            mediaBox.style.position = 'absolute';
+            mediaBox.style.top = '0';
+            mediaBox.style.right = '0';
+            mediaBox.style.bottom = '0';
+            mediaBox.style.left = 'auto';
+            mediaBox.style.width = '58%';
+            mediaBox.style.height = '100%';
+            mediaBox.style.borderRadius = '0';
+            mediaBox.style.webkitMaskImage = 'linear-gradient(to right, transparent 0%, #000 34%, #000 100%)';
+            mediaBox.style.maskImage = 'linear-gradient(to right, transparent 0%, #000 34%, #000 100%)';
+            mediaBox.style.padding = '0';
+        } else {
+            mediaBox.style.position = 'relative';
+            mediaBox.style.inset = 'auto';
+            mediaBox.style.width = '44%';
+            mediaBox.style.height = '100%';
+            mediaBox.style.borderRadius = '0';
+            mediaBox.style.webkitMaskImage = 'none';
+            mediaBox.style.maskImage = 'none';
+            mediaBox.style.padding = '0';
+        }
+    }
+    if (scrimEl) {
+        scrimEl.style.display = (isMob && !isPoster) ? 'block' : 'none';
+        scrimEl.style.background = (isLight && !isOverlay)
+            ? 'linear-gradient(to top, rgba(229,229,229,0.92), rgba(229,229,229,0))'
+            : 'linear-gradient(to top, rgba(0,0,0,0.82), rgba(0,0,0,0))';
+    }
+    if (textBox) {
+        textBox.style.display = isPoster ? 'none' : 'block';
+        textBox.style.maxWidth = (isMob || isOverlay) ? '100%' : '54%';
+        textBox.style.textAlign = (isMob || isOverlay) ? 'center' : 'left';
+    }
+    if (ebEl) {
+        ebEl.textContent = eyebrowVal;
+        ebEl.style.color = (isLight && !isOverlay) ? '#525252' : '#a3a3a3';
+    }
+    if (tiEl) {
+        tiEl.textContent = titleVal;
+        tiEl.style.fontSize = isMob ? '20px' : '24px';
+        tiEl.style.color = (isLight && !isOverlay) ? '#0a0a0a' : '#f5f5f5';
+    }
+    if (suEl) {
+        suEl.textContent = subVal;
+        suEl.style.display = isMob ? 'none' : 'block';
+        suEl.style.color = (isLight && !isOverlay) ? '#404040' : '#a3a3a3';
+    }
+    if (btnEl) {
+        btnEl.textContent = ctaVal;
+        btnEl.style.background = (isLight && !isOverlay) ? '#111111' : '#d4d4d4';
+        btnEl.style.color = (isLight && !isOverlay) ? '#ffffff' : '#111111';
+    }
 }
 
 async function zorafeUpdateBannerStyle(bannerId, selectEl) {
@@ -2852,6 +3221,46 @@ async function zorafeConfirmRemoveCommunity() {
     }
 }
 
+function zorafeEditCategory(data) {
+    if (!data) return;
+    document.getElementById('za-cat-edit-id').value = String(data.id || 0);
+    document.getElementById('za-cat-form-heading').textContent = 'Edit Category: ' + (data.name || '');
+    document.getElementById('za-cat-cancel-edit').style.display = 'inline-block';
+    document.getElementById('za-cat-submit-btn').textContent = 'Save Changes';
+    document.getElementById('za-cat-name-input').value = data.name || '';
+    document.getElementById('za-cat-parent-select').value = String(data.parent || 0);
+    document.getElementById('za-cat-order-input').value = String(data.order || 0);
+    const wrap = document.getElementById('za-cat-img-preview-wrap');
+    const img = document.getElementById('za-cat-img-preview');
+    if (data.image && wrap && img) {
+        img.src = data.image;
+        wrap.style.display = 'flex';
+    } else if (wrap) {
+        wrap.style.display = 'none';
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function zorafeResetCategoryForm() {
+    const form = document.getElementById('za-cat-main-form');
+    if (form) form.reset();
+    document.getElementById('za-cat-edit-id').value = '0';
+    document.getElementById('za-cat-form-heading').textContent = 'Add New Category';
+    document.getElementById('za-cat-cancel-edit').style.display = 'none';
+    document.getElementById('za-cat-submit-btn').textContent = 'Add Category';
+    const wrap = document.getElementById('za-cat-img-preview-wrap');
+    if (wrap) wrap.style.display = 'none';
+}
+
+function zorafePreviewCategoryImage(input) {
+    const wrap = document.getElementById('za-cat-img-preview-wrap');
+    const img = document.getElementById('za-cat-img-preview');
+    if (input && input.files && input.files[0] && wrap && img) {
+        img.src = URL.createObjectURL(input.files[0]);
+        wrap.style.display = 'flex';
+    }
+}
+
 let zorafeCatDeleteMode = false;
 
 function zorafeShowCatMsg(text, isErr) {
@@ -2877,10 +3286,12 @@ function zorafeToggleCatAddBox(forceOpen) {
 function zorafeToggleCatDeleteMode(forceMode) {
     zorafeCatDeleteMode = (typeof forceMode === 'boolean') ? forceMode : !zorafeCatDeleteMode;
     const delBar = document.getElementById('za-cat-delete-bar');
+    const topActions = document.getElementById('za-cat-top-actions');
     const listWrap = document.getElementById('za-prod-cat-list');
     if (zorafeCatDeleteMode) {
         zorafeToggleCatAddBox(false);
     }
+    if (topActions) topActions.style.display = zorafeCatDeleteMode ? 'none' : 'flex';
     if (delBar) delBar.style.display = zorafeCatDeleteMode ? 'flex' : 'none';
     if (listWrap) {
         listWrap.style.borderColor = '#e5e5e5';
@@ -2897,6 +3308,7 @@ function zorafeToggleCatDeleteMode(forceMode) {
 async function zorafeAjaxAddCategory(btn) {
     const nameInp = document.getElementById('za-new-cat-name');
     const parentSel = document.getElementById('za-new-cat-parent');
+    const imgInp = document.getElementById('za-new-cat-image');
     const listWrap = document.getElementById('za-prod-cat-list');
     const name = nameInp ? nameInp.value.trim() : '';
 
@@ -2915,6 +3327,9 @@ async function zorafeAjaxAddCategory(btn) {
     fd.set('nonce', ZORAFE_ADMIN_NONCE);
     fd.set('cat_name', name);
     fd.set('cat_parent', parentSel ? parentSel.value : '0');
+    if (imgInp && imgInp.files && imgInp.files[0]) {
+        fd.set('cat_image', imgInp.files[0]);
+    }
 
     try {
         const res = await fetch(ZORAFE_ADMIN_AJAX, { method: 'POST', body: fd });

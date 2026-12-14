@@ -7,7 +7,7 @@ $acct_url = function_exists( 'wc_get_page_permalink' ) ? wc_get_page_permalink( 
 $p_saved  = trim( (string) get_theme_mod( 'zorafe_phone', '' ) );
 $phone    = ( $p_saved && '+880 1700-000000' !== $p_saved ) ? $p_saved : '01815-608888';
 $email    = get_theme_mod( 'zorafe_email', 'support@zorafe.com.bd' );
-$address  = get_theme_mod( 'zorafe_address', 'Dhanmondi / Banani, Dhaka, Bangladesh' );
+$address  = get_theme_mod( 'zorafe_address', 'Chattogram, Bangladesh' );
 ?>
 </main>
 

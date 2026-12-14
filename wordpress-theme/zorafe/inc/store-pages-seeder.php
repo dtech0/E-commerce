@@ -18,9 +18,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 function zorafe_get_default_store_pages() {
     $phone    = esc_html( get_theme_mod( 'zorafe_phone', '+880 1700-000000' ) );
     $email    = esc_html( get_theme_mod( 'zorafe_email', 'support@zorafe.com.bd' ) );
-    $address  = esc_html( get_theme_mod( 'zorafe_address', 'Dhanmondi / Banani, Dhaka, Bangladesh' ) );
+    $address  = esc_html( get_theme_mod( 'zorafe_address', 'Chattogram, Bangladesh' ) );
     $whatsapp = esc_html( preg_replace( '/[^0-9]/', '', (string) get_theme_mod( 'zorafe_whatsapp', '8801700000000' ) ) );
-    $outlets  = esc_html( get_theme_mod( 'zorafe_outlets_list', 'Bashundhara City Branch, Jamuna Future Park Branch, Dhanmondi Branch, Banani Branch, Uttara Branch, Chattogram Branch, Sylhet Branch' ) );
+    $outlets  = esc_html( get_theme_mod( 'zorafe_outlets_list', 'Chattogram Flagship Branch' ) );
 
     return array(
         'about-us' => array(

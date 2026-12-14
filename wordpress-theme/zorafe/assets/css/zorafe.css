@@ -73,3 +73,1157 @@
     border-radius: 9px;
   }
 }
+
+/* New & Best Sellers Editorial Header + Underlined Tabs */
+.zorafe-nbs-header {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #e5e5e5;
+}
+@media (min-width: 640px) {
+  .zorafe-nbs-header {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+  }
+}
+.zorafe-nbs-eyebrow {
+  margin: 0;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #737373;
+}
+.zorafe-nbs-title {
+  margin: 4px 0 0;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: clamp(28px, 3vw, 38px);
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  color: #000000;
+}
+.zorafe-nbs-tabs {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+.zorafe-home-tab {
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  padding: 0 0 6px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #737373;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+.zorafe-home-tab:hover,
+.zorafe-home-tab.is-active {
+  color: #000000;
+}
+.zorafe-home-tab.is-active {
+  border-bottom-color: #000000;
+}
+
+/* Transparent Header over Hero -> Solid Black on Scroll */
+.zorafe-header-transparent {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.62), rgba(0, 0, 0, 0.22), rgba(0, 0, 0, 0));
+  border-bottom: none;
+  transition: background-color 0.28s ease, background 0.28s ease, border-color 0.28s ease;
+}
+.zorafe-header-transparent.is-scrolled {
+  background: #000000;
+  border-bottom-color: #171717;
+}
+
+/* Hero Slider Bottom Pagination Dots */
+.zorafe-hero-dots {
+  position: absolute;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.zorafe-hero-dot {
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  background: rgba(255, 255, 255, 0.35);
+  cursor: pointer;
+  transition: width 0.25s ease, background-color 0.25s ease, border-color 0.25s ease;
+}
+.zorafe-hero-dot.is-active {
+  width: 24px;
+  background: #ffffff;
+  border-color: #ffffff;
+}
+
+/* Explicit Hero Slider Height (independent of compiled Tailwind classes) */
+#zorafe-hero-slider {
+  position: relative;
+  width: 100%;
+  height: 500px;
+  overflow: hidden;
+  background-color: #000000;
+}
+@media (min-width: 768px) {
+  #zorafe-hero-slider {
+    height: 490px;
+  }
+}
+@media (min-width: 1024px) {
+  #zorafe-hero-slider {
+    height: 540px;
+  }
+}
+
+/* Shop by Category 4x2 Tile Grid */
+.zorafe-cat-viewall {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #111111;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: opacity 0.2s ease;
+}
+.zorafe-cat-viewall:hover {
+  opacity: 0.65;
+}
+.zorafe-cat-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 22px;
+}
+@media (min-width: 1024px) {
+  .zorafe-cat-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+  }
+}
+.zorafe-cat-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  aspect-ratio: 16 / 9;
+  border-radius: 6px;
+  background: #1a1a1a;
+  text-decoration: none;
+  color: #ffffff;
+  overflow: hidden;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+.zorafe-cat-tile:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.14);
+}
+.zorafe-cat-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  transition: transform 0.45s ease;
+}
+.zorafe-cat-tile:hover .zorafe-cat-bg {
+  transform: scale(1.06);
+}
+.zorafe-cat-grad {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.80) 0%, rgba(0, 0, 0, 0.22) 55%, rgba(0, 0, 0, 0) 100%);
+  pointer-events: none;
+}
+.zorafe-cat-foot {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 16px 20px;
+}
+.zorafe-cat-name {
+  font-size: 16px;
+  font-weight: 800;
+  font-style: italic;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #ffffff;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.zorafe-cat-arrow {
+  font-size: 16px;
+  color: #ffffff;
+  transition: transform 0.2s ease;
+}
+.zorafe-cat-tile:hover .zorafe-cat-arrow {
+  transform: translateX(4px);
+}
+.zorafe-cat-tile-dark {
+  background: #111111;
+  color: #ffffff;
+  align-items: center;
+  justify-content: center;
+}
+.zorafe-cat-tile-dark:hover {
+  background: #000000;
+}
+.zorafe-cat-dark-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 6px;
+}
+.zorafe-cat-dark-title {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #ffffff;
+}
+.zorafe-cat-dark-sub {
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #a3a3a3;
+}
+
+/* Editorial Split Hero Banners + Auto-Contrast Header + 4s Progress Bar */
+.zorafe-header-transparent.is-light-slide:not(.is-scrolled) {
+  background: linear-gradient(to bottom, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0));
+  color: #111111;
+}
+.zorafe-header-transparent.is-light-slide:not(.is-scrolled) a:not(.zorafe-subnav-link),
+.zorafe-header-transparent.is-light-slide:not(.is-scrolled) button,
+.zorafe-header-transparent.is-light-slide:not(.is-scrolled) span {
+  color: #111111 !important;
+}
+.zorafe-header-transparent.is-light-slide:not(.is-scrolled) .zorafe-nav-dd-menu a.zorafe-subnav-link {
+  color: #d4d4d4 !important;
+}
+.zorafe-header-transparent.is-light-slide:not(.is-scrolled) .zorafe-nav-dd-menu a.zorafe-subnav-link:hover,
+.zorafe-header-transparent.is-light-slide:not(.is-scrolled) .zorafe-nav-dd-menu a.zorafe-subnav-link.is-active {
+  color: #ffffff !important;
+}
+.zorafe-header-transparent.is-light-slide:not(.is-scrolled) svg path {
+  stroke: #111111;
+}
+.zorafe-header-transparent.is-light-slide:not(.is-scrolled) #zorafe-header-cart-badge,
+.zorafe-header-transparent.is-light-slide:not(.is-scrolled) #zorafe-header-wishlist-badge {
+  background-color: #111111 !important;
+  color: #ffffff !important;
+}
+
+.zorafe-hero-ed {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  padding-top: 64px;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+.zorafe-hero-ed-inner {
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 54px;
+  display: grid;
+  grid-template-columns: 1fr;
+  align-items: center;
+  gap: 20px;
+}
+@media (min-width: 768px) {
+  .zorafe-hero-ed-inner {
+    grid-template-columns: 1.05fr 1fr;
+    padding: 0 72px;
+  }
+}
+.zorafe-hero-ed-left {
+  position: relative;
+  z-index: 3;
+}
+.zorafe-hero-ed-eyebrow {
+  margin: 0 0 12px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: #a3a3a3;
+}
+.zorafe-hero-ed.is-light .zorafe-hero-ed-eyebrow {
+  color: #525252;
+}
+.zorafe-hero-ed-title {
+  margin: 0;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: clamp(36px, 5vw, 68px);
+  font-weight: 500;
+  line-height: 0.96;
+  letter-spacing: -0.02em;
+  color: #f5f5f5;
+}
+.zorafe-hero-ed.is-light .zorafe-hero-ed-title {
+  color: #0a0a0a;
+}
+.zorafe-hero-ed-sub {
+  margin: 18px 0 0;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #a3a3a3;
+}
+.zorafe-hero-ed.is-light .zorafe-hero-ed-sub {
+  color: #404040;
+}
+.zorafe-hero-ed-btn {
+  display: inline-block;
+  margin-top: 22px;
+  padding: 11px 28px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  text-decoration: none;
+  background: #d4d4d4;
+  color: #111111;
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+.zorafe-hero-ed-btn:hover {
+  background: #ffffff;
+  transform: translateY(-1px);
+}
+.zorafe-hero-ed.is-light .zorafe-hero-ed-btn {
+  background: #111111;
+  color: #ffffff;
+}
+.zorafe-hero-ed.is-light .zorafe-hero-ed-btn:hover {
+  background: #262626;
+}
+.zorafe-hero-ed-right {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 220px;
+}
+.zorafe-hero-ed-wm {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Inter', sans-serif;
+  font-size: clamp(90px, 14vw, 190px);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.09);
+  user-select: none;
+  pointer-events: none;
+}
+.zorafe-hero-ed.is-light .zorafe-hero-ed-wm {
+  -webkit-text-stroke: 1.5px rgba(0, 0, 0, 0.08);
+}
+.zorafe-hero-ed-img {
+  position: relative;
+  z-index: 2;
+  max-height: 310px;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 22px 28px rgba(0, 0, 0, 0.42));
+}
+.zorafe-hero-ed-img.is-blend-white {
+  mix-blend-mode: multiply;
+  filter: none;
+}
+.zorafe-hero-ed.is-cover-photo .zorafe-hero-ed-right {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 58%;
+  height: 100%;
+  border-radius: 0;
+  overflow: hidden;
+  box-shadow: none;
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.45) 14%, #000000 34%, #000000 100%);
+  mask-image: linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.45) 14%, #000000 34%, #000000 100%);
+}
+.zorafe-hero-ed.is-cover-photo .zorafe-hero-ed-img {
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  object-fit: cover;
+  object-position: center;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+.zorafe-hero-ed.is-cover-photo .zorafe-hero-ed-wm {
+  display: none;
+}
+/* Full-Color Canva / Designer Poster Banner */
+.zorafe-hero-poster-link {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: #000000;
+}
+.zorafe-hero-poster-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+@media (max-width: 767px) {
+  .zorafe-hero-poster-img {
+    object-fit: contain;
+    background: #000000;
+  }
+}
+.zorafe-hero-ed-note {
+  position: absolute;
+  right: 0;
+  bottom: -24px;
+  font-size: 9px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.35);
+}
+.zorafe-hero-ed.is-light .zorafe-hero-ed-note {
+  color: rgba(0, 0, 0, 0.42);
+}
+@media (max-width: 767px) {
+  .zorafe-hero-ed {
+    position: relative;
+    align-items: flex-end;
+    padding-top: 56px;
+    padding-bottom: 36px;
+  }
+  .zorafe-hero-ed-inner {
+    position: static;
+    padding: 0 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    text-align: center;
+  }
+  .zorafe-hero-ed-right {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 58px 20px 145px;
+    min-height: 0;
+    pointer-events: none;
+  }
+  .zorafe-hero-ed.is-cover-photo .zorafe-hero-ed-right {
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: 0;
+    box-shadow: none;
+    padding: 0;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  .zorafe-hero-ed.is-cover-photo .zorafe-hero-ed-img {
+    object-fit: cover;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  .zorafe-hero-ed-right::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 55%;
+    z-index: 2;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.8) 0%, rgba(0, 0, 0, 0.35) 55%, rgba(0, 0, 0, 0) 100%);
+    pointer-events: none;
+  }
+  .zorafe-hero-ed.is-light .zorafe-hero-ed-right::after {
+    background: linear-gradient(to top, rgba(229, 229, 229, 0.9) 0%, rgba(229, 229, 229, 0.45) 55%, rgba(229, 229, 229, 0) 100%);
+  }
+  .zorafe-hero-ed-wm {
+    font-size: 74px;
+    align-items: flex-start;
+    padding-top: 72px;
+  }
+  .zorafe-hero-ed-img {
+    max-height: 100%;
+    max-width: 100%;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+  }
+  .zorafe-hero-ed-note {
+    display: none;
+  }
+  .zorafe-hero-ed-left {
+    position: relative;
+    z-index: 4;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+  .zorafe-hero-ed-eyebrow {
+    margin-bottom: 6px;
+    font-size: 9px;
+    letter-spacing: 0.2em;
+  }
+  .zorafe-hero-ed-title {
+    font-size: 34px;
+    line-height: 0.98;
+  }
+  .zorafe-hero-ed-sub {
+    display: none;
+  }
+  .zorafe-hero-ed-btn {
+    margin-top: 14px;
+    padding: 10px 26px;
+    font-size: 10px;
+  }
+}
+
+/* Light-slide contrast for Hero Arrows & Dots */
+#zorafe-hero-slider.is-light-active #zorafe-hero-prev,
+#zorafe-hero-slider.is-light-active #zorafe-hero-next {
+  border-color: rgba(0, 0, 0, 0.35);
+  background: rgba(255, 255, 255, 0.45);
+  color: #111111;
+}
+#zorafe-hero-slider.is-light-active .zorafe-hero-dot {
+  border-color: rgba(0, 0, 0, 0.55);
+  background: rgba(0, 0, 0, 0.25);
+}
+#zorafe-hero-slider.is-light-active .zorafe-hero-dot.is-active {
+  background: #111111;
+  border-color: #111111;
+}
+
+/* 4-Second Hero Progress Bar */
+.zorafe-hero-progress-track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  z-index: 22;
+  background: rgba(255, 255, 255, 0.12);
+}
+#zorafe-hero-slider.is-light-active .zorafe-hero-progress-track {
+  background: rgba(0, 0, 0, 0.10);
+}
+.zorafe-hero-progress-bar {
+  height: 100%;
+  width: 0%;
+  background: #ffffff;
+}
+#zorafe-hero-slider.is-light-active .zorafe-hero-progress-bar {
+  background: #111111;
+}
+.zorafe-hero-progress-bar.is-animating {
+  animation: zorafeHeroProgress 4s linear forwards;
+}
+.zorafe-hero-progress-bar.is-paused {
+  animation-play-state: paused;
+}
+@keyframes zorafeHeroProgress {
+  from { width: 0%; }
+  to { width: 100%; }
+}
+
+/* Lotto-Style Single Product Gallery + Fullscreen Lightbox */
+.zorafe-lotto-gallery {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 12px;
+}
+@media (min-width: 640px) {
+  .zorafe-lotto-gallery {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 14px;
+  }
+}
+.zorafe-lotto-thumb-rail {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+@media (min-width: 640px) {
+  .zorafe-lotto-thumb-rail {
+    flex-direction: column;
+    width: 82px;
+    flex-shrink: 0;
+  }
+}
+.zorafe-lotto-scroll-btn {
+  display: none;
+  width: 32px;
+  height: 28px;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  color: #404040;
+  cursor: pointer;
+}
+.zorafe-lotto-scroll-btn:hover {
+  color: #000000;
+}
+@media (min-width: 640px) {
+  .zorafe-lotto-scroll-btn {
+    display: inline-flex;
+  }
+}
+.zorafe-lotto-thumbs {
+  display: flex;
+  flex-direction: row;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.zorafe-lotto-thumbs::-webkit-scrollbar {
+  display: none;
+}
+@media (min-width: 640px) {
+  .zorafe-lotto-thumbs {
+    flex-direction: column;
+    max-height: 440px;
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+}
+.zorafe-lotto-thumb {
+  width: 68px;
+  height: 68px;
+  padding: 0;
+  flex-shrink: 0;
+  border: 2px solid transparent;
+  background: #f5f5f5;
+  overflow: hidden;
+  cursor: pointer;
+  opacity: 0.65;
+  transition: opacity 0.2s ease, border-color 0.2s ease;
+}
+@media (min-width: 640px) {
+  .zorafe-lotto-thumb {
+    width: 78px;
+    height: 78px;
+  }
+}
+.zorafe-lotto-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.zorafe-lotto-thumb:hover,
+.zorafe-lotto-thumb.is-active {
+  opacity: 1;
+  border-color: #000000;
+}
+.zorafe-lotto-video-thumb {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: #111111;
+}
+.zorafe-lotto-main-stage {
+  position: relative;
+  flex: 1;
+  background: #f5f5f5;
+  overflow: hidden;
+}
+.zorafe-lotto-main-img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  max-height: 540px;
+  object-fit: cover;
+  cursor: zoom-in;
+}
+.zorafe-lotto-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 5;
+  width: 38px;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid #e5e5e5;
+  color: #111111;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+.zorafe-lotto-arrow:hover {
+  background: #000000;
+  color: #ffffff;
+  border-color: #000000;
+}
+.zorafe-lotto-arrow.is-prev { left: 12px; }
+.zorafe-lotto-arrow.is-next { right: 12px; }
+
+/* Fullscreen Lightbox */
+.zorafe-lb {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  display: none;
+  background: rgba(18, 18, 18, 0.92);
+  backdrop-filter: blur(4px);
+}
+.zorafe-lb.is-open {
+  display: flex;
+}
+.zorafe-lb-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.zorafe-lb-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 18px;
+  background: rgba(0, 0, 0, 0.72);
+  color: #ffffff;
+}
+.zorafe-lb-counter {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+.zorafe-lb-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.zorafe-lb-tool-btn {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.08);
+  border: none;
+  color: #ffffff;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+.zorafe-lb-tool-btn:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+.zorafe-lb-stage {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px 56px 28px;
+  overflow: hidden;
+}
+.zorafe-lb-img-wrap {
+  max-width: 100%;
+  max-height: 100%;
+  overflow: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #ffffff;
+}
+#zorafe-lb-img {
+  max-width: 100%;
+  max-height: calc(100vh - 110px);
+  object-fit: contain;
+  display: block;
+  cursor: zoom-in;
+  transition: transform 0.25s ease;
+}
+#zorafe-lb-img.is-zoomed {
+  transform: scale(1.75);
+  cursor: zoom-out;
+}
+.zorafe-lb-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 40px;
+  height: 40px;
+  background: rgba(0, 0, 0, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  color: #ffffff;
+  font-size: 18px;
+  cursor: pointer;
+  z-index: 2;
+}
+.zorafe-lb-nav:hover {
+  background: #000000;
+}
+.zorafe-lb-nav.is-prev { left: 16px; }
+.zorafe-lb-nav.is-next { right: 16px; }
+.zorafe-lb-sidebar {
+  width: 240px;
+  background: #f5f5f5;
+  padding: 12px;
+  overflow-y: auto;
+  flex-shrink: 0;
+}
+.zorafe-lb-sidebar.is-hidden {
+  display: none;
+}
+@media (max-width: 767px) {
+  .zorafe-lb-sidebar {
+    display: none;
+  }
+}
+.zorafe-lb-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.zorafe-lb-thumb {
+  aspect-ratio: 1 / 1;
+  padding: 0;
+  border: 2px solid #e5e5e5;
+  background: #ffffff;
+  overflow: hidden;
+  cursor: pointer;
+}
+.zorafe-lb-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.zorafe-lb-thumb.is-active {
+  border-color: #ef4444;
+  box-shadow: 0 0 0 1px #ef4444;
+}
+.zorafe-lb-progress-track {
+  position: relative;
+  width: 100%;
+  height: 3px;
+  background: transparent;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.zorafe-lb-progress-bar {
+  width: 0%;
+  height: 100%;
+  background: #22c55e;
+}
+.zorafe-lb-progress-bar.is-running {
+  animation: zorafeLbProgress 2.5s linear forwards;
+}
+@keyframes zorafeLbProgress {
+  from { width: 0%; }
+  to { width: 100%; }
+}
+
+/* Product Card Inline + Quick Size & Add to Bag (bounded strictly inside image container) */
+.zorafe-card-plus-btn {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  z-index: 10;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 1px solid #d4d4d4;
+  background: #ffffff;
+  color: #111111;
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+}
+.zorafe-card-plus-btn:hover {
+  background: #111111;
+  color: #ffffff;
+  border-color: #111111;
+  transform: scale(1.06);
+}
+.zorafe-card-size-box {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 8px;
+  max-width: calc(100% - 16px);
+  z-index: 15;
+  display: none;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  background: rgba(255, 255, 255, 0.97);
+  border: 1px solid #e5e5e5;
+  border-radius: 8px;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.16);
+  box-sizing: border-box;
+}
+.zorafe-card-size-box.is-open {
+  display: flex;
+}
+.zorafe-card-size-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: #525252;
+}
+.zorafe-card-size-close {
+  background: none;
+  border: none;
+  font-size: 16px;
+  line-height: 1;
+  color: #525252;
+  cursor: pointer;
+  padding: 0 2px;
+}
+.zorafe-card-size-close:hover {
+  color: #000000;
+}
+.zorafe-card-size-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  max-height: 76px;
+  overflow-y: auto;
+}
+.zorafe-card-size-pill {
+  padding: 4px 8px;
+  font-size: 10px;
+  font-weight: 600;
+  border: 1px solid #d4d4d4;
+  border-radius: 4px;
+  background: #ffffff;
+  color: #111111;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.zorafe-card-size-pill.is-selected {
+  background: #111111;
+  color: #ffffff;
+  border-color: #111111;
+}
+.zorafe-card-size-pill:disabled {
+  opacity: 0.35;
+  text-decoration: line-through;
+  cursor: not-allowed;
+}
+.zorafe-card-add-btn {
+  width: 100%;
+  padding: 8px 10px;
+  border: none;
+  border-radius: 6px;
+  background: #111111;
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+.zorafe-card-add-btn:hover {
+  background: #262626;
+}
+.zorafe-card-add-btn:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+/* Premium Watch & Shop 2x2 Product Cards + SHOP THE LOOK Pill */
+.zorafe-fv-grid-modern {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  padding: 16px 16px 10px;
+}
+.zorafe-fv-card-modern {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: #ffffff;
+  border: 1px solid #ebebeb;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+.zorafe-fv-card-modern:hover {
+  transform: translateY(-2px);
+  border-color: #d4d4d4;
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.07);
+}
+.zorafe-fv-card-img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 0;
+  background: #f4f4f4;
+  overflow: hidden;
+}
+.zorafe-fv-card-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.35s ease;
+}
+.zorafe-fv-card-modern:hover .zorafe-fv-card-img img {
+  transform: scale(1.05);
+}
+.zorafe-fv-card-meta {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px 12px;
+}
+.zorafe-fv-card-text {
+  min-width: 0;
+  flex: 1;
+}
+.zorafe-fv-card-title {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: #111111;
+  text-decoration: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.zorafe-fv-card-title:hover {
+  text-decoration: underline;
+}
+.zorafe-fv-card-price {
+  margin: 2px 0 0;
+  font-size: 11px;
+  font-weight: 500;
+  color: #737373;
+}
+.zorafe-fv-card-plus {
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  border-radius: 999px;
+  border: 1px solid #d4d4d4;
+  background: #ffffff;
+  color: #111111;
+  font-size: 16px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+.zorafe-fv-card-plus:hover {
+  background: #111111;
+  color: #ffffff;
+  border-color: #111111;
+}
+.zorafe-fv-cta-wrap {
+  padding: 6px 16px 16px;
+}
+.zorafe-fv-look-btn {
+  width: 100%;
+  height: 42px;
+  border: none;
+  border-radius: 999px;
+  background: #111111;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.15s ease;
+}
+.zorafe-fv-look-btn:hover {
+  background: #262626;
+  transform: translateY(-1px);
+}
+
+/* Header Wordmark Only (No SVG Icon Mark) */
+.zorafe-header-wordmark {
+  display: inline-block;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 27px;
+  font-weight: 600;
+  letter-spacing: 0.28em;
+  line-height: 1;
+  text-transform: uppercase;
+  color: #ffffff;
+  white-space: nowrap;
+}
+@media (max-width: 639px) {
+  .zorafe-header-wordmark {
+    font-size: 22px;
+    letter-spacing: 0.24em;
+  }
+}

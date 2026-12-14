@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-define( 'ZORAFE_VERSION', '2.7.4' );
+define( 'ZORAFE_VERSION', '2.9.17' );
 
 /**
  * Dynamically rewrite local dev URLs (zorafe.local / localhost / 127.0.0.1) to the active
@@ -378,10 +378,11 @@ function zorafe_customize_register( $wp_customize ) {
     ) );
 
     $fields = array(
-        'zorafe_outlets_list' => array( 'Outlet Branches (comma-separated)', 'Bashundhara City Branch, Jamuna Future Park Branch, Dhanmondi Branch, Banani Branch, Uttara Branch, Chattogram Branch, Sylhet Branch' ),
+        'zorafe_why_marquee'  => array( 'Why Zorafe Trust Bar (comma-separated)', 'CASH ON DELIVERY, DELIVERY ALL OVER BANGLADESH, WORLDWIDE SHIPPING, EASY EXCHANGE, NEW DROPS EVERY WEEK' ),
+        'zorafe_outlets_list' => array( 'Outlet Branches (comma-separated)', 'Chattogram Flagship Branch' ),
         'zorafe_phone'        => array( 'Support Phone', '01815-608888' ),
         'zorafe_email'        => array( 'Support Email', 'support@zorafe.com.bd' ),
-        'zorafe_address'      => array( 'Store Address', 'Dhanmondi / Banani, Dhaka, Bangladesh' ),
+        'zorafe_address'      => array( 'Store Address', 'Chattogram, Bangladesh' ),
         'zorafe_whatsapp'     => array( 'WhatsApp Number (with 880)', '8801815608888' ),
         'zorafe_messenger'    => array( 'Facebook Messenger URL', 'https://www.facebook.com/share/1ChAqbBqsR/' ),
         'zorafe_facebook'     => array( 'Facebook Page URL', 'https://www.facebook.com/share/1ChAqbBqsR/' ),
@@ -640,6 +641,16 @@ add_action( 'login_enqueue_scripts', 'zorafe_custom_wp_login_styles' );
 add_filter( 'login_headerurl', function() { return home_url( '/' ); } );
 add_filter( 'login_headertext', function() { return 'ZORAFE'; } );
 add_filter( 'show_admin_bar', '__return_false' );
+
+/**
+ * SEO-friendly Homepage Document Title.
+ */
+add_filter( 'pre_get_document_title', function( $title ) {
+    if ( is_front_page() || is_home() ) {
+        return 'Zorafe | Monochrome Sneakers in Bangladesh';
+    }
+    return $title;
+}, 20 );
 
 /**
  * Ensure WooCommerce session cookie exists for guest cart selection & stashing.

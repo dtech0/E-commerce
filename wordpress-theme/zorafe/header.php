@@ -48,7 +48,7 @@ if ( taxonomy_exists( 'product_cat' ) ) {
         $top_by_slug        = array();
         $extra_tops         = array();
         foreach ( $all_cat_terms as $term_item ) {
-            if ( 'uncategorized' === $term_item->slug ) {
+            if ( in_array( $term_item->slug, array( 'uncategorized', 'deal-of-the-day' ), true ) ) {
                 continue;
             }
             if ( (int) $term_item->parent > 0 ) {
@@ -58,7 +58,7 @@ if ( taxonomy_exists( 'product_cat' ) ) {
             }
         }
 
-        $preferred_order = array( 'sneakers', 'boots', 'sandals', 'sneacare', 'accessories', 'deal-of-the-day' );
+        $preferred_order = array( 'sneakers', 'punjabi', 't-shirts', 'pants', 'watches', 'perfume', 'sandals' );
         foreach ( $preferred_order as $pslug ) {
             if ( isset( $top_by_slug[ $pslug ] ) ) {
                 $t             = $top_by_slug[ $pslug ];
@@ -88,7 +88,13 @@ if ( taxonomy_exists( 'product_cat' ) ) {
 <body <?php body_class( 'min-h-full flex flex-col bg-white text-black' ); ?>>
 <?php wp_body_open(); ?>
 
-<header class="sticky top-0 z-40 w-full bg-black text-white border-b border-neutral-900">
+<?php
+$zorafe_is_home_header = is_front_page();
+$zorafe_header_cls     = $zorafe_is_home_header
+    ? 'zorafe-header-transparent fixed top-0 left-0 right-0 z-40 w-full text-white'
+    : 'sticky top-0 z-40 w-full bg-black text-white border-b border-neutral-900';
+?>
+<header id="zorafe-site-header" class="<?php echo esc_attr( $zorafe_header_cls ); ?>">
     <div class="mx-auto flex h-[68px] max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         <!-- Left (Fixed): Mobile Menu + Zorafe Logo -->
         <div class="flex shrink-0 items-center gap-3">
@@ -99,8 +105,8 @@ if ( taxonomy_exists( 'product_cat' ) ) {
                     <line x1="3" y1="18" x2="21" y2="18" />
                 </svg>
             </button>
-            <a href="<?php echo esc_url( $home_href ); ?>" aria-label="Zorafe Home">
-                <?php echo zorafe_logo_svg( 'dark', 'md' ); ?>
+            <a href="<?php echo esc_url( $home_href ); ?>" aria-label="Zorafe Home" style="text-decoration:none;">
+                <span class="zorafe-header-wordmark">ZORAFE</span>
             </a>
         </div>
 

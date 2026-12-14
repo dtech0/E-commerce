@@ -97,7 +97,6 @@ $render_filter_panel = function( $scope ) use ( $all_brands, $all_sizes, $all_co
     <div class="zorafe-plp-panel" data-plp-panel="<?php echo esc_attr( $scope ); ?>">
         <div class="zorafe-plp-panel-head">
             <h2 class="zorafe-plp-panel-title">Filters</h2>
-            <button type="button" class="zorafe-plp-reset-link" data-plp-reset>Reset</button>
         </div>
 
         <!-- Price Range -->
@@ -449,7 +448,7 @@ $render_filter_panel = function( $scope ) use ( $all_brands, $all_sizes, $all_co
             var clearAll = document.createElement('button');
             clearAll.type = 'button';
             clearAll.className = 'zorafe-plp-clear-all';
-            clearAll.textContent = 'Clear All';
+            clearAll.textContent = 'Reset';
             clearAll.addEventListener('click', resetFilters);
             chipsEl.appendChild(clearAll);
             chipsEl.style.display = 'flex';

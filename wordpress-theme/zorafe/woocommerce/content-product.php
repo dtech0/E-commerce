@@ -36,6 +36,30 @@ $is_new       = zorafe_is_product_new( $item );
 $is_limited   = $in_stock && $manages_stock && $stock_qty > 0 && $stock_qty <= 3;
 $is_best      = $item->get_total_sales() > 0 || $item->is_featured();
 $in_wishlist  = function_exists( 'zorafe_get_wishlist_ids' ) && in_array( (int) $item->get_id(), zorafe_get_wishlist_ids(), true );
+$card_sizes   = array();
+if ( $item->is_type( 'variable' ) ) {
+    foreach ( $item->get_children() as $cid ) {
+        $v_obj = wc_get_product( $cid );
+        if ( ! $v_obj ) continue;
+        $v_attrs = $v_obj->get_variation_attributes();
+        $v_label = reset( $v_attrs );
+        $v_qty   = $v_obj->managing_stock() ? (int) $v_obj->get_stock_quantity() : 99;
+        $v_ok    = $v_obj->is_in_stock() && ( ! $v_obj->managing_stock() || $v_qty > 0 );
+        $card_sizes[] = array(
+            'vid'   => (int) $cid,
+            'label' => $v_label ? strtoupper( (string) $v_label ) : 'ONE SIZE',
+            'ok'    => $v_ok,
+        );
+    }
+}
+if ( empty( $card_sizes ) ) {
+    $simple_attr  = $item->get_attribute( 'size' );
+    $card_sizes[] = array(
+        'vid'   => 0,
+        'label' => $simple_attr ? strtoupper( $simple_attr ) : 'Free Size',
+        'ok'    => $in_stock,
+    );
+}
 ?>
 <div class="group relative flex flex-col bg-white" data-product-card data-is-new="<?php echo $is_new ? '1' : '0'; ?>" data-is-best="<?php echo $is_best ? '1' : '0'; ?>">
     <div class="relative aspect-[4/5] w-full overflow-hidden rounded-md bg-[#f5f5f5]">
@@ -73,6 +97,39 @@ $in_wishlist  = function_exists( 'zorafe_get_wishlist_ids' ) && in_array( (int) 
                 <span class="rounded-[2px] bg-neutral-800 px-2.5 py-0.5 text-[10px] font-semibold tracking-wider text-white">Sold out</span>
             <?php endif; ?>
         </div>
+
+        <?php if ( $in_stock ) : ?>
+            <!-- Bottom-Right + Quick Size & Add to Bag Trigger -->
+            <button type="button" data-zorafe-card-plus class="zorafe-card-plus-btn" aria-label="Select size for <?php echo esc_attr( $item->get_name() ); ?>">+</button>
+
+            <!-- Inline Size Selector Box (bounded strictly inside image container) -->
+            <div class="zorafe-card-size-box" data-zorafe-card-box>
+                <div class="zorafe-card-size-head">
+                    <span>SELECT SIZE</span>
+                    <button type="button" data-zorafe-card-close class="zorafe-card-size-close" aria-label="Close">&times;</button>
+                </div>
+                <div class="zorafe-card-size-pills">
+                    <?php
+                    $picked_first = false;
+                    foreach ( $card_sizes as $cs ) :
+                        $is_def = ( ! $picked_first && $cs['ok'] );
+                        if ( $is_def ) $picked_first = true;
+                        ?>
+                        <button
+                            type="button"
+                            data-zorafe-card-size
+                            data-variation-id="<?php echo esc_attr( $cs['vid'] ); ?>"
+                            data-size-label="<?php echo esc_attr( $cs['label'] ); ?>"
+                            class="zorafe-card-size-pill <?php echo $is_def ? 'is-selected' : ''; ?>"
+                            <?php echo $cs['ok'] ? '' : 'disabled'; ?>
+                        ><?php echo esc_html( $cs['label'] ); ?></button>
+                    <?php endforeach; ?>
+                </div>
+                <button type="button" data-zorafe-card-add data-product-id="<?php echo esc_attr( $item->get_id() ); ?>" class="zorafe-card-add-btn">
+                    ADD TO BAG
+                </button>
+            </div>
+        <?php endif; ?>
     </div>
 
     <div class="pt-3">

@@ -387,7 +387,7 @@ function zorafe_run_demo_setup() {
         $banners = array(
             array(
                 'title'    => 'MONOCHROME CULTURE',
-                'subtitle' => 'LIMITED SNEAKER DROPS FOR DHAKA STREETS',
+                'subtitle' => 'LIMITED SNEAKER DROPS FOR BANGLADESH STREETS',
                 'cta_text' => 'SHOP NEW ARRIVALS',
                 'cta_link' => home_url( '/shop/' ),
                 'img'      => 'https://images.unsplash.com/photo-1552346154-21d32810aba3?w=1600&q=80',

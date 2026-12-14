@@ -121,31 +121,116 @@ while ( have_posts() ) :
     <div class="bg-white text-black">
         <div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
             <div class="grid grid-cols-1 gap-10 lg:grid-cols-12">
-                <!-- Left Column (7 cols): Main Studio Image with Splayd Floating Right Thumbnails -->
+                <!-- Left Column (7 cols): Lotto-Style Vertical Thumbnail Rail + Main Image + Fullscreen Lightbox -->
+                <?php
+                $gallery_entries = array();
+                foreach ( $all_img_ids as $aid ) {
+                    $thumb_u = wp_get_attachment_image_url( $aid, 'woocommerce_thumbnail' );
+                    $full_u  = wp_get_attachment_image_url( $aid, 'full' );
+                    if ( $thumb_u && $full_u ) {
+                        $gallery_entries[] = array(
+                            'thumb' => $thumb_u,
+                            'full'  => $full_u,
+                        );
+                    }
+                }
+                if ( empty( $gallery_entries ) ) {
+                    $ph = wc_placeholder_img_src();
+                    $gallery_entries[] = array( 'thumb' => $ph, 'full' => $ph );
+                }
+                ?>
                 <div class="zorafe-pdp-gallery-col lg:col-span-7">
-                    <div class="zorafe-pdp-main-stage relative overflow-hidden rounded-2xl bg-[#e9eaec]">
-                        <img id="zorafe-main-product-img" src="<?php echo esc_url( ! empty( $all_img_ids[0] ) ? wp_get_attachment_image_url( $all_img_ids[0], 'full' ) : wc_placeholder_img_src() ); ?>" alt="<?php the_title_attribute(); ?>" class="zorafe-pdp-main-img block w-full object-cover" />
-                        <div id="zorafe-main-product-video" class="hidden w-full bg-black" style="aspect-ratio:16/9;"></div>
-
-                        <?php if ( count( $all_img_ids ) > 1 || ! empty( $video_url ) ) : ?>
-                            <div class="zorafe-pdp-floating-thumbs" aria-label="Product gallery thumbnails">
-                                <?php foreach ( $all_img_ids as $idx => $aid ) :
-                                    $thumb = wp_get_attachment_image_url( $aid, 'woocommerce_thumbnail' );
-                                    $full  = wp_get_attachment_image_url( $aid, 'full' );
-                                    if ( ! $thumb ) continue;
-                                    ?>
-                                    <button type="button" data-zorafe-gallery-thumb="<?php echo esc_url( $full ); ?>" class="zorafe-pdp-float-thumb <?php echo 0 === $idx ? 'is-active' : ''; ?>" aria-label="View product image <?php echo esc_attr( $idx + 1 ); ?>">
-                                        <img src="<?php echo esc_url( $thumb ); ?>" alt="" />
-                                    </button>
-                                <?php endforeach; ?>
-
-                                <?php if ( ! empty( $video_url ) ) : ?>
-                                    <button type="button" data-zorafe-gallery-video="<?php echo esc_url( $video_url ); ?>" class="zorafe-pdp-float-thumb zorafe-pdp-float-video" aria-label="Play product video">
-                                        <span>&#9654; Video</span>
-                                    </button>
-                                <?php endif; ?>
+                    <div class="zorafe-lotto-gallery">
+                        <?php if ( count( $gallery_entries ) > 1 || ! empty( $video_url ) ) : ?>
+                            <div class="zorafe-lotto-thumb-rail">
+                                <button type="button" class="zorafe-lotto-scroll-btn" data-lotto-scroll="up" aria-label="Scroll thumbnails up">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><polyline points="18 15 12 9 6 15"/></svg>
+                                </button>
+                                <div id="zorafe-lotto-thumbs" class="zorafe-lotto-thumbs" aria-label="Product gallery thumbnails">
+                                    <?php foreach ( $gallery_entries as $idx => $g_ent ) : ?>
+                                        <button type="button" data-zorafe-gallery-thumb="<?php echo esc_url( $g_ent['full'] ); ?>" data-gallery-idx="<?php echo esc_attr( $idx ); ?>" class="zorafe-lotto-thumb <?php echo 0 === $idx ? 'is-active' : ''; ?>" aria-label="View product image <?php echo esc_attr( $idx + 1 ); ?>">
+                                            <img src="<?php echo esc_url( $g_ent['thumb'] ); ?>" alt="" />
+                                        </button>
+                                    <?php endforeach; ?>
+                                    <?php if ( ! empty( $video_url ) ) : ?>
+                                        <button type="button" data-zorafe-gallery-video="<?php echo esc_url( $video_url ); ?>" class="zorafe-lotto-thumb zorafe-lotto-video-thumb" aria-label="Play product video">
+                                            <span>&#9654; Video</span>
+                                        </button>
+                                    <?php endif; ?>
+                                </div>
+                                <button type="button" class="zorafe-lotto-scroll-btn" data-lotto-scroll="down" aria-label="Scroll thumbnails down">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+                                </button>
                             </div>
                         <?php endif; ?>
+
+                        <div class="zorafe-lotto-main-stage">
+                            <img id="zorafe-main-product-img" src="<?php echo esc_url( $gallery_entries[0]['full'] ); ?>" alt="<?php the_title_attribute(); ?>" class="zorafe-lotto-main-img" title="Click to zoom &amp; view gallery" />
+                            <div id="zorafe-main-product-video" class="hidden w-full bg-black" style="aspect-ratio:16/9;"></div>
+
+                            <?php if ( count( $gallery_entries ) > 1 ) : ?>
+                                <button type="button" id="zorafe-pdp-prev" class="zorafe-lotto-arrow is-prev" aria-label="Previous image">
+                                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+                                </button>
+                                <button type="button" id="zorafe-pdp-next" class="zorafe-lotto-arrow is-next" aria-label="Next image">
+                                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+                                </button>
+                            <?php endif; ?>
+                        </div>
+                    </div>
+
+                    <!-- Lotto-Style Fullscreen Gallery Lightbox -->
+                    <div id="zorafe-pdp-lightbox" class="zorafe-lb" role="dialog" aria-modal="true" aria-label="Product image lightbox">
+                        <div class="zorafe-lb-main">
+                            <div class="zorafe-lb-progress-track" aria-hidden="true">
+                                <div id="zorafe-lb-progress" class="zorafe-lb-progress-bar"></div>
+                            </div>
+                            <div class="zorafe-lb-topbar">
+                                <span id="zorafe-lb-counter" class="zorafe-lb-counter">1 / <?php echo esc_html( count( $gallery_entries ) ); ?></span>
+                                <div class="zorafe-lb-tools">
+                                    <button type="button" id="zorafe-lb-zoom" class="zorafe-lb-tool-btn" aria-label="Toggle zoom" title="Zoom">
+                                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+                                    </button>
+                                    <button type="button" id="zorafe-lb-share" class="zorafe-lb-tool-btn" aria-label="Share product link" title="Share">
+                                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+                                    </button>
+                                    <button type="button" id="zorafe-lb-play" class="zorafe-lb-tool-btn" aria-label="Play slideshow" title="Slideshow">
+                                        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><polygon points="6,4 20,12 6,20"/></svg>
+                                    </button>
+                                    <button type="button" id="zorafe-lb-fs" class="zorafe-lb-tool-btn" aria-label="Toggle fullscreen" title="Fullscreen">
+                                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+                                    </button>
+                                    <button type="button" id="zorafe-lb-thumbs-toggle" class="zorafe-lb-tool-btn" aria-label="Toggle thumbnail grid" title="Thumbnails">
+                                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                                    </button>
+                                    <button type="button" id="zorafe-lb-close" class="zorafe-lb-tool-btn" aria-label="Close lightbox" title="Close">
+                                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="zorafe-lb-stage">
+                                <?php if ( count( $gallery_entries ) > 1 ) : ?>
+                                    <button type="button" id="zorafe-lb-prev" class="zorafe-lb-nav is-prev" aria-label="Previous image">&larr;</button>
+                                <?php endif; ?>
+                                <div class="zorafe-lb-img-wrap">
+                                    <img id="zorafe-lb-img" src="<?php echo esc_url( $gallery_entries[0]['full'] ); ?>" alt="<?php the_title_attribute(); ?>" />
+                                </div>
+                                <?php if ( count( $gallery_entries ) > 1 ) : ?>
+                                    <button type="button" id="zorafe-lb-next" class="zorafe-lb-nav is-next" aria-label="Next image">&rarr;</button>
+                                <?php endif; ?>
+                            </div>
+                        </div>
+
+                        <aside id="zorafe-lb-sidebar" class="zorafe-lb-sidebar">
+                            <div class="zorafe-lb-grid">
+                                <?php foreach ( $gallery_entries as $idx => $g_ent ) : ?>
+                                    <button type="button" data-lb-idx="<?php echo esc_attr( $idx ); ?>" class="zorafe-lb-thumb <?php echo 0 === $idx ? 'is-active' : ''; ?>" aria-label="Lightbox image <?php echo esc_attr( $idx + 1 ); ?>">
+                                        <img src="<?php echo esc_url( $g_ent['thumb'] ); ?>" alt="" />
+                                    </button>
+                                <?php endforeach; ?>
+                            </div>
+                        </aside>
                     </div>
                 </div>
 

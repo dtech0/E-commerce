@@ -707,6 +707,67 @@
       return;
     }
 
+    const cardPlusBtn = e.target.closest("[data-zorafe-card-plus]");
+    if (cardPlusBtn) {
+      e.preventDefault();
+      e.stopPropagation();
+      const card = cardPlusBtn.closest("[data-product-card]");
+      const box = card ? card.querySelector("[data-zorafe-card-box]") : null;
+      document.querySelectorAll("[data-zorafe-card-box].is-open").forEach((other) => {
+        if (other !== box) other.classList.remove("is-open");
+      });
+      if (box) box.classList.toggle("is-open");
+      return;
+    }
+
+    const cardCloseBtn = e.target.closest("[data-zorafe-card-close]");
+    if (cardCloseBtn) {
+      e.preventDefault();
+      const box = cardCloseBtn.closest("[data-zorafe-card-box]");
+      if (box) box.classList.remove("is-open");
+      return;
+    }
+
+    const cardSizeBtn = e.target.closest("[data-zorafe-card-size]");
+    if (cardSizeBtn && !cardSizeBtn.disabled) {
+      e.preventDefault();
+      const box = cardSizeBtn.closest("[data-zorafe-card-box]");
+      if (box) {
+        box.querySelectorAll("[data-zorafe-card-size]").forEach((p) => p.classList.remove("is-selected"));
+        cardSizeBtn.classList.add("is-selected");
+      }
+      return;
+    }
+
+    const cardAddBtn = e.target.closest("[data-zorafe-card-add]");
+    if (cardAddBtn) {
+      e.preventDefault();
+      const box = cardAddBtn.closest("[data-zorafe-card-box]");
+      const sel = box ? box.querySelector("[data-zorafe-card-size].is-selected") : null;
+      const productId = cardAddBtn.getAttribute("data-product-id");
+      const variationId = sel ? sel.getAttribute("data-variation-id") : "0";
+      const sizeLabel = sel ? sel.getAttribute("data-size-label") : "";
+      const origTxt = cardAddBtn.textContent;
+      cardAddBtn.disabled = true;
+      cardAddBtn.textContent = "ADDING...";
+      const json = await postAjax("zorafe_add_to_cart", {
+        product_id: productId,
+        variation_id: variationId || 0,
+        quantity: 1,
+        size: sizeLabel,
+      });
+      cardAddBtn.disabled = false;
+      cardAddBtn.textContent = origTxt;
+      if (json.success) {
+        if (box) box.classList.remove("is-open");
+        applyDrawerResponse(json);
+        openCartDrawer();
+      } else if (json.data && json.data.message) {
+        alert(json.data.message);
+      }
+      return;
+    }
+
     const qtyBtn = e.target.closest("[data-zorafe-qty-btn]");
     if (qtyBtn) {
       const key = qtyBtn.getAttribute("data-key");
@@ -777,10 +838,46 @@
     }
   });
 
-  // 3. Hero Slider
+  // 2b. Transparent Homepage Header -> Solid Black on Scroll + Slide Contrast
+  const siteHeader = document.getElementById("zorafe-site-header");
+  if (siteHeader && siteHeader.classList.contains("zorafe-header-transparent")) {
+    const syncHeaderScroll = () => {
+      siteHeader.classList.toggle("is-scrolled", window.scrollY > 30);
+    };
+    syncHeaderScroll();
+    window.addEventListener("scroll", syncHeaderScroll, { passive: true });
+  }
+
+  // 3. Hero Slider (4s Auto-Advance, Dots + Arrows, Progress Bar, Mobile Swipe, Pause on Hover)
+  const heroSlider = document.getElementById("zorafe-hero-slider");
   const heroSlides = document.querySelectorAll("[data-hero-slide]");
+  const heroDots = document.querySelectorAll("[data-hero-dot]");
+  const heroProgress = document.getElementById("zorafe-hero-progress");
+
+  const syncSlideTheme = (slideEl) => {
+    const isLight = slideEl && slideEl.getAttribute("data-hero-theme") === "light";
+    if (heroSlider) heroSlider.classList.toggle("is-light-active", Boolean(isLight));
+    if (siteHeader && siteHeader.classList.contains("zorafe-header-transparent")) {
+      siteHeader.classList.toggle("is-light-slide", Boolean(isLight));
+    }
+  };
+  if (heroSlides.length > 0) {
+    syncSlideTheme(heroSlides[0]);
+  }
+
   if (heroSlides.length > 1) {
     let cur = 0;
+    let heroTimer = null;
+    let isHovered = false;
+
+    const restartProgress = () => {
+      if (!heroProgress) return;
+      heroProgress.classList.remove("is-animating", "is-paused");
+      void heroProgress.offsetWidth;
+      heroProgress.classList.add("is-animating");
+      if (isHovered) heroProgress.classList.add("is-paused");
+    };
+
     const showSlide = (nextIdx) => {
       cur = (nextIdx + heroSlides.length) % heroSlides.length;
       heroSlides.forEach((s, idx) => {
@@ -792,12 +889,65 @@
           s.classList.remove("opacity-100", "z-10");
         }
       });
+      heroDots.forEach((dot, idx) => {
+        dot.classList.toggle("is-active", idx === cur);
+      });
+      syncSlideTheme(heroSlides[cur]);
+      restartProgress();
     };
+
+    const stopTimer = () => {
+      if (heroTimer) {
+        clearInterval(heroTimer);
+        heroTimer = null;
+      }
+      if (heroProgress) heroProgress.classList.add("is-paused");
+    };
+    const startTimer = () => {
+      stopTimer();
+      if (!isHovered) {
+        if (heroProgress) heroProgress.classList.remove("is-paused");
+        heroTimer = setInterval(() => showSlide(cur + 1), 4000);
+      }
+    };
+
     const prev = document.getElementById("zorafe-hero-prev");
     const next = document.getElementById("zorafe-hero-next");
-    if (prev) prev.addEventListener("click", () => showSlide(cur - 1));
-    if (next) next.addEventListener("click", () => showSlide(cur + 1));
-    setInterval(() => showSlide(cur + 1), 5000);
+    if (prev) prev.addEventListener("click", () => { showSlide(cur - 1); startTimer(); });
+    if (next) next.addEventListener("click", () => { showSlide(cur + 1); startTimer(); });
+    heroDots.forEach((dot) => {
+      dot.addEventListener("click", () => {
+        const idx = parseInt(dot.getAttribute("data-hero-dot") || "0", 10);
+        showSlide(idx);
+        startTimer();
+      });
+    });
+
+    if (heroSlider) {
+      heroSlider.addEventListener("mouseenter", () => { isHovered = true; stopTimer(); });
+      heroSlider.addEventListener("mouseleave", () => { isHovered = false; startTimer(); });
+
+      let touchStartX = 0;
+      let touchStartY = 0;
+      heroSlider.addEventListener("touchstart", (e) => {
+        if (e.changedTouches && e.changedTouches[0]) {
+          touchStartX = e.changedTouches[0].clientX;
+          touchStartY = e.changedTouches[0].clientY;
+        }
+      }, { passive: true });
+      heroSlider.addEventListener("touchend", (e) => {
+        if (!e.changedTouches || !e.changedTouches[0]) return;
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        const dy = e.changedTouches[0].clientY - touchStartY;
+        if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
+          showSlide(dx < 0 ? cur + 1 : cur - 1);
+          startTimer();
+        }
+      }, { passive: true });
+    }
+
+    restartProgress();
+    startTimer();
   }
 
   // 4. Features Video (Watch & Shop) Switcher + Inline Video Player
@@ -871,12 +1021,11 @@
       const mode = tab.getAttribute("data-home-tab");
       homeTabs.forEach((t) => {
         const active = t === tab;
-        t.classList.toggle("bg-black", active);
-        t.classList.toggle("text-white", active);
+        t.classList.toggle("is-active", active);
+        t.classList.toggle("text-black", active);
         t.classList.toggle("border-black", active);
-        t.classList.toggle("bg-white", !active);
-        t.classList.toggle("text-neutral-800", !active);
-        t.classList.toggle("border-neutral-400", !active);
+        t.classList.toggle("text-neutral-500", !active);
+        t.classList.toggle("border-transparent", !active);
       });
       productCards.forEach((card) => {
         const isNew = card.getAttribute("data-is-new") === "1";
@@ -914,36 +1063,200 @@
     setInterval(renderCd, 1000);
   }
 
-  // 7. Single Product Page Gallery, Size, Qty, Add to Cart & Accordions
+  // 7. Single Product Page Lotto-Style Gallery, Lightbox, Size, Qty, Add to Cart & Accordions
   const mainImg = document.getElementById("zorafe-main-product-img");
   const mainVid = document.getElementById("zorafe-main-product-video");
-  const galleryBtns = document.querySelectorAll("[data-zorafe-gallery-thumb], [data-zorafe-gallery-video]");
-  const setActiveGalleryBtn = (activeBtn) => {
-    galleryBtns.forEach((b) => b.classList.remove("is-active"));
-    if (activeBtn) activeBtn.classList.add("is-active");
+  const thumbBtns = Array.from(document.querySelectorAll("[data-zorafe-gallery-thumb]"));
+  const videoBtn = document.querySelector("[data-zorafe-gallery-video]");
+  const thumbsTrack = document.getElementById("zorafe-lotto-thumbs");
+  const pdpPrev = document.getElementById("zorafe-pdp-prev");
+  const pdpNext = document.getElementById("zorafe-pdp-next");
+
+  const lbModal = document.getElementById("zorafe-pdp-lightbox");
+  const lbImg = document.getElementById("zorafe-lb-img");
+  const lbCounter = document.getElementById("zorafe-lb-counter");
+  const lbSidebar = document.getElementById("zorafe-lb-sidebar");
+  const lbThumbBtns = Array.from(document.querySelectorAll("[data-lb-idx]"));
+  const lbZoomBtn = document.getElementById("zorafe-lb-zoom");
+  const lbShareBtn = document.getElementById("zorafe-lb-share");
+  const lbPlayBtn = document.getElementById("zorafe-lb-play");
+  const lbProgress = document.getElementById("zorafe-lb-progress");
+  const lbFsBtn = document.getElementById("zorafe-lb-fs");
+  const lbThumbsToggle = document.getElementById("zorafe-lb-thumbs-toggle");
+  const lbCloseBtn = document.getElementById("zorafe-lb-close");
+  const lbPrev = document.getElementById("zorafe-lb-prev");
+  const lbNext = document.getElementById("zorafe-lb-next");
+
+  let activeGalleryIdx = 0;
+  let lbPlayTimer = null;
+
+  if (lbModal && lbModal.parentNode !== document.body) {
+    document.body.appendChild(lbModal);
+  }
+
+  const showGalleryImage = (idx) => {
+    if (!thumbBtns.length) return;
+    activeGalleryIdx = (idx + thumbBtns.length) % thumbBtns.length;
+    const targetBtn = thumbBtns[activeGalleryIdx];
+    const fullSrc = targetBtn.getAttribute("data-zorafe-gallery-thumb");
+    thumbBtns.forEach((b, i) => b.classList.toggle("is-active", i === activeGalleryIdx));
+    if (videoBtn) videoBtn.classList.remove("is-active");
+    if (mainImg && mainVid && fullSrc) {
+      mainImg.src = fullSrc;
+      mainImg.classList.remove("hidden");
+      mainVid.classList.add("hidden");
+      mainVid.innerHTML = "";
+    }
+    if (targetBtn && typeof targetBtn.scrollIntoView === "function") {
+      targetBtn.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "smooth" });
+    }
+    if (lbModal && lbModal.classList.contains("is-open")) {
+      syncLightboxImage();
+    }
   };
-  document.querySelectorAll("[data-zorafe-gallery-thumb]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      setActiveGalleryBtn(btn);
-      if (mainImg && mainVid) {
-        mainImg.src = btn.getAttribute("data-zorafe-gallery-thumb");
-        mainImg.classList.remove("hidden");
-        mainVid.classList.add("hidden");
-        mainVid.innerHTML = "";
+
+  const restartLbProgress = () => {
+    if (!lbProgress) return;
+    lbProgress.classList.remove("is-running");
+    void lbProgress.offsetWidth;
+    if (lbPlayTimer) lbProgress.classList.add("is-running");
+  };
+
+  const setPlayIcon = (playing) => {
+    if (!lbPlayBtn) return;
+    lbPlayBtn.innerHTML = playing
+      ? '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>'
+      : '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><polygon points="6,4 20,12 6,20"/></svg>';
+    lbPlayBtn.setAttribute("aria-label", playing ? "Pause slideshow" : "Play slideshow");
+    lbPlayBtn.style.background = playing ? "rgba(255,255,255,0.28)" : "";
+  };
+
+  const stopSlideshow = () => {
+    if (lbPlayTimer) {
+      clearInterval(lbPlayTimer);
+      lbPlayTimer = null;
+    }
+    if (lbProgress) lbProgress.classList.remove("is-running");
+    setPlayIcon(false);
+  };
+
+  const syncLightboxImage = () => {
+    if (!thumbBtns.length || !lbImg) return;
+    const fullSrc = thumbBtns[activeGalleryIdx].getAttribute("data-zorafe-gallery-thumb");
+    if (fullSrc) lbImg.src = fullSrc;
+    lbImg.classList.remove("is-zoomed");
+    if (lbCounter) lbCounter.textContent = (activeGalleryIdx + 1) + " / " + thumbBtns.length;
+    lbThumbBtns.forEach((b, i) => b.classList.toggle("is-active", i === activeGalleryIdx));
+    restartLbProgress();
+  };
+
+  const openLightbox = () => {
+    if (!lbModal || !thumbBtns.length) return;
+    syncLightboxImage();
+    lbModal.classList.add("is-open");
+    document.body.style.overflow = "hidden";
+  };
+
+  const closeLightbox = () => {
+    if (!lbModal) return;
+    stopSlideshow();
+    lbModal.classList.remove("is-open");
+    if (lbImg) lbImg.classList.remove("is-zoomed");
+    document.body.style.overflow = "";
+    if (document.fullscreenElement && document.exitFullscreen) {
+      document.exitFullscreen().catch(() => {});
+    }
+  };
+
+  if (lbShareBtn) {
+    lbShareBtn.addEventListener("click", () => {
+      if (navigator.share) {
+        navigator.share({ title: document.title, url: window.location.href }).catch(() => {});
+      } else if (navigator.clipboard) {
+        navigator.clipboard.writeText(window.location.href).catch(() => {});
       }
     });
+  }
+  if (lbPlayBtn) {
+    lbPlayBtn.addEventListener("click", () => {
+      if (lbPlayTimer) {
+        stopSlideshow();
+      } else {
+        lbPlayTimer = setInterval(() => showGalleryImage(activeGalleryIdx + 1), 2500);
+        setPlayIcon(true);
+        restartLbProgress();
+      }
+    });
+  }
+
+  thumbBtns.forEach((btn, idx) => {
+    btn.addEventListener("click", () => showGalleryImage(idx));
   });
-  document.querySelectorAll("[data-zorafe-gallery-video]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      setActiveGalleryBtn(btn);
+  if (pdpPrev) pdpPrev.addEventListener("click", () => showGalleryImage(activeGalleryIdx - 1));
+  if (pdpNext) pdpNext.addEventListener("click", () => showGalleryImage(activeGalleryIdx + 1));
+
+  document.querySelectorAll("[data-lotto-scroll]").forEach((sBtn) => {
+    sBtn.addEventListener("click", () => {
+      if (!thumbsTrack) return;
+      const dir = sBtn.getAttribute("data-lotto-scroll");
+      thumbsTrack.scrollBy({ top: dir === "up" ? -160 : 160, behavior: "smooth" });
+    });
+  });
+
+  if (videoBtn) {
+    videoBtn.addEventListener("click", () => {
+      thumbBtns.forEach((b) => b.classList.remove("is-active"));
+      videoBtn.classList.add("is-active");
       if (mainImg && mainVid) {
-        const url = btn.getAttribute("data-zorafe-gallery-video");
+        const url = videoBtn.getAttribute("data-zorafe-gallery-video");
         mainImg.classList.add("hidden");
         mainVid.classList.remove("hidden");
         mainVid.innerHTML = `<iframe src="${url}" allow="autoplay; encrypted-media" allowfullscreen class="h-full w-full"></iframe>`;
       }
     });
+  }
+
+  if (mainImg) {
+    mainImg.addEventListener("click", openLightbox);
+  }
+  if (lbCloseBtn) lbCloseBtn.addEventListener("click", closeLightbox);
+  if (lbPrev) lbPrev.addEventListener("click", () => showGalleryImage(activeGalleryIdx - 1));
+  if (lbNext) lbNext.addEventListener("click", () => showGalleryImage(activeGalleryIdx + 1));
+  lbThumbBtns.forEach((b) => {
+    b.addEventListener("click", () => {
+      const idx = parseInt(b.getAttribute("data-lb-idx") || "0", 10);
+      showGalleryImage(idx);
+    });
   });
+  if (lbZoomBtn && lbImg) {
+    lbZoomBtn.addEventListener("click", () => lbImg.classList.toggle("is-zoomed"));
+    lbImg.addEventListener("click", () => lbImg.classList.toggle("is-zoomed"));
+  }
+  if (lbThumbsToggle && lbSidebar) {
+    lbThumbsToggle.addEventListener("click", () => lbSidebar.classList.toggle("is-hidden"));
+  }
+  if (lbFsBtn && lbModal) {
+    lbFsBtn.addEventListener("click", () => {
+      if (!document.fullscreenElement && lbModal.requestFullscreen) {
+        lbModal.requestFullscreen().catch(() => {});
+      } else if (document.fullscreenElement && document.exitFullscreen) {
+        document.exitFullscreen().catch(() => {});
+      }
+    });
+  }
+  if (lbModal) {
+    lbModal.addEventListener("click", (e) => {
+      if (e.target === lbModal || e.target.classList.contains("zorafe-lb-stage")) {
+        closeLightbox();
+      }
+    });
+    document.addEventListener("keydown", (e) => {
+      if (!lbModal.classList.contains("is-open")) return;
+      if (e.key === "Escape") closeLightbox();
+      else if (e.key === "ArrowLeft") showGalleryImage(activeGalleryIdx - 1);
+      else if (e.key === "ArrowRight") showGalleryImage(activeGalleryIdx + 1);
+    });
+  }
 
   const pdpQtyVal = document.getElementById("zorafe-pdp-qty-val");
   const pdpMinus = document.getElementById("zorafe-pdp-qty-minus");
@@ -1214,8 +1527,30 @@
     }
   }
 
+  function ensureStockAlertModal() {
+    let modal = document.getElementById("zorafe-stock-modal");
+    if (!modal) {
+      modal = document.createElement("div");
+      modal.id = "zorafe-stock-modal";
+      modal.className = "zorafe-stock-modal";
+      modal.setAttribute("role", "dialog");
+      modal.setAttribute("aria-modal", "true");
+      modal.setAttribute("aria-labelledby", "zorafe-stock-modal-title");
+      modal.innerHTML =
+        '<div class="zorafe-stock-modal-card">' +
+        '<span class="zorafe-stock-modal-pill">STOCK ALERT</span>' +
+        '<h3 id="zorafe-stock-modal-title" class="zorafe-stock-modal-title">Item No Longer Available</h3>' +
+        '<p class="zorafe-stock-modal-desc">The following item(s) just went out of stock and are no longer available. Click <strong>OK</strong> to remove them from your bag.</p>' +
+        '<ul id="zorafe-stock-modal-list" class="zorafe-stock-modal-list"></ul>' +
+        '<button type="button" id="zorafe-stock-modal-ok" class="zorafe-stock-modal-ok">OK</button>' +
+        "</div>";
+      document.body.appendChild(modal);
+    }
+    return modal;
+  }
+
   function openStockAlertModal(depletedItems) {
-    const modal = document.getElementById("zorafe-stock-modal");
+    const modal = ensureStockAlertModal();
     const list = document.getElementById("zorafe-stock-modal-list");
     if (!modal || !list) return;
     pendingDepletedKeys = depletedItems.map((d) => d.key);

@@ -248,17 +248,6 @@ function zorafe_render_live_stock_modal() {
     }
     $initial_depleted = zorafe_get_cart_depleted_items();
     ?>
-    <div id="zorafe-stock-modal" class="zorafe-stock-modal" role="dialog" aria-modal="true" aria-labelledby="zorafe-stock-modal-title">
-        <div class="zorafe-stock-modal-card">
-            <span class="zorafe-stock-modal-pill">STOCK ALERT</span>
-            <h3 id="zorafe-stock-modal-title" class="zorafe-stock-modal-title">Item No Longer Available</h3>
-            <p class="zorafe-stock-modal-desc">
-                The following item(s) just went out of stock and are no longer available. Click <strong>OK</strong> to remove them from your bag.
-            </p>
-            <ul id="zorafe-stock-modal-list" class="zorafe-stock-modal-list"></ul>
-            <button type="button" id="zorafe-stock-modal-ok" class="zorafe-stock-modal-ok">OK</button>
-        </div>
-    </div>
     <script>
         window.zorafeInitialDepleted = <?php echo wp_json_encode( $initial_depleted ); ?>;
     </script>

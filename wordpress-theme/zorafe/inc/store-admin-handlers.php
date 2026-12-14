@@ -295,41 +295,102 @@ function zorafe_process_store_admin_actions() {
         }
     }
 
-    // 5. Add Hero Banner
+    // 4b. Switch Hero Banner Display Mode
+    if ( 'set_banner_mode' === $action ) {
+        $bmode = ( 'custom' === ( $_POST['banner_mode'] ?? '' ) ) ? 'custom' : 'editorial_demo';
+        update_option( 'zorafe_banner_mode', $bmode );
+        return array( 'type' => 'success', 'text' => 'Hero Banner display mode updated!' );
+    }
+
+    // 5. Add or Update Hero Banner
     if ( 'add_banner' === $action ) {
-        $style    = sanitize_key( wp_unslash( $_POST['banner_style'] ?? 'overlay' ) );
-        $style    = in_array( $style, array( 'overlay', 'poster', 'split' ), true ) ? $style : 'overlay';
-        $title    = sanitize_text_field( wp_unslash( $_POST['banner_title'] ?? '' ) );
-        $subtitle = sanitize_text_field( wp_unslash( $_POST['banner_subtitle'] ?? '' ) );
-        $cta_text = sanitize_text_field( wp_unslash( $_POST['banner_cta_text'] ?? 'SHOP NOW' ) );
-        $cta_link = esc_url_raw( wp_unslash( $_POST['banner_cta_link'] ?? home_url( '/shop/' ) ) );
-        $img_id   = zorafe_admin_handle_upload( 'banner_image' );
+        $edit_id   = absint( $_POST['banner_id'] ?? 0 );
+        $style     = sanitize_key( wp_unslash( $_POST['banner_style'] ?? 'editorial' ) );
+        $style     = in_array( $style, array( 'editorial', 'overlay', 'poster', 'split' ), true ) ? $style : 'editorial';
+        $theme     = ( 'light' === ( $_POST['banner_theme'] ?? '' ) ) ? 'light' : 'dark';
+        $bg_color  = sanitize_hex_color( wp_unslash( $_POST['banner_bg_color'] ?? '#111111' ) ) ?: '#111111';
+        $image_fit   = ( 'contain' === ( $_POST['banner_image_fit'] ?? '' ) ) ? 'contain' : 'cover';
+        $blend_white = ! empty( $_POST['banner_blend_white'] ) ? '1' : '0';
+        $eyebrow   = sanitize_text_field( wp_unslash( $_POST['banner_eyebrow'] ?? '' ) );
+        $watermark = sanitize_text_field( wp_unslash( $_POST['banner_watermark'] ?? '' ) );
+        $title     = sanitize_text_field( wp_unslash( $_POST['banner_title'] ?? '' ) );
+        $subtitle  = sanitize_text_field( wp_unslash( $_POST['banner_subtitle'] ?? '' ) );
+        $cta_text  = sanitize_text_field( wp_unslash( $_POST['banner_cta_text'] ?? 'SHOP NOW' ) );
+        $cta_link  = esc_url_raw( wp_unslash( $_POST['banner_cta_link'] ?? home_url( '/shop/' ) ) );
+        $img_id    = zorafe_admin_handle_upload( 'banner_image' );
 
         if ( 'poster' === $style ) {
-            if ( $img_id <= 0 ) {
-                return array( 'type' => 'error', 'text' => 'Please upload a Banner Image for Graphic Poster style.' );
+            if ( $img_id <= 0 && ( $edit_id <= 0 || ! has_post_thumbnail( $edit_id ) ) ) {
+                return array( 'type' => 'error', 'text' => 'Please upload a Banner Image for Canva / Ready Poster.' );
             }
             if ( '' === $title ) {
                 $title = 'Poster Banner — ' . date_i18n( 'M j' );
             }
         } elseif ( empty( $title ) ) {
-            return array( 'type' => 'error', 'text' => 'Banner title is required.' );
+            return array( 'type' => 'error', 'text' => 'Banner headline is required.' );
         }
 
-        $bid = wp_insert_post( array(
-            'post_type'   => 'zorafe_banner',
-            'post_title'  => $title,
-            'post_status' => 'publish',
-        ) );
+        if ( $edit_id > 0 && 'zorafe_banner' === get_post_type( $edit_id ) ) {
+            wp_update_post( array(
+                'ID'         => $edit_id,
+                'post_title' => $title,
+            ) );
+            $bid = $edit_id;
+            $msg = 'Hero Banner updated!';
+        } else {
+            $count = wp_count_posts( 'zorafe_banner' );
+            $order = isset( $count->publish ) ? (int) $count->publish : 0;
+            $bid   = wp_insert_post( array(
+                'post_type'   => 'zorafe_banner',
+                'post_title'  => $title,
+                'post_status' => 'publish',
+                'menu_order'  => $order,
+            ) );
+            $msg = 'Hero Banner published!';
+        }
+
         if ( $bid && ! is_wp_error( $bid ) ) {
             update_post_meta( $bid, '_zorafe_banner_style', $style );
+            update_post_meta( $bid, '_zorafe_banner_theme', $theme );
+            update_post_meta( $bid, '_zorafe_banner_bg_color', $bg_color );
+            update_post_meta( $bid, '_zorafe_banner_image_fit', $image_fit );
+            update_post_meta( $bid, '_zorafe_banner_blend_white', $blend_white );
+            update_post_meta( $bid, '_zorafe_banner_eyebrow', $eyebrow );
+            update_post_meta( $bid, '_zorafe_banner_watermark', $watermark );
             update_post_meta( $bid, '_zorafe_banner_subtitle', $subtitle );
             update_post_meta( $bid, '_zorafe_banner_cta_text', $cta_text );
             update_post_meta( $bid, '_zorafe_banner_cta_link', $cta_link );
-            if ( $img_id ) {
+            if ( $img_id > 0 ) {
                 set_post_thumbnail( $bid, $img_id );
             }
-            return array( 'type' => 'success', 'text' => 'Hero Banner published!' );
+            update_option( 'zorafe_banner_mode', 'custom' );
+            return array( 'type' => 'success', 'text' => $msg );
+        }
+    }
+
+    // 5b. Reorder Hero Banner (Up / Down)
+    if ( 'move_banner' === $action ) {
+        $post_id = absint( $_POST['post_id'] ?? 0 );
+        $dir     = ( 'up' === ( $_POST['direction'] ?? '' ) ) ? 'up' : 'down';
+        $all_b   = get_posts( array(
+            'post_type'      => 'zorafe_banner',
+            'posts_per_page' => 50,
+            'post_status'    => 'publish',
+            'orderby'        => array( 'menu_order' => 'ASC', 'ID' => 'ASC' ),
+        ) );
+        $ids = wp_list_pluck( $all_b, 'ID' );
+        $pos = array_search( $post_id, $ids, true );
+        if ( false !== $pos ) {
+            $swap = ( 'up' === $dir ) ? $pos - 1 : $pos + 1;
+            if ( isset( $ids[ $swap ] ) ) {
+                $tmp          = $ids[ $swap ];
+                $ids[ $swap ] = $ids[ $pos ];
+                $ids[ $pos ]  = $tmp;
+                foreach ( $ids as $order_idx => $id_item ) {
+                    wp_update_post( array( 'ID' => $id_item, 'menu_order' => $order_idx ) );
+                }
+                return array( 'type' => 'success', 'text' => 'Banner order updated!' );
+            }
         }
     }
 
@@ -418,6 +479,67 @@ function zorafe_process_store_admin_actions() {
         array_unshift( $cols, $entry );
         update_option( 'zorafe_home_collections', array_values( $cols ) );
         return array( 'type' => 'success', 'text' => 'New collection added!' );
+    }
+
+    // 6d. Add or Update WooCommerce Category (Dedicated Categories Tab)
+    if ( 'save_category' === $action ) {
+        $cat_id    = absint( $_POST['cat_id'] ?? 0 );
+        $cat_name  = sanitize_text_field( wp_unslash( $_POST['cat_name'] ?? '' ) );
+        $cat_par   = absint( $_POST['cat_parent'] ?? 0 );
+        $cat_order = absint( $_POST['cat_order'] ?? 0 );
+
+        if ( '' === $cat_name ) {
+            return array( 'type' => 'error', 'text' => 'Category name is required.' );
+        }
+        if ( $cat_id > 0 && $cat_par === $cat_id ) {
+            $cat_par = 0;
+        }
+
+        if ( $cat_id > 0 ) {
+            $res = wp_update_term( $cat_id, 'product_cat', array(
+                'name'   => $cat_name,
+                'parent' => $cat_par,
+            ) );
+            if ( is_wp_error( $res ) ) {
+                return array( 'type' => 'error', 'text' => $res->get_error_message() );
+            }
+            $term_id = $cat_id;
+            $msg     = 'Category updated!';
+        } else {
+            $res = wp_insert_term( $cat_name, 'product_cat', array(
+                'parent' => $cat_par,
+            ) );
+            if ( is_wp_error( $res ) ) {
+                return array( 'type' => 'error', 'text' => $res->get_error_message() );
+            }
+            $term_id = (int) $res['term_id'];
+            $msg     = 'Category created!';
+        }
+
+        update_term_meta( $term_id, 'order', $cat_order );
+        $att_id = zorafe_admin_handle_upload( 'cat_image' );
+        if ( $att_id > 0 ) {
+            update_term_meta( $term_id, 'thumbnail_id', $att_id );
+        }
+        return array( 'type' => 'success', 'text' => $msg );
+    }
+
+    // 6e. Delete WooCommerce Category
+    if ( 'delete_category' === $action ) {
+        $cat_id     = absint( $_POST['cat_id'] ?? 0 );
+        $default_id = (int) get_option( 'default_product_cat', 0 );
+        $term       = $cat_id ? get_term( $cat_id, 'product_cat' ) : null;
+        if ( ! $term || is_wp_error( $term ) ) {
+            return array( 'type' => 'error', 'text' => 'Category not found.' );
+        }
+        if ( (int) $term->term_id === $default_id || 'uncategorized' === $term->slug ) {
+            return array( 'type' => 'error', 'text' => 'Default Uncategorized category cannot be deleted.' );
+        }
+        $del = wp_delete_term( $cat_id, 'product_cat' );
+        if ( is_wp_error( $del ) ) {
+            return array( 'type' => 'error', 'text' => $del->get_error_message() );
+        }
+        return array( 'type' => 'success', 'text' => 'Category deleted! Products inside remain safe.' );
     }
 
     // 6c. Update Homepage "SHOP BY COLLECTION" Cards
@@ -548,6 +670,7 @@ function zorafe_process_store_admin_actions() {
     // 10. Update Store Settings & Shipping Rates
     if ( 'save_store_settings' === $action ) {
         $mods = array(
+            'zorafe_why_marquee',
             'zorafe_outlets_list',
             'zorafe_phone',
             'zorafe_email',
