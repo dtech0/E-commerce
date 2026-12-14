@@ -1227,3 +1227,9 @@
     letter-spacing: 0.24em;
   }
 }
+.zorafe-site-footer a:hover {
+  color: #ffffff !important;
+}
+.zorafe-site-footer input::placeholder {
+  color: #737373;
+}
