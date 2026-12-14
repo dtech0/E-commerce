@@ -73,13 +73,13 @@ $address  = get_theme_mod( 'zorafe_address', 'Chattogram, Bangladesh' );
 
             <!-- Column 5: Brand Logo & Contact -->
             <div class="space-y-4">
-                <a href="<?php echo esc_url( home_url( '/' ) ); ?>" aria-label="Zorafe Home" style="display:inline-flex; align-items:center; gap:10px; text-decoration:none; color:#050505; white-space:nowrap;">
-                    <svg viewBox="0 0 100 76" fill="none" xmlns="http://www.w3.org/2000/svg" style="height:28px; width:auto; display:block; flex-shrink:0;" aria-hidden="true">
-                        <path d="M18 10 H62 V28" stroke="#050505" stroke-width="6.8" stroke-linecap="square" stroke-linejoin="miter" />
-                        <path d="M18 20 H78 L12 64 V52 H78" stroke="#050505" stroke-width="6.8" stroke-linecap="square" stroke-linejoin="miter" />
-                        <path d="M75 31 L27 64 H78" stroke="#050505" stroke-width="6.8" stroke-linecap="square" stroke-linejoin="miter" />
+                <a href="<?php echo esc_url( home_url( '/' ) ); ?>" aria-label="Zorafe Home" style="display:inline-flex; align-items:center; gap:12px; text-decoration:none; color:#050505; white-space:nowrap;">
+                    <svg viewBox="0 0 100 76" fill="none" xmlns="http://www.w3.org/2000/svg" style="height:32px; width:auto; display:block; flex-shrink:0;" aria-hidden="true">
+                        <path d="M18 10 H62 V28" stroke="#050505" stroke-width="4.2" stroke-linecap="square" stroke-linejoin="miter" />
+                        <path d="M18 20 H78 L12 64 V52 H78" stroke="#050505" stroke-width="4.2" stroke-linecap="square" stroke-linejoin="miter" />
+                        <path d="M75 31 L27 64 H78" stroke="#050505" stroke-width="4.2" stroke-linecap="square" stroke-linejoin="miter" />
                     </svg>
-                    <span style="font-family:'Cormorant Garamond',Georgia,serif; font-size:28px; font-weight:600; letter-spacing:0.22em; line-height:1; color:#050505; text-transform:uppercase;">ZORAFE</span>
+                    <span style="font-family:'Cormorant Garamond',Georgia,serif; font-size:28px; font-weight:700; letter-spacing:0.2em; line-height:1; color:#050505; text-transform:uppercase;">ZORAFE</span>
                 </a>
                 <div class="space-y-3 pt-1 text-[12px] text-neutral-600">
                     <div class="flex items-start gap-2.5">
