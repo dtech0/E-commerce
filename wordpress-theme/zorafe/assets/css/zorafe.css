@@ -321,10 +321,20 @@
   background: linear-gradient(to bottom, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0));
   color: #111111;
 }
-.zorafe-header-transparent.is-light-slide:not(.is-scrolled) a:not(.zorafe-subnav-link),
-.zorafe-header-transparent.is-light-slide:not(.is-scrolled) button,
+.zorafe-header-transparent.is-light-slide:not(.is-scrolled) a:not(.zorafe-subnav-link):not(.zorafe-mobile-nav-link),
+.zorafe-header-transparent.is-light-slide:not(.is-scrolled) button:not(#zorafe-mobile-menu-close),
 .zorafe-header-transparent.is-light-slide:not(.is-scrolled) span {
   color: #111111 !important;
+}
+.zorafe-header-transparent.is-light-slide:not(.is-scrolled) #zorafe-mobile-drawer,
+.zorafe-header-transparent.is-light-slide:not(.is-scrolled) #zorafe-mobile-drawer a,
+.zorafe-header-transparent.is-light-slide:not(.is-scrolled) #zorafe-mobile-drawer span,
+.zorafe-header-transparent.is-light-slide:not(.is-scrolled) #zorafe-mobile-drawer button {
+  color: #ffffff !important;
+}
+.zorafe-header-transparent.is-light-slide:not(.is-scrolled) #zorafe-mobile-drawer svg path,
+.zorafe-header-transparent.is-light-slide:not(.is-scrolled) #zorafe-mobile-drawer svg line {
+  stroke: #ffffff !important;
 }
 .zorafe-header-transparent.is-light-slide:not(.is-scrolled) .zorafe-nav-dd-menu a.zorafe-subnav-link {
   color: #d4d4d4 !important;
@@ -333,7 +343,10 @@
 .zorafe-header-transparent.is-light-slide:not(.is-scrolled) .zorafe-nav-dd-menu a.zorafe-subnav-link.is-active {
   color: #ffffff !important;
 }
-.zorafe-header-transparent.is-light-slide:not(.is-scrolled) svg path {
+.zorafe-header-transparent.is-light-slide:not(.is-scrolled) svg path,
+.zorafe-header-transparent.is-light-slide:not(.is-scrolled) svg line,
+.zorafe-header-transparent.is-light-slide:not(.is-scrolled) svg rect,
+.zorafe-header-transparent.is-light-slide:not(.is-scrolled) svg circle {
   stroke: #111111;
 }
 .zorafe-header-transparent.is-light-slide:not(.is-scrolled) #zorafe-header-cart-badge,
@@ -1227,9 +1240,16 @@
     letter-spacing: 0.24em;
   }
 }
+.zorafe-site-footer h3 {
+  font-size: 15px !important;
+}
+.zorafe-site-footer ul,
+.zorafe-site-footer .space-y-3 {
+  font-size: 13.5px !important;
+}
 .zorafe-site-footer a:hover {
   color: #ffffff !important;
 }
 .zorafe-site-footer input::placeholder {
-  color: #737373;
+  color: #a3a3a3;
 }
