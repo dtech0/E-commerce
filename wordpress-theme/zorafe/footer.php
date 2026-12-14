@@ -18,13 +18,14 @@ $address  = get_theme_mod( 'zorafe_address', 'Chattogram, Bangladesh' );
             <div>
                 <h3 class="text-[13px] font-bold text-black">Top Categories</h3>
                 <ul class="mt-4 space-y-2.5 text-[12px] tracking-wide text-neutral-500 uppercase">
-                    <li><a href="<?php echo esc_url( home_url( '/product-category/deal-of-the-day/' ) ); ?>" class="hover:text-black">Deal of the Day</a></li>
                     <li><a href="<?php echo esc_url( add_query_arg( 'orderby', 'date', $shop_url ) ); ?>" class="hover:text-black">New Arrivals</a></li>
                     <li><a href="<?php echo esc_url( home_url( '/product-category/sneakers/' ) ); ?>" class="hover:text-black">Sneakers</a></li>
-                    <li><a href="<?php echo esc_url( home_url( '/product-category/boots/' ) ); ?>" class="hover:text-black">Boots</a></li>
+                    <li><a href="<?php echo esc_url( home_url( '/product-category/punjabi/' ) ); ?>" class="hover:text-black">Punjabi</a></li>
+                    <li><a href="<?php echo esc_url( home_url( '/product-category/t-shirts/' ) ); ?>" class="hover:text-black">T-Shirts</a></li>
+                    <li><a href="<?php echo esc_url( home_url( '/product-category/pants/' ) ); ?>" class="hover:text-black">Pants</a></li>
+                    <li><a href="<?php echo esc_url( home_url( '/product-category/watches/' ) ); ?>" class="hover:text-black">Watches</a></li>
+                    <li><a href="<?php echo esc_url( home_url( '/product-category/perfume/' ) ); ?>" class="hover:text-black">Perfume</a></li>
                     <li><a href="<?php echo esc_url( home_url( '/product-category/sandals/' ) ); ?>" class="hover:text-black">Sandals</a></li>
-                    <li><a href="<?php echo esc_url( home_url( '/product-category/sneacare/' ) ); ?>" class="hover:text-black">Sneacare</a></li>
-                    <li><a href="<?php echo esc_url( home_url( '/product-category/accessories/' ) ); ?>" class="hover:text-black">Accessories</a></li>
                 </ul>
             </div>
 
@@ -70,15 +71,15 @@ $address  = get_theme_mod( 'zorafe_address', 'Chattogram, Bangladesh' );
                 </p>
             </div>
 
-            <!-- Column 5: Brand Logo & Contact (Splayd-Style Clean Black Wordmark) -->
+            <!-- Column 5: Brand Logo & Contact -->
             <div class="space-y-4">
                 <a href="<?php echo esc_url( home_url( '/' ) ); ?>" aria-label="Zorafe Home" style="display:inline-flex; align-items:center; gap:10px; text-decoration:none; color:#050505; white-space:nowrap;">
-                    <svg viewBox="0 0 100 76" fill="none" xmlns="http://www.w3.org/2000/svg" style="height:36px; width:auto; display:block; flex-shrink:0;" aria-hidden="true">
+                    <svg viewBox="0 0 100 76" fill="none" xmlns="http://www.w3.org/2000/svg" style="height:28px; width:auto; display:block; flex-shrink:0;" aria-hidden="true">
                         <path d="M18 10 H62 V28" stroke="#050505" stroke-width="6.8" stroke-linecap="square" stroke-linejoin="miter" />
                         <path d="M18 20 H78 L12 64 V52 H78" stroke="#050505" stroke-width="6.8" stroke-linecap="square" stroke-linejoin="miter" />
                         <path d="M75 31 L27 64 H78" stroke="#050505" stroke-width="6.8" stroke-linecap="square" stroke-linejoin="miter" />
                     </svg>
-                    <span style="font-family:'Inter',system-ui,-apple-system,sans-serif; font-size:35px; font-weight:900; letter-spacing:0.05em; line-height:1; color:#050505; text-transform:uppercase;">ZORAFE</span>
+                    <span style="font-family:'Cormorant Garamond',Georgia,serif; font-size:28px; font-weight:600; letter-spacing:0.22em; line-height:1; color:#050505; text-transform:uppercase;">ZORAFE</span>
                 </a>
                 <div class="space-y-3 pt-1 text-[12px] text-neutral-600">
                     <div class="flex items-start gap-2.5">
