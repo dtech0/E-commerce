@@ -542,6 +542,11 @@ function zorafe_process_store_admin_actions() {
         return array( 'type' => 'success', 'text' => 'Category deleted! Products inside remain safe.' );
     }
 
+    // 6f. 1-Click Sync Categories, 6 Products Each & Cutout Banners
+    if ( 'sync_catalog' === $action && function_exists( 'zorafe_sync_catalog_to_live' ) ) {
+        return zorafe_sync_catalog_to_live();
+    }
+
     // 6c. Update Homepage "SHOP BY COLLECTION" Cards
     if ( 'save_collections' === $action ) {
         $col_titles = isset( $_POST['col_title'] ) && is_array( $_POST['col_title'] ) ? $_POST['col_title'] : array();

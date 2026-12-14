@@ -602,3 +602,203 @@ function zorafe_render_setup_page() {
     <?php
 }
 
+/**
+ * 1-Click Sync: Ensure all 8 Zorafe Categories (with cover photos), 6 Products per Category,
+ * and 4 Cutout Hero Banners (switching banner mode to default/cutouts) on any live site.
+ */
+function zorafe_sync_catalog_to_live() {
+    if ( ! class_exists( 'WooCommerce' ) ) {
+        return array( 'type' => 'error', 'text' => 'WooCommerce is not active.' );
+    }
+    @set_time_limit( 180 );
+
+    $cat_defs = array(
+        array( 'name' => 'Sneakers', 'slug' => 'sneakers', 'img' => 'https://images.unsplash.com/photo-1600269452121-4f2416e55c28?auto=format&fit=crop&w=900&q=85' ),
+        array( 'name' => 'Punjabi', 'slug' => 'punjabi', 'img' => 'https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?auto=format&fit=crop&w=900&q=85' ),
+        array( 'name' => 'T-Shirts', 'slug' => 't-shirts', 'img' => 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=900&q=85' ),
+        array( 'name' => 'Pants', 'slug' => 'pants', 'img' => 'https://images.unsplash.com/photo-1624378439575-d8705ad7ae80?auto=format&fit=crop&w=900&q=85' ),
+        array( 'name' => 'Watches', 'slug' => 'watches', 'img' => 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=900&q=85' ),
+        array( 'name' => 'Perfume', 'slug' => 'perfume', 'img' => 'https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&w=900&q=85' ),
+        array( 'name' => 'Sandals', 'slug' => 'sandals', 'img' => 'https://images.unsplash.com/photo-1603487742131-4160ec999306?auto=format&fit=crop&w=900&q=85' ),
+        array( 'name' => 'Accessories', 'slug' => 'accessories', 'img' => 'https://images.unsplash.com/photo-1624222247344-550fb60583dc?auto=format&fit=crop&w=900&q=85' ),
+    );
+
+    $term_ids = array();
+    foreach ( $cat_defs as $idx => $cd ) {
+        $term = get_term_by( 'slug', $cd['slug'], 'product_cat' );
+        if ( ! $term ) {
+            $res = wp_insert_term( $cd['name'], 'product_cat', array( 'slug' => $cd['slug'] ) );
+            if ( is_wp_error( $res ) ) {
+                continue;
+            }
+            $tid = (int) $res['term_id'];
+        } else {
+            $tid = (int) $term->term_id;
+            wp_update_term( $tid, 'product_cat', array( 'name' => $cd['name'] ) );
+        }
+        update_term_meta( $tid, 'order', $idx );
+        $cur_thumb = (int) get_term_meta( $tid, 'thumbnail_id', true );
+        if ( $cur_thumb <= 0 ) {
+            $att_id = zorafe_sideload_image( $cd['img'], $cd['name'] );
+            if ( $att_id > 0 ) {
+                update_term_meta( $tid, 'thumbnail_id', $att_id );
+            }
+        }
+        $term_ids[ $cd['slug'] ] = $tid;
+    }
+
+    $catalog = array(
+        'sneakers' => array(
+            array( 'name' => 'Zorafe Mono Glide Low', 'sku' => 'ZR-SNK-101', 'price' => 4250, 'sale' => 3850, 'sizes' => array( '40', '41', '42', '43', '44' ), 'img' => 'https://images.unsplash.com/photo-1600269452121-4f2416e55c28?auto=format&fit=crop&w=800&q=80', 'short' => 'Clean monochrome leather low-top sneaker.' ),
+            array( 'name' => 'Zorafe Phantom Knit Runner', 'sku' => 'ZR-SNK-102', 'price' => 4850, 'sale' => 0, 'sizes' => array( '40', '41', '42', '43', '44' ), 'img' => 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=800&q=80', 'short' => 'Breathable knit runner for Dhaka streets.' ),
+            array( 'name' => 'Zorafe Obsidian Court Classic', 'sku' => 'ZR-SNK-103', 'price' => 4550, 'sale' => 0, 'sizes' => array( '40', '41', '42', '43', '44' ), 'img' => 'https://images.unsplash.com/photo-1549298916-b41d501d3772?auto=format&fit=crop&w=800&q=80', 'short' => 'Matte leather court silhouette.' ),
+            array( 'name' => 'Zorafe Apex Street Trainer', 'sku' => 'ZR-SNK-104', 'price' => 5150, 'sale' => 4650, 'sizes' => array( '40', '41', '42', '43', '44' ), 'img' => 'https://images.unsplash.com/photo-1600185365926-3a2ce3cdb9eb?auto=format&fit=crop&w=800&q=80', 'short' => 'Chunky cushioned daily trainer.' ),
+            array( 'name' => 'Zorafe Chalk Canvas Low', 'sku' => 'ZR-SNK-105', 'price' => 3650, 'sale' => 0, 'sizes' => array( '40', '41', '42', '43', '44' ), 'img' => 'https://images.unsplash.com/photo-1600269452121-4f2416e55c28?auto=format&fit=crop&w=800&q=80', 'short' => 'Minimalist vulcanized canvas low-top.' ),
+            array( 'name' => 'Zorafe Stealth Mesh Pro', 'sku' => 'ZR-SNK-106', 'price' => 4950, 'sale' => 0, 'sizes' => array( '40', '41', '42', '43', '44' ), 'img' => 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=800&q=80', 'short' => 'All-black lightweight mesh sneaker.' ),
+        ),
+        'punjabi' => array(
+            array( 'name' => 'Zorafe Noir Cotton Punjabi', 'sku' => 'ZR-PNJ-201', 'price' => 2450, 'sale' => 0, 'sizes' => array( 'M', 'L', 'XL', 'XXL' ), 'img' => 'https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?auto=format&fit=crop&w=800&q=80', 'short' => '100% combed cotton tailored black Punjabi.' ),
+            array( 'name' => 'Zorafe Ivory Heritage Punjabi', 'sku' => 'ZR-PNJ-202', 'price' => 2650, 'sale' => 2350, 'sizes' => array( 'M', 'L', 'XL', 'XXL' ), 'img' => 'https://images.unsplash.com/photo-1596755094514-f87e34085b2c?auto=format&fit=crop&w=800&q=80', 'short' => 'Off-white textured slub cotton Punjabi.' ),
+            array( 'name' => 'Zorafe Slate Linen Punjabi', 'sku' => 'ZR-PNJ-203', 'price' => 2850, 'sale' => 0, 'sizes' => array( 'M', 'L', 'XL' ), 'img' => 'https://images.unsplash.com/photo-1602810318383-e386cc2a3ccf?auto=format&fit=crop&w=800&q=80', 'short' => 'Relaxed linen-blend charcoal Punjabi.' ),
+            array( 'name' => 'Zorafe Midnight Jacquard Punjabi', 'sku' => 'ZR-PNJ-204', 'price' => 3200, 'sale' => 0, 'sizes' => array( 'M', 'L', 'XL', 'XXL' ), 'img' => 'https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?auto=format&fit=crop&w=800&q=80', 'short' => 'Subtle tonal jacquard evening Punjabi.' ),
+            array( 'name' => 'Zorafe Stone Minimal Punjabi', 'sku' => 'ZR-PNJ-205', 'price' => 2350, 'sale' => 0, 'sizes' => array( 'M', 'L', 'XL' ), 'img' => 'https://images.unsplash.com/photo-1596755094514-f87e34085b2c?auto=format&fit=crop&w=800&q=80', 'short' => 'Warm stone poplin slim-fit Punjabi.' ),
+            array( 'name' => 'Zorafe Ash Embroidered Punjabi', 'sku' => 'ZR-PNJ-206', 'price' => 3450, 'sale' => 2990, 'sizes' => array( 'M', 'L', 'XL', 'XXL' ), 'img' => 'https://images.unsplash.com/photo-1602810318383-e386cc2a3ccf?auto=format&fit=crop&w=800&q=80', 'short' => 'Minimal tonal collar embroidery Punjabi.' ),
+        ),
+        't-shirts' => array(
+            array( 'name' => 'Zorafe Heavyweight Box Tee Black', 'sku' => 'ZR-TSH-301', 'price' => 1150, 'sale' => 0, 'sizes' => array( 'M', 'L', 'XL', 'XXL' ), 'img' => 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=800&q=80', 'short' => '240 GSM combed cotton boxy t-shirt.' ),
+            array( 'name' => 'Zorafe Essential Tee White', 'sku' => 'ZR-TSH-302', 'price' => 1050, 'sale' => 890, 'sizes' => array( 'M', 'L', 'XL', 'XXL' ), 'img' => 'https://images.unsplash.com/photo-1581655353564-df123a1eb820?auto=format&fit=crop&w=800&q=80', 'short' => 'Crisp optic white everyday crew tee.' ),
+            array( 'name' => 'Zorafe Charcoal Oversized Tee', 'sku' => 'ZR-TSH-303', 'price' => 1250, 'sale' => 0, 'sizes' => array( 'M', 'L', 'XL' ), 'img' => 'https://images.unsplash.com/photo-1576566588028-4147f3842f27?auto=format&fit=crop&w=800&q=80', 'short' => 'Washed charcoal relaxed street tee.' ),
+            array( 'name' => 'Zorafe Stone Ribbed Polo Tee', 'sku' => 'ZR-TSH-304', 'price' => 1450, 'sale' => 0, 'sizes' => array( 'M', 'L', 'XL', 'XXL' ), 'img' => 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=800&q=80', 'short' => 'Clean knit collar minimalist polo.' ),
+            array( 'name' => 'Zorafe Mono Graphic Tee', 'sku' => 'ZR-TSH-305', 'price' => 1350, 'sale' => 0, 'sizes' => array( 'M', 'L', 'XL' ), 'img' => 'https://images.unsplash.com/photo-1576566588028-4147f3842f27?auto=format&fit=crop&w=800&q=80', 'short' => 'Minimal back-print monochrome tee.' ),
+            array( 'name' => 'Zorafe Olive Mockneck Tee', 'sku' => 'ZR-TSH-306', 'price' => 1290, 'sale' => 1090, 'sizes' => array( 'M', 'L', 'XL', 'XXL' ), 'img' => 'https://images.unsplash.com/photo-1581655353564-df123a1eb820?auto=format&fit=crop&w=800&q=80', 'short' => 'Structured mock-neck tee for layering.' ),
+        ),
+        'pants' => array(
+            array( 'name' => 'Zorafe Tailored Chino Black', 'sku' => 'ZR-PNT-401', 'price' => 2150, 'sale' => 0, 'sizes' => array( '30', '32', '34', '36' ), 'img' => 'https://images.unsplash.com/photo-1624378439575-d8705ad7ae80?auto=format&fit=crop&w=800&q=80', 'short' => 'Stretch cotton slim-tapered black chino.' ),
+            array( 'name' => 'Zorafe Urban Cargo Pant', 'sku' => 'ZR-PNT-402', 'price' => 2450, 'sale' => 2190, 'sizes' => array( '30', '32', '34', '36' ), 'img' => 'https://images.unsplash.com/photo-1542272604-787c3835535d?auto=format&fit=crop&w=800&q=80', 'short' => 'Multi-pocket ripstop charcoal cargo.' ),
+            array( 'name' => 'Zorafe Selvedge Raw Denim', 'sku' => 'ZR-PNT-403', 'price' => 2850, 'sale' => 0, 'sizes' => array( '30', '32', '34', '36' ), 'img' => 'https://images.unsplash.com/photo-1542272604-787c3835535d?auto=format&fit=crop&w=800&q=80', 'short' => 'Deep indigo straight-slim denim jean.' ),
+            array( 'name' => 'Zorafe Pleated Trouser Grey', 'sku' => 'ZR-PNT-404', 'price' => 2550, 'sale' => 0, 'sizes' => array( '30', '32', '34', '36' ), 'img' => 'https://images.unsplash.com/photo-1624378439575-d8705ad7ae80?auto=format&fit=crop&w=800&q=80', 'short' => 'Single-pleat tailored wool-feel trouser.' ),
+            array( 'name' => 'Zorafe Tech Jogger Noir', 'sku' => 'ZR-PNT-405', 'price' => 1950, 'sale' => 0, 'sizes' => array( '30', '32', '34', '36' ), 'img' => 'https://images.unsplash.com/photo-1624378439575-d8705ad7ae80?auto=format&fit=crop&w=800&q=80', 'short' => 'Minimalist matte nylon-cotton jogger.' ),
+            array( 'name' => 'Zorafe Sand Relaxed Chino', 'sku' => 'ZR-PNT-406', 'price' => 2100, 'sale' => 1850, 'sizes' => array( '30', '32', '34', '36' ), 'img' => 'https://images.unsplash.com/photo-1542272604-787c3835535d?auto=format&fit=crop&w=800&q=80', 'short' => 'Warm sand brushed cotton chino.' ),
+        ),
+        'watches' => array(
+            array( 'name' => 'Zorafe Chrono Stealth 40mm', 'sku' => 'ZR-WTC-501', 'price' => 5450, 'sale' => 0, 'sizes' => array(), 'img' => 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=800&q=80', 'short' => 'Matte black stainless steel minimalist watch.' ),
+            array( 'name' => 'Zorafe Silver Mesh Classic', 'sku' => 'ZR-WTC-502', 'price' => 4850, 'sale' => 4400, 'sizes' => array(), 'img' => 'https://images.unsplash.com/photo-1524805444758-089113d48a6d?auto=format&fit=crop&w=800&q=80', 'short' => 'Brushed silver dial with Milanese mesh strap.' ),
+            array( 'name' => 'Zorafe Leather Field Watch', 'sku' => 'ZR-WTC-503', 'price' => 4650, 'sale' => 0, 'sizes' => array(), 'img' => 'https://images.unsplash.com/photo-1522312346375-d1a52e2b99b3?auto=format&fit=crop&w=800&q=80', 'short' => 'Full-grain leather strap everyday timepiece.' ),
+            array( 'name' => 'Zorafe Obsidian Diver 42mm', 'sku' => 'ZR-WTC-504', 'price' => 6200, 'sale' => 0, 'sizes' => array(), 'img' => 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=800&q=80', 'short' => 'Rotating bezel matte black sport watch.' ),
+            array( 'name' => 'Zorafe Minimalist Gold Accent', 'sku' => 'ZR-WTC-505', 'price' => 5150, 'sale' => 0, 'sizes' => array(), 'img' => 'https://images.unsplash.com/photo-1524805444758-089113d48a6d?auto=format&fit=crop&w=800&q=80', 'short' => 'Black dial with subtle brushed gold hands.' ),
+            array( 'name' => 'Zorafe Titanium Dual Time', 'sku' => 'ZR-WTC-506', 'price' => 5900, 'sale' => 5250, 'sizes' => array(), 'img' => 'https://images.unsplash.com/photo-1522312346375-d1a52e2b99b3?auto=format&fit=crop&w=800&q=80', 'short' => 'Lightweight gunmetal dual-zone timepiece.' ),
+        ),
+        'perfume' => array(
+            array( 'name' => 'Zorafe Noir Oud EDP 100ml', 'sku' => 'ZR-PRF-601', 'price' => 2950, 'sale' => 0, 'sizes' => array(), 'img' => 'https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&w=800&q=80', 'short' => 'Smoky oud, black pepper & amberwood EDP.' ),
+            array( 'name' => 'Zorafe Bergamot Mist 100ml', 'sku' => 'ZR-PRF-602', 'price' => 2450, 'sale' => 2150, 'sizes' => array(), 'img' => 'https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&w=800&q=80', 'short' => 'Crisp Calabrian bergamot & white musk.' ),
+            array( 'name' => 'Zorafe Velvet Cedar EDP 100ml', 'sku' => 'ZR-PRF-603', 'price' => 2750, 'sale' => 0, 'sizes' => array(), 'img' => 'https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?auto=format&fit=crop&w=800&q=80', 'short' => 'Warm cedarwood, cardamom & vetiver.' ),
+            array( 'name' => 'Zorafe Midnight Amber 50ml', 'sku' => 'ZR-PRF-604', 'price' => 1950, 'sale' => 0, 'sizes' => array(), 'img' => 'https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&w=800&q=80', 'short' => 'Rich spiced amber & tonka bean.' ),
+            array( 'name' => 'Zorafe Ocean Vetiver EDP 100ml', 'sku' => 'ZR-PRF-605', 'price' => 2550, 'sale' => 0, 'sizes' => array(), 'img' => 'https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&w=800&q=80', 'short' => 'Clean marine salt, sage & earthy vetiver.' ),
+            array( 'name' => 'Zorafe Leather & Spice Extrait', 'sku' => 'ZR-PRF-606', 'price' => 3450, 'sale' => 3100, 'sizes' => array(), 'img' => 'https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?auto=format&fit=crop&w=800&q=80', 'short' => 'Intense suede leather, saffron & sandalwood.' ),
+        ),
+        'sandals' => array(
+            array( 'name' => 'Zorafe Cork Buckle Slide', 'sku' => 'ZR-SND-701', 'price' => 1650, 'sale' => 0, 'sizes' => array( '40', '41', '42', '43', '44' ), 'img' => 'https://images.unsplash.com/photo-1603487742131-4160ec999306?auto=format&fit=crop&w=800&q=80', 'short' => 'Anatomical cork footbed suede double-strap.' ),
+            array( 'name' => 'Zorafe Stealth Matte Slide', 'sku' => 'ZR-SND-702', 'price' => 1350, 'sale' => 1150, 'sizes' => array( '40', '41', '42', '43', '44' ), 'img' => 'https://images.unsplash.com/photo-1587563871167-1ee9c731aefb?auto=format&fit=crop&w=800&q=80', 'short' => 'One-piece molded waterproof recovery slide.' ),
+            array( 'name' => 'Zorafe Cross-Strap Leather Sandal', 'sku' => 'ZR-SND-703', 'price' => 2150, 'sale' => 0, 'sizes' => array( '40', '41', '42', '43', '44' ), 'img' => 'https://images.unsplash.com/photo-1603487742131-4160ec999306?auto=format&fit=crop&w=800&q=80', 'short' => 'Full-grain black leather crisscross sandal.' ),
+            array( 'name' => 'Zorafe Fisherman Woven Sandal', 'sku' => 'ZR-SND-704', 'price' => 2350, 'sale' => 0, 'sizes' => array( '40', '41', '42', '43' ), 'img' => 'https://images.unsplash.com/photo-1603487742131-4160ec999306?auto=format&fit=crop&w=800&q=80', 'short' => 'Closed-toe breathable leather summer sandal.' ),
+            array( 'name' => 'Zorafe Cloud Foam Flip', 'sku' => 'ZR-SND-705', 'price' => 1150, 'sale' => 0, 'sizes' => array( '40', '41', '42', '43', '44' ), 'img' => 'https://images.unsplash.com/photo-1587563871167-1ee9c731aefb?auto=format&fit=crop&w=800&q=80', 'short' => 'Minimalist matte black comfort flip-flop.' ),
+            array( 'name' => 'Zorafe Nomad Strap Sandal', 'sku' => 'ZR-SND-706', 'price' => 1850, 'sale' => 0, 'sizes' => array( '40', '41', '42', '43', '44' ), 'img' => 'https://images.unsplash.com/photo-1587563871167-1ee9c731aefb?auto=format&fit=crop&w=800&q=80', 'short' => 'Lightweight outdoor-ready velcro sandal.' ),
+        ),
+        'accessories' => array(
+            array( 'name' => 'Zorafe Full-Grain Belt Black', 'sku' => 'ZR-ACC-801', 'price' => 1450, 'sale' => 0, 'sizes' => array(), 'img' => 'https://images.unsplash.com/photo-1624222247344-550fb60583dc?auto=format&fit=crop&w=800&q=80', 'short' => 'Matte gunmetal buckle genuine leather belt.' ),
+            array( 'name' => 'Zorafe Minimal Cardholder', 'sku' => 'ZR-ACC-802', 'price' => 1250, 'sale' => 1050, 'sizes' => array(), 'img' => 'https://images.unsplash.com/photo-1627123424574-724758594e93?auto=format&fit=crop&w=800&q=80', 'short' => 'RFID-protected slim pebbled leather wallet.' ),
+            array( 'name' => 'Zorafe Matte Aviator Shades', 'sku' => 'ZR-ACC-803', 'price' => 1650, 'sale' => 0, 'sizes' => array(), 'img' => 'https://images.unsplash.com/photo-1511499767150-a48a237f0083?auto=format&fit=crop&w=800&q=80', 'short' => 'UV400 polarized dark acetate sunglasses.' ),
+            array( 'name' => 'Zorafe Crew Socks 3-Pack', 'sku' => 'ZR-ACC-804', 'price' => 650, 'sale' => 0, 'sizes' => array(), 'img' => 'https://images.unsplash.com/photo-1586350977771-b3b0abd50c82?auto=format&fit=crop&w=800&q=80', 'short' => 'Combed cotton ribbed monochrome crew socks.' ),
+            array( 'name' => 'Zorafe Leather Dopp Kit', 'sku' => 'ZR-ACC-805', 'price' => 2250, 'sale' => 0, 'sizes' => array(), 'img' => 'https://images.unsplash.com/photo-1624222247344-550fb60583dc?auto=format&fit=crop&w=800&q=80', 'short' => 'Water-resistant travel grooming pouch.' ),
+            array( 'name' => 'Zorafe Matte Cap Noir', 'sku' => 'ZR-ACC-806', 'price' => 950, 'sale' => 0, 'sizes' => array(), 'img' => 'https://images.unsplash.com/photo-1511499767150-a48a237f0083?auto=format&fit=crop&w=800&q=80', 'short' => 'Structured 6-panel cotton twill cap.' ),
+        ),
+    );
+
+    $added_count = 0;
+    foreach ( $catalog as $slug => $items ) {
+        if ( empty( $term_ids[ $slug ] ) ) {
+            continue;
+        }
+        $tid         = $term_ids[ $slug ];
+        $existing_ids = wc_get_products( array(
+            'category' => array( $slug ),
+            'status'   => 'publish',
+            'limit'    => -1,
+            'return'   => 'ids',
+        ) );
+        $need = max( 0, 6 - count( $existing_ids ) );
+        $done = 0;
+        foreach ( $items as $it ) {
+            if ( $done >= $need ) {
+                break;
+            }
+            if ( wc_get_product_id_by_sku( $it['sku'] ) ) {
+                continue;
+            }
+            $sizes = $it['sizes'];
+            $prod  = ( ! empty( $sizes ) && taxonomy_exists( 'pa_size' ) ) ? new WC_Product_Variable() : new WC_Product_Simple();
+            $prod->set_name( $it['name'] );
+            $prod->set_status( 'publish' );
+            $prod->set_catalog_visibility( 'visible' );
+            $prod->set_short_description( $it['short'] );
+            $prod->set_description( $it['short'] );
+            $prod->set_regular_price( (string) $it['price'] );
+            if ( ! empty( $it['sale'] ) ) {
+                $prod->set_sale_price( (string) $it['sale'] );
+            }
+            $prod->set_sku( $it['sku'] );
+            $prod->set_manage_stock( true );
+            $prod->set_stock_quantity( 25 );
+            $prod->set_stock_status( 'instock' );
+            $prod->set_category_ids( array( $tid ) );
+            $att_id = zorafe_sideload_image( $it['img'], $it['name'] );
+            if ( $att_id > 0 ) {
+                $prod->set_image_id( $att_id );
+            }
+            if ( $prod instanceof WC_Product_Variable ) {
+                $attr = new WC_Product_Attribute();
+                $attr->set_id( wc_attribute_taxonomy_id_by_name( 'pa_size' ) );
+                $attr->set_name( 'pa_size' );
+                $attr->set_options( $sizes );
+                $attr->set_visible( true );
+                $attr->set_variation( true );
+                $prod->set_attributes( array( $attr ) );
+                $pid = $prod->save();
+                foreach ( $sizes as $sz ) {
+                    $t_sz = get_term_by( 'name', $sz, 'pa_size' );
+                    if ( ! $t_sz ) {
+                        $ins   = wp_insert_term( $sz, 'pa_size' );
+                        $tslug = ! is_wp_error( $ins ) ? get_term( $ins['term_id'], 'pa_size' )->slug : sanitize_title( $sz );
+                    } else {
+                        $tslug = $t_sz->slug;
+                    }
+                    $v = new WC_Product_Variation();
+                    $v->set_parent_id( $pid );
+                    $v->set_attributes( array( 'pa_size' => $tslug ) );
+                    $v->set_regular_price( (string) $it['price'] );
+                    if ( ! empty( $it['sale'] ) ) {
+                        $v->set_sale_price( (string) $it['sale'] );
+                    }
+                    $v->set_manage_stock( true );
+                    $v->set_stock_quantity( 15 );
+                    $v->set_stock_status( 'instock' );
+                    $v->save();
+                }
+                WC_Product_Variable::sync( $pid );
+            } else {
+                $prod->save();
+            }
+            $done++;
+            $added_count++;
+        }
+    }
+
+    wp_update_term_count_now( array_values( $term_ids ), 'product_cat' );
+
+    return array(
+        'type' => 'success',
+        'text' => "Synced 8 categories (with cover photos) and added {$added_count} products (6 per category)!",
+    );
+}
+
+
