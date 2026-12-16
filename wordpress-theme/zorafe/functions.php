@@ -9,11 +9,11 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-define( 'ZORAFE_VERSION', '2.9.32' );
+define( 'ZORAFE_VERSION', '2.9.51' );
 
 /**
- * Dynamically rewrite local dev URLs (zorafe.local / localhost / 127.0.0.1) to the active
- * Live Link / Tunnel / LAN host when viewed on mobile or external devices.
+ * Dynamically rewrite non-production dev host URLs (localhost / 127.0.0.1) to the active
+ * domain or tunnel host when migrating or previewing on external devices.
  *
  * @param string $url
  * @return string
@@ -205,14 +205,14 @@ function zorafe_register_cpts() {
 
     register_post_type( 'zorafe_video', array(
         'labels' => array(
-            'name'          => __( 'Features Videos', 'zorafe' ),
-            'singular_name' => __( 'Features Video', 'zorafe' ),
-            'add_new_item'  => __( 'Add New Video Reel', 'zorafe' ),
-            'edit_item'     => __( 'Edit Video Reel', 'zorafe' ),
+            'name'          => __( 'Lookbook Models', 'zorafe' ),
+            'singular_name' => __( 'Lookbook Model', 'zorafe' ),
+            'add_new_item'  => __( 'Add New Lookbook Model', 'zorafe' ),
+            'edit_item'     => __( 'Edit Lookbook Model', 'zorafe' ),
         ),
         'public'        => false,
         'show_ui'       => true,
-        'menu_icon'     => 'dashicons-video-alt3',
+        'menu_icon'     => 'dashicons-groups',
         'menu_position' => 26,
         'supports'      => array( 'title', 'thumbnail', 'page-attributes' ),
     ) );
@@ -234,7 +234,7 @@ function zorafe_add_meta_boxes() {
 
     add_meta_box(
         'zorafe_video_fields',
-        __( 'Video & Linked Products (Watch & Shop)', 'zorafe' ),
+        __( 'Lookbook Model & Linked Products (Shop the Look)', 'zorafe' ),
         'zorafe_video_meta_cb',
         'zorafe_video',
         'normal',
@@ -380,9 +380,9 @@ function zorafe_customize_register( $wp_customize ) {
     $fields = array(
         'zorafe_why_marquee'  => array( 'Why Zorafe Trust Bar (comma-separated)', 'CASH ON DELIVERY, DELIVERY ALL OVER BANGLADESH, WORLDWIDE SHIPPING, EASY EXCHANGE, NEW DROPS EVERY WEEK' ),
         'zorafe_outlets_list' => array( 'Outlet Branches (comma-separated)', 'Chattogram Flagship Branch' ),
-        'zorafe_phone'        => array( 'Support Phone', '01815-608888' ),
-        'zorafe_email'        => array( 'Support Email', 'support@zorafe.com.bd' ),
-        'zorafe_address'      => array( 'Store Address', 'Chattogram, Bangladesh' ),
+        'zorafe_phone'        => array( 'Support Phone', '+8801815608888' ),
+        'zorafe_email'        => array( 'Support Email', 'zorafe82@gmail.com' ),
+        'zorafe_address'      => array( 'Store Address', 'Khulshi Nasirabad Properties, Road No- 9, J Noor Tower, Chattogram' ),
         'zorafe_whatsapp'     => array( 'WhatsApp Number (with 880)', '8801815608888' ),
         'zorafe_messenger'    => array( 'Facebook Messenger URL', 'https://www.facebook.com/share/1ChAqbBqsR/' ),
         'zorafe_facebook'     => array( 'Facebook Page URL', 'https://www.facebook.com/share/1ChAqbBqsR/' ),
@@ -483,9 +483,23 @@ function zorafe_is_product_new( $product ) {
 
 function zorafe_get_cart_distinct_count() {
     if ( ! function_exists( 'WC' ) || ! WC()->cart ) return 0;
+    $buy_now_key = WC()->session ? (string) WC()->session->get( 'zorafe_buy_now_temp_key', '' ) : '';
     $product_ids = array();
-    foreach ( WC()->cart->get_cart() as $cart_item ) {
+    foreach ( WC()->cart->get_cart() as $cart_key => $cart_item ) {
+        if ( '' !== $buy_now_key && (string) $cart_key === $buy_now_key ) {
+            continue;
+        }
         $product_ids[ $cart_item['product_id'] ] = true;
+    }
+    if ( '' !== $buy_now_key && WC()->session ) {
+        $stashed = WC()->session->get( 'zorafe_stashed_unselected_items', array() );
+        if ( is_array( $stashed ) ) {
+            foreach ( $stashed as $s_item ) {
+                if ( ! empty( $s_item['product_id'] ) ) {
+                    $product_ids[ (int) $s_item['product_id'] ] = true;
+                }
+            }
+        }
     }
     return count( $product_ids );
 }
@@ -699,12 +713,16 @@ function zorafe_restore_stashed_unselected_items() {
     if ( ! function_exists( 'WC' ) || ! WC()->session ) {
         return false;
     }
-    $stashed = WC()->session->get( 'zorafe_stashed_unselected_items', array() );
-    if ( ! is_array( $stashed ) || empty( $stashed ) ) {
+    $buy_now_key = (string) WC()->session->get( 'zorafe_buy_now_temp_key', '' );
+    $stashed     = WC()->session->get( 'zorafe_stashed_unselected_items', array() );
+    $has_stashed = is_array( $stashed ) && ! empty( $stashed );
+
+    if ( '' === $buy_now_key && ! $has_stashed ) {
         return false;
     }
 
-    // Clear stash first to prevent duplicate restores on nested hooks.
+    // Clear session flags first to prevent duplicate restores on nested hooks.
+    WC()->session->set( 'zorafe_buy_now_temp_key', '' );
     WC()->session->set( 'zorafe_stashed_unselected_items', array() );
 
     if ( function_exists( 'wc_load_cart' ) && is_null( WC()->cart ) ) {
@@ -714,37 +732,49 @@ function zorafe_restore_stashed_unselected_items() {
         return false;
     }
 
-    $restored_keys = array();
-    foreach ( $stashed as $item ) {
-        $prod_id   = isset( $item['product_id'] ) ? absint( $item['product_id'] ) : 0;
-        $var_id    = isset( $item['variation_id'] ) ? absint( $item['variation_id'] ) : 0;
-        $qty       = isset( $item['quantity'] ) ? max( 1, absint( $item['quantity'] ) ) : 1;
-        $variation = ( isset( $item['variation'] ) && is_array( $item['variation'] ) ) ? $item['variation'] : array();
+    $changed = false;
+    if ( '' !== $buy_now_key && WC()->cart->get_cart_item( $buy_now_key ) ) {
+        WC()->cart->remove_cart_item( $buy_now_key );
+        $changed = true;
+    }
 
-        if ( ! $prod_id ) {
-            continue;
-        }
-        $obj = wc_get_product( $var_id ? $var_id : $prod_id );
-        if ( ! $obj || ! $obj->is_in_stock() ) {
-            continue;
-        }
-        if ( $obj->managing_stock() ) {
-            $avail = max( 0, (int) $obj->get_stock_quantity() );
-            if ( $avail <= 0 ) {
+    $restored_keys = array();
+    if ( $has_stashed ) {
+        foreach ( $stashed as $item ) {
+            $prod_id   = isset( $item['product_id'] ) ? absint( $item['product_id'] ) : 0;
+            $var_id    = isset( $item['variation_id'] ) ? absint( $item['variation_id'] ) : 0;
+            $qty       = isset( $item['quantity'] ) ? max( 1, absint( $item['quantity'] ) ) : 1;
+            $variation = ( isset( $item['variation'] ) && is_array( $item['variation'] ) ) ? $item['variation'] : array();
+
+            if ( ! $prod_id ) {
                 continue;
             }
-            $qty = min( $qty, $avail );
-        }
+            $obj = wc_get_product( $var_id ? $var_id : $prod_id );
+            if ( ! $obj || ! $obj->is_in_stock() ) {
+                continue;
+            }
+            if ( $obj->managing_stock() ) {
+                $avail = max( 0, (int) $obj->get_stock_quantity() );
+                if ( $avail <= 0 ) {
+                    continue;
+                }
+                $qty = min( $qty, $avail );
+            }
 
-        $restored_key = WC()->cart->add_to_cart( $prod_id, $qty, $var_id, $variation );
-        if ( $restored_key ) {
-            $restored_keys[] = $restored_key;
+            $restored_key = WC()->cart->add_to_cart( $prod_id, $qty, $var_id, $variation );
+            if ( $restored_key ) {
+                $restored_keys[] = $restored_key;
+            }
         }
     }
 
     if ( ! empty( $restored_keys ) ) {
         $existing_unselected = zorafe_get_unselected_cart_keys();
         zorafe_set_unselected_cart_keys( array_merge( $existing_unselected, $restored_keys ) );
+        $changed = true;
+    }
+
+    if ( $changed ) {
         WC()->cart->calculate_totals();
         WC()->cart->set_session();
         WC()->cart->maybe_set_cart_cookies();
@@ -815,6 +845,9 @@ function zorafe_remove_ordered_items_from_cart( $order_id ) {
     if ( WC()->session->get( 'zorafe_cleared_order_' . $order_id ) ) {
         return false;
     }
+
+    // Clear temporary Buy Now marker before restoring any stashed bag items.
+    WC()->session->set( 'zorafe_buy_now_temp_key', '' );
 
     // Remove ordered items if any somehow also remained inside stashed unselected items.
     $stashed = WC()->session->get( 'zorafe_stashed_unselected_items', array() );
@@ -995,15 +1028,12 @@ function zorafe_ajax_add_to_cart() {
     }
 
     if ( $is_buy_now ) {
-        // Direct Buy checks out ONLY the currently selected item & quantity; stash other cart items safely.
+        // Direct Buy checks out ONLY the currently selected item & quantity; stash ALL prior cart items safely.
         zorafe_restore_stashed_unselected_items();
         $stash_payload = array();
         foreach ( WC()->cart->get_cart() as $existing_item ) {
             $e_pid = isset( $existing_item['product_id'] ) ? (int) $existing_item['product_id'] : 0;
             $e_vid = ! empty( $existing_item['variation_id'] ) ? (int) $existing_item['variation_id'] : 0;
-            if ( $e_pid === (int) $product_id && $e_vid === (int) $variation_id ) {
-                continue;
-            }
             $stash_payload[] = array(
                 'product_id'   => $e_pid,
                 'variation_id' => $e_vid,
@@ -1055,7 +1085,9 @@ function zorafe_ajax_add_to_cart() {
     }
 
     $added_key = WC()->cart->add_to_cart( $product_id, $quantity, $variation_id, $variation_attrs );
-    if ( $added_key && ! $is_buy_now ) {
+    if ( $added_key && $is_buy_now && WC()->session ) {
+        WC()->session->set( 'zorafe_buy_now_temp_key', (string) $added_key );
+    } elseif ( $added_key && ! $is_buy_now ) {
         $unselected = zorafe_get_unselected_cart_keys();
         $unselected = array_values( array_diff( $unselected, array( $added_key ) ) );
         zorafe_set_unselected_cart_keys( $unselected );
@@ -2233,10 +2265,10 @@ function zorafe_ajax_submit_product_review() {
     if ( $user_id > 0 ) {
         $user         = wp_get_current_user();
         $author_name  = $user->display_name ?: $user->user_login;
-        $author_email = $user->user_email ?: 'customer@zorafe.local';
+        $author_email = $user->user_email ?: 'customer@noreply.zorafe.com';
     } else {
         $author_name  = 'Customer';
-        $author_email = 'guest@zorafe.local';
+        $author_email = 'guest@noreply.zorafe.com';
     }
 
     $comment_id = wp_insert_comment( array(
@@ -2394,6 +2426,51 @@ function zorafe_ajax_subscribe_newsletter() {
 }
 add_action( 'wp_ajax_zorafe_subscribe_newsletter', 'zorafe_ajax_subscribe_newsletter' );
 add_action( 'wp_ajax_nopriv_zorafe_subscribe_newsletter', 'zorafe_ajax_subscribe_newsletter' );
+
+/**
+ * 9b. Contact Us Form Submission AJAX Handler (/contact-us/)
+ */
+function zorafe_ajax_submit_contact_form() {
+    check_ajax_referer( 'zorafe_ajax_nonce', 'nonce' );
+
+    $name    = sanitize_text_field( wp_unslash( $_POST['name'] ?? '' ) );
+    $email   = sanitize_email( wp_unslash( $_POST['email'] ?? '' ) );
+    $message = sanitize_textarea_field( wp_unslash( $_POST['message'] ?? '' ) );
+
+    if ( '' === $name || ! is_email( $email ) || '' === $message ) {
+        wp_send_json_error( array(
+            'message' => 'Please enter your name, a valid email address, and your message.',
+        ) );
+    }
+
+    $entries = get_option( 'zorafe_contact_messages', array() );
+    if ( ! is_array( $entries ) ) {
+        $entries = array();
+    }
+    array_unshift( $entries, array(
+        'name'       => $name,
+        'email'      => $email,
+        'message'    => $message,
+        'created_at' => current_time( 'mysql' ),
+    ) );
+    if ( count( $entries ) > 200 ) {
+        $entries = array_slice( $entries, 0, 200 );
+    }
+    update_option( 'zorafe_contact_messages', $entries, false );
+
+    $raw_to = trim( (string) get_theme_mod( 'zorafe_email', '' ) );
+    $to     = ( $raw_to && is_email( $raw_to ) && 'support@zorafe.com.bd' !== $raw_to ) ? $raw_to : 'zorafe82@gmail.com';
+    $subj   = sprintf( '[ZORAFE Contact] New message from %s', $name );
+    $body   = "Name: {$name}\nEmail: {$email}\n\nMessage:\n{$message}\n";
+    $hdrs   = array( 'Reply-To: ' . $name . ' <' . $email . '>' );
+    @wp_mail( $to, $subj, $body, $hdrs );
+
+    wp_send_json_success( array(
+        'message' => 'Thank you! Your message has been received. Our team will get back to you shortly.',
+    ) );
+}
+add_action( 'wp_ajax_zorafe_submit_contact', 'zorafe_ajax_submit_contact_form' );
+add_action( 'wp_ajax_nopriv_zorafe_submit_contact', 'zorafe_ajax_submit_contact_form' );
 
 /**
  * 10. Zorafe 1-Click Store Demo Setup (Categories, Products, Banners, Videos, Shipping, COD, Coupon)

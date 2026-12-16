@@ -179,18 +179,19 @@
 #zorafe-hero-slider {
   position: relative;
   width: 100%;
-  height: 500px;
+  height: 560px;
   overflow: hidden;
   background-color: #000000;
+  transition: height 0.35s ease;
 }
 @media (min-width: 768px) {
   #zorafe-hero-slider {
-    height: 490px;
+    height: 540px;
   }
 }
 @media (min-width: 1024px) {
   #zorafe-hero-slider {
-    height: 540px;
+    height: 620px;
   }
 }
 
@@ -487,22 +488,62 @@
   top: 0;
   right: 0;
   bottom: 0;
-  width: 58%;
+  width: 66%;
   height: 100%;
   border-radius: 0;
   overflow: hidden;
   box-shadow: none;
-  -webkit-mask-image: linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.45) 14%, #000000 34%, #000000 100%);
-  mask-image: linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.45) 14%, #000000 34%, #000000 100%);
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.42) 18%, #000000 40%, #000000 100%);
+  mask-image: linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.42) 18%, #000000 40%, #000000 100%);
 }
 .zorafe-hero-ed.is-cover-photo .zorafe-hero-ed-img {
   width: 100%;
   height: 100%;
   max-height: none;
   object-fit: cover;
-  object-position: center;
+  object-position: center 15%;
+  filter: none;
   -webkit-mask-image: none;
   mask-image: none;
+}
+.zorafe-hero-ed.is-cover-photo .zorafe-hero-ed-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  color: #e5e5e5;
+}
+.zorafe-hero-ed.is-cover-photo .zorafe-hero-ed-eyebrow::before {
+  content: "";
+  display: inline-block;
+  width: 24px;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.65;
+}
+.zorafe-hero-ed.is-cover-photo .zorafe-hero-ed-eyebrow::after {
+  content: "";
+  display: inline-block;
+  width: 64px;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.65;
+}
+.zorafe-hero-ed.is-cover-photo.is-light .zorafe-hero-ed-eyebrow {
+  color: #404040;
+}
+.zorafe-hero-ed.is-cover-photo .zorafe-hero-ed-btn {
+  border-radius: 0;
+  padding: 13px 32px;
+  background: #ffffff;
+  color: #000000;
+  letter-spacing: 0.2em;
+}
+.zorafe-hero-ed.is-cover-photo .zorafe-hero-ed-btn:hover {
+  background: #e5e5e5;
+}
+.zorafe-hero-ed.is-cover-photo.is-light .zorafe-hero-ed-btn {
+  background: #111111;
+  color: #ffffff;
 }
 .zorafe-hero-ed.is-cover-photo .zorafe-hero-ed-wm {
   display: none;
@@ -514,18 +555,17 @@
   height: 100%;
   background: #000000;
 }
+.zorafe-hero-poster-pic {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
 .zorafe-hero-poster-img {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
   object-position: center;
-}
-@media (max-width: 767px) {
-  .zorafe-hero-poster-img {
-    object-fit: contain;
-    background: #000000;
-  }
 }
 .zorafe-hero-ed-note {
   position: absolute;
@@ -577,6 +617,13 @@
     padding: 0;
     -webkit-mask-image: none;
     mask-image: none;
+  }
+  .zorafe-hero-ed.is-cover-photo .zorafe-hero-ed-img {
+    object-position: center 12%;
+  }
+  .zorafe-hero-ed.is-cover-photo .zorafe-hero-ed-eyebrow::before,
+  .zorafe-hero-ed.is-cover-photo .zorafe-hero-ed-eyebrow::after {
+    width: 18px;
   }
   .zorafe-hero-ed.is-cover-photo .zorafe-hero-ed-img {
     object-fit: cover;
@@ -1226,7 +1273,7 @@
 .zorafe-header-wordmark {
   display: inline-block;
   font-family: 'Cormorant Garamond', Georgia, serif;
-  font-size: 27px;
+  font-size: 29px;
   font-weight: 600;
   letter-spacing: 0.28em;
   line-height: 1;
@@ -1236,7 +1283,7 @@
 }
 @media (max-width: 639px) {
   .zorafe-header-wordmark {
-    font-size: 22px;
+    font-size: 24px;
     letter-spacing: 0.24em;
   }
 }
@@ -1252,4 +1299,729 @@
 }
 .zorafe-site-footer input::placeholder {
   color: #a3a3a3;
+}
+
+/* ==========================================================================
+   Splayd-Style Interactive Full-Body Model Lookbook Carousel
+   ========================================================================== */
+.zorafe-lb-section {
+  overflow: hidden;
+}
+.zorafe-lb-left {
+  background: #ffffff;
+}
+.zorafe-lb-products-wrap {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.zorafe-lb-products-panel {
+  display: none;
+}
+.zorafe-lb-products-panel.is-active {
+  display: block;
+  animation: zorafeLbFadeIn 0.35s ease;
+}
+@keyframes zorafeLbFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.zorafe-lb-sold-badge {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  padding: 3px 7px;
+  background: rgba(17, 17, 17, 0.88);
+  color: #ffffff;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  border-radius: 3px;
+}
+.zorafe-lb-cta-wrap {
+  padding: 4px 16px 18px;
+}
+.zorafe-lb-shop-btn {
+  width: 100%;
+  height: 46px;
+  border: none;
+  border-radius: 2px;
+  background: #111111;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.15s ease;
+}
+.zorafe-lb-shop-btn:hover {
+  background: #262626;
+  transform: translateY(-1px);
+}
+
+.zorafe-lb-stage-col {
+  background: #f3f3f1;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 670px;
+  padding: 28px 36px 22px;
+  overflow: hidden;
+}
+.zorafe-lb-header {
+  position: relative;
+  z-index: 40;
+  align-self: flex-end;
+  text-align: right;
+  max-width: 340px;
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+.zorafe-lb-header.is-fading {
+  opacity: 0.2;
+  transform: translateY(4px);
+}
+.zorafe-lb-eyebrow-row {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  color: #737373;
+  text-transform: uppercase;
+}
+.zorafe-lb-eyebrow-line {
+  display: inline-block;
+  width: 28px;
+  height: 1px;
+  background: #a3a3a3;
+}
+.zorafe-lb-heading {
+  margin: 8px 0 0;
+  font-size: 26px;
+  line-height: 1.12;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #111111;
+  text-transform: uppercase;
+}
+.zorafe-lb-subtitle {
+  margin: 8px 0 0;
+  font-size: 12px;
+  line-height: 1.55;
+  color: #666666;
+}
+
+.zorafe-lb-stage {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin-top: 0;
+  min-height: 0;
+  pointer-events: auto;
+  touch-action: pan-y;
+}
+.zorafe-lb-floor-shadow {
+  position: absolute;
+  bottom: 16px;
+  left: 22%;
+  width: 210px;
+  height: 22px;
+  transform: translateX(-50%);
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.24) 0%, rgba(0, 0, 0, 0) 72%);
+  pointer-events: none;
+  z-index: 26;
+}
+.zorafe-lb-model {
+  position: absolute;
+  bottom: 14px;
+  height: 93%;
+  border: none;
+  background: transparent;
+  padding: 0;
+  margin: 0;
+  transform-origin: bottom center;
+  transition: left 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.52s ease, filter 0.45s ease;
+  will-change: left, transform, opacity;
+}
+.zorafe-lb-model:focus-visible {
+  outline: 2px solid #111111;
+  outline-offset: 4px;
+}
+.zorafe-lb-model.no-transition {
+  transition: none !important;
+}
+.zorafe-lb-model-img {
+  height: 100%;
+  width: auto;
+  max-width: none;
+  object-fit: contain;
+  display: block;
+  pointer-events: none;
+  user-select: none;
+  image-rendering: -webkit-optimize-contrast;
+}
+.zorafe-lb-model-img.is-cutout {
+  filter: drop-shadow(0 14px 18px rgba(0, 0, 0, 0.14));
+}
+.zorafe-lb-model-img.is-photo {
+  mix-blend-mode: multiply;
+}
+
+/* Desktop Perspective Slots (aligned at shared floor baseline) */
+.zorafe-lb-model[data-slot="0"] {
+  left: 22%;
+  transform: translateX(-50%) scale(1);
+  opacity: 1;
+  z-index: 30;
+  cursor: default;
+}
+.zorafe-lb-model[data-slot="1"] {
+  left: 50%;
+  transform: translateX(-50%) scale(0.76);
+  opacity: 0.95;
+  z-index: 25;
+  cursor: pointer;
+}
+.zorafe-lb-model[data-slot="2"] {
+  left: 69%;
+  transform: translateX(-50%) scale(0.62);
+  opacity: 0.86;
+  z-index: 20;
+  cursor: pointer;
+}
+.zorafe-lb-model[data-slot="3"] {
+  left: 83.5%;
+  transform: translateX(-50%) scale(0.51);
+  opacity: 0.74;
+  z-index: 15;
+  cursor: pointer;
+}
+.zorafe-lb-model[data-slot="4"] {
+  left: 95%;
+  transform: translateX(-50%) scale(0.42);
+  opacity: 0.58;
+  z-index: 10;
+  cursor: pointer;
+}
+.zorafe-lb-model[data-slot="1"]:hover,
+.zorafe-lb-model[data-slot="2"]:hover,
+.zorafe-lb-model[data-slot="3"]:hover,
+.zorafe-lb-model[data-slot="4"]:hover {
+  opacity: 1;
+}
+.zorafe-lb-model[data-slot="exiting"] {
+  left: -6%;
+  transform: translateX(-50%) scale(1.06);
+  opacity: 0;
+  z-index: 35;
+  pointer-events: none;
+}
+.zorafe-lb-model[data-slot="parked"] {
+  left: 108%;
+  transform: translateX(-50%) scale(0.34);
+  opacity: 0;
+  z-index: 5;
+  pointer-events: none;
+}
+
+.zorafe-lb-controls {
+  position: relative;
+  z-index: 40;
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 14px;
+  padding-top: 10px;
+  pointer-events: none;
+}
+.zorafe-lb-counter {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: #111111;
+  white-space: nowrap;
+}
+.zorafe-lb-controls-line {
+  width: 72px;
+  height: 1px;
+  background: #d4d4d4;
+}
+.zorafe-lb-nav-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  pointer-events: auto;
+}
+.zorafe-lb-nav-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 1px solid #d4d4d4;
+  background: #ffffff;
+  color: #111111;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+}
+.zorafe-lb-nav-btn:hover {
+  background: #111111;
+  color: #ffffff;
+  border-color: #111111;
+}
+
+@media (max-width: 1023px) {
+  .zorafe-lb-stage-col {
+    min-height: 510px;
+    padding: 18px 16px 14px;
+  }
+  .zorafe-lb-header {
+    align-self: flex-end;
+    max-width: 100%;
+  }
+  .zorafe-lb-heading {
+    font-size: 20px;
+  }
+  .zorafe-lb-stage {
+    inset: 82px 0 46px 0;
+    height: auto;
+    margin-top: 0;
+  }
+  .zorafe-lb-floor-shadow {
+    bottom: 2px;
+    left: 30%;
+    width: 150px;
+  }
+  .zorafe-lb-model {
+    bottom: 0;
+    height: 98%;
+  }
+  .zorafe-lb-model[data-slot="0"] {
+    left: 30%;
+    transform: translateX(-50%) scale(1);
+    opacity: 1;
+  }
+  .zorafe-lb-model[data-slot="1"] {
+    left: 66%;
+    transform: translateX(-50%) scale(0.75);
+    opacity: 0.94;
+  }
+  .zorafe-lb-model[data-slot="2"] {
+    left: 90%;
+    transform: translateX(-50%) scale(0.57);
+    opacity: 0.80;
+  }
+  .zorafe-lb-model[data-slot="3"] {
+    left: 108%;
+    transform: translateX(-50%) scale(0.44);
+    opacity: 0.48;
+  }
+  .zorafe-lb-model[data-slot="4"] {
+    left: 122%;
+    transform: translateX(-50%) scale(0.35);
+    opacity: 0;
+  }
+  .zorafe-lb-controls-line {
+    width: 40px;
+  }
+}
+
+/* ==========================================================================
+   Splayd-Style Contact Us Page (/contact-us/)
+   ========================================================================== */
+.zorafe-contact-hero {
+  position: relative;
+  width: 100%;
+  min-height: 620px;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  background: #1a212c;
+}
+.zorafe-contact-hero-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 45%;
+  display: block;
+}
+.zorafe-contact-hero-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    105deg,
+    rgba(10, 14, 22, 0.56) 0%,
+    rgba(10, 14, 22, 0.24) 48%,
+    rgba(10, 14, 22, 0.14) 100%
+  );
+  pointer-events: none;
+}
+.zorafe-contact-hero-inner {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 1220px;
+  margin: 0 auto;
+  padding: 56px 24px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 36px;
+}
+.zorafe-contact-hero-copy {
+  padding-top: 22px;
+  max-width: 440px;
+  color: #ffffff;
+}
+.zorafe-contact-hero-title {
+  margin: 0;
+  font-size: 48px;
+  line-height: 1.08;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.28);
+}
+.zorafe-contact-hero-sub {
+  margin: 12px 0 0;
+  font-size: 14px;
+  font-weight: 400;
+  color: rgba(255, 255, 255, 0.92);
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.28);
+}
+
+.zorafe-contact-form-card {
+  width: 100%;
+  max-width: 450px;
+  background: #ffffff;
+  border-radius: 16px;
+  padding: 34px 32px 32px;
+  box-shadow: 0 24px 54px rgba(0, 0, 0, 0.22);
+  color: #111111;
+}
+.zorafe-contact-card-title {
+  margin: 0;
+  font-size: 26px;
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: #111111;
+}
+.zorafe-contact-card-sub {
+  margin: 6px 0 22px;
+  font-size: 13.5px;
+  color: #737373;
+}
+.zorafe-cf-field {
+  margin-bottom: 16px;
+}
+.zorafe-cf-field label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #1f2937;
+}
+.zorafe-cf-field input,
+.zorafe-cf-field textarea {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  background: #ffffff;
+  padding: 11px 14px;
+  font-size: 13.5px;
+  color: #111111;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.zorafe-cf-field input::placeholder,
+.zorafe-cf-field textarea::placeholder {
+  color: #9ca3af;
+}
+.zorafe-cf-field input:focus,
+.zorafe-cf-field textarea:focus {
+  border-color: #111111;
+  box-shadow: 0 0 0 3px rgba(17, 17, 17, 0.06);
+}
+.zorafe-cf-field textarea {
+  resize: vertical;
+  min-height: 110px;
+}
+.zorafe-cf-submit-btn {
+  width: 100%;
+  height: 46px;
+  margin-top: 6px;
+  border: none;
+  border-radius: 8px;
+  background: #111111;
+  color: #ffffff;
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.15s ease;
+}
+.zorafe-cf-submit-btn:hover {
+  background: #262626;
+}
+.zorafe-cf-submit-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+.zorafe-cf-feedback {
+  display: none;
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.45;
+}
+.zorafe-cf-feedback.is-success {
+  display: block;
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  color: #166534;
+}
+.zorafe-cf-feedback.is-error {
+  display: block;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #991b1b;
+}
+
+/* Section 2: Find Our Flagship Store + Map + Contact Information */
+.zorafe-contact-loc-sec {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 64px 24px 80px;
+}
+.zorafe-contact-loc-head {
+  text-align: center;
+  max-width: 640px;
+  margin: 0 auto 40px;
+}
+.zorafe-contact-loc-title {
+  margin: 0;
+  font-size: 32px;
+  line-height: 1.2;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: #111111;
+}
+.zorafe-contact-loc-sub {
+  margin: 10px 0 0;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: #6b7280;
+}
+.zorafe-contact-split {
+  display: grid;
+  grid-template-columns: 1.12fr 0.88fr;
+  background: #ffffff;
+  border: 1px solid #ececec;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 6px 26px rgba(0, 0, 0, 0.04);
+}
+.zorafe-contact-map-box {
+  position: relative;
+  min-height: 490px;
+  background: #f3f4f6;
+}
+.zorafe-contact-map-iframe {
+  width: 100%;
+  height: 100%;
+  min-height: 490px;
+  border: 0;
+  display: block;
+}
+.zorafe-contact-map-pill {
+  position: absolute;
+  left: 16px;
+  bottom: 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #111111;
+  color: #ffffff;
+  padding: 8px 15px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 600;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+  pointer-events: none;
+}
+.zorafe-contact-map-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: #22c55e;
+  box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.25);
+  flex-shrink: 0;
+}
+
+.zorafe-contact-info-box {
+  padding: 36px 38px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: #ffffff;
+}
+.zorafe-contact-visit-badge {
+  display: inline-block;
+  padding: 5px 11px;
+  border-radius: 5px;
+  background: #f3f4f6;
+  color: #374151;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.zorafe-contact-info-heading {
+  margin: 12px 0 8px;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #111111;
+  text-transform: uppercase;
+}
+.zorafe-contact-info-desc {
+  margin: 0 0 20px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: #6b7280;
+}
+.zorafe-contact-info-list {
+  border-top: 1px solid #f1f1f1;
+}
+.zorafe-contact-info-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 15px 0;
+  border-bottom: 1px solid #f1f1f1;
+}
+.zorafe-contact-icon-box {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  background: #111111;
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+.zorafe-contact-icon-box svg {
+  width: 16px;
+  height: 16px;
+}
+.zorafe-contact-row-text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.zorafe-contact-row-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #9ca3af;
+  text-transform: uppercase;
+}
+.zorafe-contact-row-val {
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1.45;
+  color: #1f2937;
+  text-decoration: none;
+  word-break: break-word;
+}
+.zorafe-contact-link:hover {
+  color: #000000;
+  text-decoration: underline;
+}
+.zorafe-contact-dir-btn {
+  margin-top: 24px;
+  width: 100%;
+  height: 46px;
+  border-radius: 8px;
+  background: #111111;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: background-color 0.2s ease, transform 0.15s ease;
+}
+.zorafe-contact-dir-btn:hover {
+  background: #262626;
+  color: #ffffff;
+}
+
+@media (max-width: 960px) {
+  .zorafe-contact-hero {
+    min-height: 0;
+  }
+  .zorafe-contact-hero-inner {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 40px 16px 44px;
+    gap: 24px;
+  }
+  .zorafe-contact-hero-copy {
+    padding-top: 0;
+  }
+  .zorafe-contact-hero-title {
+    font-size: 36px;
+  }
+  .zorafe-contact-form-card {
+    max-width: 100%;
+    padding: 26px 22px;
+  }
+  .zorafe-contact-loc-sec {
+    padding: 44px 16px 60px;
+  }
+  .zorafe-contact-loc-title {
+    font-size: 25px;
+  }
+  .zorafe-contact-split {
+    grid-template-columns: 1fr;
+  }
+  .zorafe-contact-map-box,
+  .zorafe-contact-map-iframe {
+    min-height: 340px;
+  }
+  .zorafe-contact-info-box {
+    padding: 26px 20px 28px;
+  }
 }

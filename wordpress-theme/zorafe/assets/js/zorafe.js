@@ -854,15 +854,44 @@
   const heroDots = document.querySelectorAll("[data-hero-dot]");
   const heroProgress = document.getElementById("zorafe-hero-progress");
 
+  let activeHeroSlide = heroSlides.length > 0 ? heroSlides[0] : null;
+
+  const syncHeroHeight = (slideEl) => {
+    if (!heroSlider || !slideEl) return;
+    if (slideEl.getAttribute("data-hero-style") === "poster") {
+      const img = slideEl.querySelector(".zorafe-hero-poster-img");
+      const applyHeight = () => {
+        if (!img || !img.naturalWidth || !img.naturalHeight) return;
+        const w = heroSlider.clientWidth || window.innerWidth;
+        const rawH = Math.round(w * (img.naturalHeight / img.naturalWidth));
+        const maxH = window.innerWidth < 768 ? 640 : 680;
+        const h = Math.max(200, Math.min(maxH, rawH));
+        heroSlider.style.height = h + "px";
+      };
+      if (img && img.complete && img.naturalWidth > 0) {
+        applyHeight();
+      } else if (img) {
+        img.addEventListener("load", () => {
+          if (activeHeroSlide === slideEl) applyHeight();
+        }, { once: true });
+      }
+    } else {
+      heroSlider.style.height = "";
+    }
+  };
+
   const syncSlideTheme = (slideEl) => {
+    activeHeroSlide = slideEl;
     const isLight = slideEl && slideEl.getAttribute("data-hero-theme") === "light";
     if (heroSlider) heroSlider.classList.toggle("is-light-active", Boolean(isLight));
     if (siteHeader && siteHeader.classList.contains("zorafe-header-transparent")) {
       siteHeader.classList.toggle("is-light-slide", Boolean(isLight));
     }
+    syncHeroHeight(slideEl);
   };
   if (heroSlides.length > 0) {
     syncSlideTheme(heroSlides[0]);
+    window.addEventListener("resize", () => syncHeroHeight(activeHeroSlide));
   }
 
   if (heroSlides.length > 1) {
@@ -950,68 +979,147 @@
     startTimer();
   }
 
-  // 4. Features Video (Watch & Shop) Switcher + Inline Video Player
-  const videoSets = document.querySelectorAll("[data-video-set]");
-  if (videoSets.length > 0) {
-    let vCur = 0;
-    const showVideoSet = (idx) => {
-      vCur = (idx + videoSets.length) % videoSets.length;
-      videoSets.forEach((el, i) => {
-        el.classList.toggle("grid", i === vCur);
-        el.classList.toggle("hidden", i !== vCur);
-      });
-    };
-    document.querySelectorAll("[data-video-nav]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const dir = btn.getAttribute("data-video-nav");
-        showVideoSet(dir === "prev" ? vCur - 1 : vCur + 1);
-      });
-    });
-  }
+  // 4. Splayd-Style Lookbook Perspective Model Carousel
+  const lookbookSection = document.getElementById("zorafe-lookbook");
+  if (lookbookSection) {
+    const lbModels = Array.from(lookbookSection.querySelectorAll("[data-lookbook-model]"));
+    const lbPanels = Array.from(lookbookSection.querySelectorAll("[data-lookbook-products-panel]"));
+    const lbHeader = document.getElementById("zorafe-lb-header");
+    const lbDrop = document.getElementById("zorafe-lb-drop");
+    const lbHeading = document.getElementById("zorafe-lb-heading");
+    const lbSubtitle = document.getElementById("zorafe-lb-subtitle");
+    const lbCounter = document.getElementById("zorafe-lb-counter");
+    const lbShopBtn = document.getElementById("zorafe-lb-shop-btn");
+    const lbStage = lookbookSection.querySelector("[data-lookbook-stage]");
+    const totalLooks = lbModels.length;
 
-  function resolvePlayableVideo(rawUrl) {
-    if (!rawUrl) return { type: "none", src: "" };
-    const clean = rawUrl.trim();
-    if (/\.(mp4|webm|ogg)(\?.*)?$/i.test(clean)) {
-      return { type: "video", src: clean };
-    }
-    const ytMatch = clean.match(
-      /(?:youtube\.com\/(?:watch\?.*v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{6,})/
-    );
-    if (ytMatch && ytMatch[1]) {
-      return {
-        type: "iframe",
-        src: `https://www.youtube.com/embed/${ytMatch[1]}?autoplay=1&rel=0`,
+    if (totalLooks > 0) {
+      let activeIdx = 0;
+      let swapTimer = null;
+      let textTimer = null;
+
+      const slotForOffset = (rel) => (rel <= 4 ? String(rel) : "parked");
+
+      const updateUiForActive = (idx) => {
+        const activeBtn = lbModels[idx];
+        if (!activeBtn) return;
+        const dropTxt = activeBtn.getAttribute("data-drop") || "";
+        const headingTxt = activeBtn.getAttribute("data-heading") || "";
+        const subTxt = activeBtn.getAttribute("data-subtitle") || "";
+
+        if (lbHeader) {
+          lbHeader.classList.add("is-fading");
+          if (textTimer) clearTimeout(textTimer);
+          textTimer = setTimeout(() => {
+            if (lbDrop) lbDrop.textContent = dropTxt;
+            if (lbHeading) lbHeading.textContent = headingTxt;
+            if (lbSubtitle) lbSubtitle.textContent = subTxt;
+            lbHeader.classList.remove("is-fading");
+          }, 120);
+        }
+
+        if (lbCounter) {
+          lbCounter.textContent = `${String(idx + 1).padStart(2, "0")} / ${String(totalLooks).padStart(2, "0")}`;
+        }
+        if (lbShopBtn) {
+          lbShopBtn.setAttribute("data-zorafe-open-shop-this", String(idx));
+        }
+        lbPanels.forEach((panel, pIdx) => {
+          panel.classList.toggle("is-active", pIdx === idx);
+        });
       };
-    }
-    return { type: "iframe", src: clean };
-  }
 
-  document.addEventListener("click", (e) => {
-    const playBtn = e.target.closest("[data-zorafe-play-video]");
-    if (!playBtn) return;
-    const rawUrl = playBtn.getAttribute("data-zorafe-play-video");
-    const box = playBtn.parentElement;
-    if (!rawUrl || !box) return;
-    const media = resolvePlayableVideo(rawUrl);
-    box.innerHTML = "";
-    if (media.type === "video") {
-      const vid = document.createElement("video");
-      vid.src = media.src;
-      vid.controls = true;
-      vid.autoplay = true;
-      vid.playsInline = true;
-      vid.className = "h-full w-full object-cover";
-      box.appendChild(vid);
-    } else if (media.type === "iframe") {
-      const ifr = document.createElement("iframe");
-      ifr.src = media.src;
-      ifr.allow = "autoplay; encrypted-media";
-      ifr.allowFullscreen = true;
-      ifr.className = "h-full w-full";
-      box.appendChild(ifr);
+      const goToLook = (targetIdx, direction) => {
+        if (totalLooks <= 1) return;
+        const nextIdx = ((targetIdx % totalLooks) + totalLooks) % totalLooks;
+        if (nextIdx === activeIdx) return;
+
+        const prevIdx = activeIdx;
+        activeIdx = nextIdx;
+        if (swapTimer) clearTimeout(swapTimer);
+
+        const dir = direction || "next";
+
+        if (dir === "next" && (nextIdx === (prevIdx + 1) % totalLooks)) {
+          // Foreground exits smoothly to the left, while queued models advance left
+          const exitingEl = lbModels[prevIdx];
+          exitingEl.classList.remove("no-transition");
+          exitingEl.setAttribute("data-slot", "exiting");
+
+          lbModels.forEach((el, i) => {
+            if (i === prevIdx) return;
+            const rel = (i - nextIdx + totalLooks) % totalLooks;
+            el.classList.remove("no-transition");
+            el.setAttribute("data-slot", slotForOffset(rel));
+          });
+
+          const destRel = (prevIdx - nextIdx + totalLooks) % totalLooks;
+          swapTimer = setTimeout(() => {
+            exitingEl.classList.add("no-transition");
+            exitingEl.setAttribute("data-slot", "parked");
+            void exitingEl.offsetWidth;
+            exitingEl.classList.remove("no-transition");
+            exitingEl.setAttribute("data-slot", slotForOffset(destRel));
+          }, 340);
+        } else if (dir === "prev" && (prevIdx === (nextIdx + 1) % totalLooks)) {
+          // Incoming previous model glides in from left while others step right
+          const incomingEl = lbModels[nextIdx];
+          incomingEl.classList.add("no-transition");
+          incomingEl.setAttribute("data-slot", "exiting");
+          void incomingEl.offsetWidth;
+          incomingEl.classList.remove("no-transition");
+
+          lbModels.forEach((el, i) => {
+            const rel = (i - nextIdx + totalLooks) % totalLooks;
+            el.setAttribute("data-slot", slotForOffset(rel));
+          });
+        } else {
+          lbModels.forEach((el, i) => {
+            el.classList.remove("no-transition");
+            const rel = (i - nextIdx + totalLooks) % totalLooks;
+            el.setAttribute("data-slot", slotForOffset(rel));
+          });
+        }
+
+        updateUiForActive(nextIdx);
+      };
+
+      lookbookSection.querySelectorAll("[data-lookbook-nav]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const dir = btn.getAttribute("data-lookbook-nav");
+          goToLook(dir === "prev" ? activeIdx - 1 : activeIdx + 1, dir);
+        });
+      });
+
+      lbModels.forEach((el, i) => {
+        el.addEventListener("click", () => {
+          if (i !== activeIdx) {
+            goToLook(i, "next");
+          }
+        });
+      });
+
+      if (lbStage) {
+        let touchX = 0;
+        let touchY = 0;
+        lbStage.addEventListener("touchstart", (e) => {
+          if (e.changedTouches && e.changedTouches[0]) {
+            touchX = e.changedTouches[0].clientX;
+            touchY = e.changedTouches[0].clientY;
+          }
+        }, { passive: true });
+        lbStage.addEventListener("touchend", (e) => {
+          if (!e.changedTouches || !e.changedTouches[0]) return;
+          const dx = e.changedTouches[0].clientX - touchX;
+          const dy = e.changedTouches[0].clientY - touchY;
+          if (Math.abs(dx) > 36 && Math.abs(dx) > Math.abs(dy)) {
+            const dir = dx < 0 ? "next" : "prev";
+            goToLook(dir === "next" ? activeIdx + 1 : activeIdx - 1, dir);
+          }
+        }, { passive: true });
+      }
     }
-  });
+  }
 
   // 5. Homepage New & Best Sellers 3-Tab Filter
   const homeTabs = document.querySelectorAll("[data-home-tab]");
@@ -1730,15 +1838,18 @@
     openStockAlertModal(window.zorafeInitialDepleted);
   }
 
-  // Run initial check + poll every 3s when tab is active + re-check on tab focus/visibility
+  // Run initial check + poll every 20s when tab is active + re-check on tab focus/visibility
   setTimeout(checkLiveStock, 400);
   setInterval(() => {
     if (!document.hidden) checkLiveStock();
-  }, 3000);
+  }, 20000);
   document.addEventListener("visibilitychange", () => {
     if (!document.hidden) checkLiveStock();
   });
   window.addEventListener("focus", () => checkLiveStock());
+  window.addEventListener("pageshow", (e) => {
+    if (e.persisted) checkLiveStock();
+  });
 
   // 11. Checkout "Apply Coupon" inside "YOUR ORDER" Box
   function renderCheckoutCouponPills(coupons) {
@@ -2029,6 +2140,62 @@
 
   if (navTrack) {
     navTrack.addEventListener("scroll", closeAllNavDropdowns);
+  }
+
+  // Contact Us Page AJAX Form Submission (/contact-us/)
+  const contactForm = document.getElementById("zorafe-contact-form");
+  if (contactForm) {
+    contactForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const submitBtn = document.getElementById("zorafe-cf-submit");
+      const feedback = document.getElementById("zorafe-cf-feedback");
+      const nameVal = (contactForm.querySelector('[name="name"]')?.value || "").trim();
+      const emailVal = (contactForm.querySelector('[name="email"]')?.value || "").trim();
+      const msgVal = (contactForm.querySelector('[name="message"]')?.value || "").trim();
+
+      const showFeedback = (txt, isOk) => {
+        if (!feedback) return;
+        feedback.textContent = txt;
+        feedback.className = "zorafe-cf-feedback " + (isOk ? "is-success" : "is-error");
+      };
+
+      if (!nameVal || !emailVal || !msgVal) {
+        showFeedback("Please fill in your name, email address, and message.", false);
+        return;
+      }
+
+      const origTxt = submitBtn ? submitBtn.textContent : "Submit";
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Sending...";
+      }
+
+      try {
+        const fd = new FormData();
+        fd.set("action", "zorafe_submit_contact");
+        fd.set("nonce", (window.zorafeConfig && window.zorafeConfig.nonce) || "");
+        fd.set("name", nameVal);
+        fd.set("email", emailVal);
+        fd.set("message", msgVal);
+
+        const ajaxUrl = (window.zorafeConfig && window.zorafeConfig.ajaxUrl) || "/wp-admin/admin-ajax.php";
+        const res = await fetch(ajaxUrl, { method: "POST", body: fd });
+        const json = await res.json();
+        if (json && json.success) {
+          showFeedback((json.data && json.data.message) || "Thank you! Your message has been sent.", true);
+          contactForm.reset();
+        } else {
+          showFeedback((json && json.data && json.data.message) || "Could not send message. Please try again.", false);
+        }
+      } catch (err) {
+        showFeedback("Network error. Please try again or email us directly.", false);
+      } finally {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = origTxt;
+        }
+      }
+    });
   }
 })();
 

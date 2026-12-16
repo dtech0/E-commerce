@@ -8,12 +8,16 @@ $cart_count = function_exists( 'zorafe_get_cart_distinct_count' ) ? zorafe_get_c
 $shop_url   = function_exists( 'wc_get_page_permalink' ) ? wc_get_page_permalink( 'shop' ) : home_url( '/shop/' );
 
 $unselected_keys = function_exists( 'zorafe_get_unselected_cart_keys' ) ? zorafe_get_unselected_cart_keys() : array();
+$buy_now_key     = ( function_exists( 'WC' ) && WC()->session ) ? (string) WC()->session->get( 'zorafe_buy_now_temp_key', '' ) : '';
 
 $visible_items     = array();
 $selected_rows     = 0;
 $selected_subtotal = 0.0;
 
 foreach ( $cart_items as $cart_item_key => $cart_item ) {
+    if ( '' !== $buy_now_key && (string) $cart_item_key === $buy_now_key ) {
+        continue;
+    }
     $_product = isset( $cart_item['data'] ) ? $cart_item['data'] : null;
     if ( ! $_product || ! $_product->exists() ) {
         continue;

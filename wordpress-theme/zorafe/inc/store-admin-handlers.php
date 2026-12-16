@@ -316,8 +316,9 @@ function zorafe_process_store_admin_actions() {
         $title     = sanitize_text_field( wp_unslash( $_POST['banner_title'] ?? '' ) );
         $subtitle  = sanitize_text_field( wp_unslash( $_POST['banner_subtitle'] ?? '' ) );
         $cta_text  = sanitize_text_field( wp_unslash( $_POST['banner_cta_text'] ?? 'SHOP NOW' ) );
-        $cta_link  = esc_url_raw( wp_unslash( $_POST['banner_cta_link'] ?? home_url( '/shop/' ) ) );
-        $img_id    = zorafe_admin_handle_upload( 'banner_image' );
+        $cta_link      = esc_url_raw( wp_unslash( $_POST['banner_cta_link'] ?? home_url( '/shop/' ) ) );
+        $img_id        = zorafe_admin_handle_upload( 'banner_image' );
+        $mobile_img_id = zorafe_admin_handle_upload( 'banner_mobile_image' );
 
         if ( 'poster' === $style ) {
             if ( $img_id <= 0 && ( $edit_id <= 0 || ! has_post_thumbnail( $edit_id ) ) ) {
@@ -362,6 +363,9 @@ function zorafe_process_store_admin_actions() {
             update_post_meta( $bid, '_zorafe_banner_cta_link', $cta_link );
             if ( $img_id > 0 ) {
                 set_post_thumbnail( $bid, $img_id );
+            }
+            if ( $mobile_img_id > 0 ) {
+                update_post_meta( $bid, '_zorafe_banner_mobile_image_id', $mobile_img_id );
             }
             update_option( 'zorafe_banner_mode', 'custom' );
             return array( 'type' => 'success', 'text' => $msg );
@@ -586,20 +590,20 @@ function zorafe_process_store_admin_actions() {
         return array( 'type' => 'success', 'text' => 'Shop by Collection cards updated!' );
     }
 
-    // 7. Add Features Video (Watch & Shop)
+    // 7. Add Lookbook Model (Shop the Look)
     if ( 'add_video' === $action ) {
         $title      = sanitize_text_field( wp_unslash( $_POST['video_title'] ?? '' ) );
-        $drop       = sanitize_text_field( wp_unslash( $_POST['video_drop'] ?? 'ZORAFE — DROP' ) );
+        $drop       = sanitize_text_field( wp_unslash( $_POST['video_drop'] ?? 'ZORAFE · COLLECTION' ) );
         $subtitle   = sanitize_text_field( wp_unslash( $_POST['video_subtitle'] ?? '' ) );
         $url        = esc_url_raw( wp_unslash( $_POST['video_url'] ?? '' ) );
-        $duration   = sanitize_text_field( wp_unslash( $_POST['video_duration'] ?? '0:45' ) );
+        $duration   = sanitize_text_field( wp_unslash( $_POST['video_duration'] ?? '' ) );
         $menu_order = max( 1, absint( $_POST['video_order'] ?? 1 ) );
         $is_active  = ! empty( $_POST['video_active'] ) ? '1' : '0';
         $linked     = isset( $_POST['video_products'] ) ? array_slice( array_map( 'absint', (array) $_POST['video_products'] ), 0, 4 ) : array();
         $cover_id   = zorafe_admin_handle_upload( 'video_cover' );
 
-        if ( empty( $title ) || empty( $url ) ) {
-            return array( 'type' => 'error', 'text' => 'Video Title and Video URL are required.' );
+        if ( empty( $title ) ) {
+            return array( 'type' => 'error', 'text' => 'Look Heading is required.' );
         }
 
         if ( 1 === $menu_order ) {
@@ -631,8 +635,12 @@ function zorafe_process_store_admin_actions() {
             update_post_meta( $vid, '_zorafe_video_active', $is_active );
             if ( $cover_id ) {
                 set_post_thumbnail( $vid, $cover_id );
+                $mime = get_post_mime_type( $cover_id );
+                if ( 'image/png' === $mime ) {
+                    update_post_meta( $vid, '_zorafe_lookbook_cutout', '1' );
+                }
             }
-            return array( 'type' => 'success', 'text' => 'Features Video published with linked products!' );
+            return array( 'type' => 'success', 'text' => 'Lookbook model published with linked products!' );
         }
     }
 
@@ -1458,7 +1466,7 @@ function zorafe_get_admin_customers_directory() {
     foreach ( $wp_users as $u ) {
         $uid       = (int) $u->ID;
         $raw_email = strtolower( trim( (string) $u->user_email ) );
-        $clean_em  = ( false !== strpos( $raw_email, '@customer.zorafe.local' ) ) ? '' : $raw_email;
+        $clean_em  = ( false !== strpos( $raw_email, '@customer.zorafe.' ) ) ? '' : $raw_email;
         $raw_phone = trim( (string) get_user_meta( $uid, 'billing_phone', true ) );
         $norm_ph   = zorafe_normalize_customer_phone( $raw_phone );
 
@@ -1562,7 +1570,7 @@ function zorafe_get_admin_customers_directory() {
         $o_phone   = trim( (string) $order->get_billing_phone() );
         $norm_ph   = zorafe_normalize_customer_phone( $o_phone );
         $o_email   = strtolower( trim( (string) $order->get_billing_email() ) );
-        $clean_em  = ( false !== strpos( $o_email, '@customer.zorafe.local' ) ) ? '' : $o_email;
+        $clean_em  = ( false !== strpos( $o_email, '@customer.zorafe.' ) ) ? '' : $o_email;
         $o_name    = trim( $order->get_formatted_billing_full_name() ) ?: 'Guest Buyer';
         $o_addr    = implode( ', ', array_filter( array( $order->get_billing_address_1(), $order->get_billing_state() ) ) );
         $st        = $order->get_status();

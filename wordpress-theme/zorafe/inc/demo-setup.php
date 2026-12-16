@@ -421,50 +421,10 @@ function zorafe_run_demo_setup() {
         $log[] = 'Hero Banners already exist (skipped).';
     }
 
-    // 4. Create 2 Features Videos (Watch & Shop) with 4 Linked Products each
-    $existing_videos = get_posts( array( 'post_type' => 'zorafe_video', 'posts_per_page' => 1, 'fields' => 'ids' ) );
-    if ( empty( $existing_videos ) ) {
-        $videos = array(
-            array(
-                'title'    => 'Shadow Runner On-Feet Lookbook',
-                'drop'     => 'ZORAFE — DROP 01',
-                'subtitle' => 'Crisp monochrome silhouettes built for Dhaka streetwear.',
-                'url'      => 'https://www.youtube.com/embed/dQw4w9WgXcQ',
-                'duration' => '0:42',
-                'img'      => 'https://images.unsplash.com/photo-1515955656352-a1fa3ffcd111?w=900&q=80',
-                'products' => array_slice( $created_product_ids, 0, 4 ),
-            ),
-            array(
-                'title'    => 'How to Keep White Sneakers Spotless',
-                'drop'     => 'ZORAFE — SNEACARE',
-                'subtitle' => '2-minute deep clean tutorial using Zorafe Sneacare Kit.',
-                'url'      => 'https://www.youtube.com/embed/dQw4w9WgXcQ',
-                'duration' => '1:15',
-                'img'      => 'https://images.unsplash.com/photo-1525966222134-fcfa99b8ae77?w=900&q=80',
-                'products' => array_slice( $created_product_ids, 4, 4 ),
-            ),
-        );
-        foreach ( $videos as $v ) {
-            $vid = wp_insert_post( array(
-                'post_type'   => 'zorafe_video',
-                'post_title'  => $v['title'],
-                'post_status' => 'publish',
-            ) );
-            if ( $vid && ! is_wp_error( $vid ) ) {
-                update_post_meta( $vid, '_zorafe_video_drop', $v['drop'] );
-                update_post_meta( $vid, '_zorafe_video_subtitle', $v['subtitle'] );
-                update_post_meta( $vid, '_zorafe_video_url', $v['url'] );
-                update_post_meta( $vid, '_zorafe_video_duration', $v['duration'] );
-                update_post_meta( $vid, '_zorafe_video_products', $v['products'] );
-                $img_id = zorafe_sideload_image( $v['img'], $v['title'] );
-                if ( $img_id ) {
-                    set_post_thumbnail( $vid, $img_id );
-                }
-            }
-        }
-        $log[] = 'Features Videos created (2 reels, each linked to 4 products).';
-    } else {
-        $log[] = 'Features Videos already exist (skipped).';
+    // 4. Create 5 Splayd-Style Lookbook Models with 4 Linked Products each
+    if ( function_exists( 'zorafe_sync_lookbook_models_to_db' ) ) {
+        zorafe_sync_lookbook_models_to_db( $created_product_ids );
+        $log[] = 'Lookbook Models synced (5 full-body models, each linked to 4 products).';
     }
 
     // 5. Configure ONE Bangladesh Shipping Zone with BOTH Inside Dhaka (Tk 70) & Outside Dhaka (Tk 130)
@@ -802,11 +762,553 @@ function zorafe_sync_catalog_to_live() {
 }
 
 /**
- * Automatically run 1-time catalog sync on theme deploy (v2.9.19), then hand full control to WordPress/Store Admin.
+ * Seed the 4 Cutout Editorial Hero Banners into WordPress DB (`zorafe_banner`) so Store Admin controls them directly.
+ */
+function zorafe_seed_editorial_banners_to_db() {
+    $existing = get_posts( array(
+        'post_type'      => 'zorafe_banner',
+        'posts_per_page' => 20,
+        'post_status'    => 'publish',
+    ) );
+
+    $has_editorial_or_custom = false;
+    foreach ( $existing as $ep ) {
+        $old_titles = array( 'MONOCHROME CULTURE', 'STEALTH RUNNERS 2026' );
+        $has_fit    = get_post_meta( $ep->ID, '_zorafe_banner_image_fit', true );
+        if ( ! in_array( $ep->post_title, $old_titles, true ) || '' !== $has_fit ) {
+            $has_editorial_or_custom = true;
+            break;
+        }
+    }
+
+    if ( $has_editorial_or_custom && ! empty( $existing ) ) {
+        update_option( 'zorafe_banner_mode', 'custom' );
+        return;
+    }
+
+    // Remove only the legacy 2-slide placeholder banners if no custom/editorial banners exist.
+    foreach ( $existing as $ep ) {
+        wp_delete_post( $ep->ID, true );
+    }
+
+    require_once ABSPATH . 'wp-admin/includes/media.php';
+    require_once ABSPATH . 'wp-admin/includes/file.php';
+    require_once ABSPATH . 'wp-admin/includes/image.php';
+
+    $shop_url = function_exists( 'wc_get_page_permalink' ) ? wc_get_page_permalink( 'shop' ) : home_url( '/shop/' );
+    $img_dir  = trailingslashit( get_template_directory() ) . 'assets/images/';
+    $samples  = array(
+        array(
+            'style'     => 'editorial',
+            'theme'     => 'dark',
+            'bgColor'   => '#000000',
+            'imageFit'  => 'cover',
+            'eyebrow'   => 'WINTER COLLECTION',
+            'watermark' => '',
+            'title'     => "Stay Warm.\nLook Sharp.",
+            'subtitle'  => 'PREMIUM WINTER WEAR  ·  TIMELESS STYLE',
+            'ctaText'   => 'SHOP NOW',
+            'ctaLink'   => $shop_url,
+            'file'      => 'banner-winter-model.jpg',
+        ),
+        array(
+            'style'       => 'poster',
+            'theme'       => 'light',
+            'bgColor'     => '#f2f3f6',
+            'imageFit'    => 'cover',
+            'eyebrow'     => '',
+            'watermark'   => '',
+            'title'       => "Wear the\nDifference.",
+            'subtitle'    => '',
+            'ctaText'     => 'SHOP NOW',
+            'ctaLink'     => $shop_url,
+            'file'        => 'banner-poster-wear-desktop.jpg',
+            'mobile_file' => 'banner-poster-wear-mobile.jpg',
+        ),
+        array(
+            'style'     => 'editorial',
+            'theme'     => 'dark',
+            'bgColor'   => '#111111',
+            'imageFit'  => 'contain',
+            'eyebrow'   => 'NEW DROP  01  ·  SHOES',
+            'watermark' => 'MONO',
+            'title'     => "Monochrome\nCulture.",
+            'subtitle'  => "MEN'S FOOTWEAR FOR EVERY STREET",
+            'ctaText'   => 'SHOP SHOES',
+            'ctaLink'   => $shop_url,
+            'file'      => 'banner-cutout-shoes.webp',
+        ),
+        array(
+            'style'     => 'editorial',
+            'theme'     => 'light',
+            'bgColor'   => '#e5e5e5',
+            'imageFit'  => 'contain',
+            'eyebrow'   => 'SNEAKERS',
+            'watermark' => 'NOIR',
+            'title'     => "Step Into\nthe Noir.",
+            'subtitle'  => 'OBSIDIAN MESH TRAINER · Tk 4,650',
+            'ctaText'   => 'SHOP SNEAKERS',
+            'ctaLink'   => home_url( '/product-category/sneakers/' ),
+            'file'      => 'banner-cutout-sneakers.webp',
+        ),
+        array(
+            'style'     => 'editorial',
+            'theme'     => 'light',
+            'bgColor'   => '#b3b3b3',
+            'imageFit'  => 'contain',
+            'eyebrow'   => 'PUNJABI  ·  T-SHIRTS  ·  PANTS',
+            'watermark' => 'STYLE',
+            'title'     => "Made For\nEvery Day.",
+            'subtitle'  => 'CLEAN CUTS. EVERYDAY CONFIDENCE.',
+            'ctaText'   => 'SHOP CLOTHING',
+            'ctaLink'   => $shop_url,
+            'file'      => 'banner-cutout-clothing.webp',
+        ),
+        array(
+            'style'     => 'editorial',
+            'theme'     => 'dark',
+            'bgColor'   => '#111111',
+            'imageFit'  => 'contain',
+            'eyebrow'   => 'WATCHES  ·  PERFUME',
+            'watermark' => 'LOOK',
+            'title'     => "Finish the\nLook.",
+            'subtitle'  => 'THE DETAILS THAT MAKE THE DIFFERENCE',
+            'ctaText'   => 'SHOP ACCESSORIES',
+            'ctaLink'   => $shop_url,
+            'file'      => 'banner-cutout-accessories.webp',
+        ),
+    );
+
+    foreach ( $samples as $idx => $s ) {
+        $bid = wp_insert_post( array(
+            'post_type'   => 'zorafe_banner',
+            'post_title'  => $s['title'],
+            'post_status' => 'publish',
+            'menu_order'  => $idx,
+        ) );
+        if ( ! $bid || is_wp_error( $bid ) ) {
+            continue;
+        }
+        update_post_meta( $bid, '_zorafe_banner_style', $s['style'] );
+        update_post_meta( $bid, '_zorafe_banner_theme', $s['theme'] );
+        update_post_meta( $bid, '_zorafe_banner_bg_color', $s['bgColor'] );
+        update_post_meta( $bid, '_zorafe_banner_image_fit', $s['imageFit'] );
+        update_post_meta( $bid, '_zorafe_banner_blend_white', '0' );
+        update_post_meta( $bid, '_zorafe_banner_eyebrow', $s['eyebrow'] );
+        update_post_meta( $bid, '_zorafe_banner_watermark', $s['watermark'] );
+        update_post_meta( $bid, '_zorafe_banner_subtitle', $s['subtitle'] );
+        update_post_meta( $bid, '_zorafe_banner_cta_text', $s['ctaText'] );
+        update_post_meta( $bid, '_zorafe_banner_cta_link', $s['ctaLink'] );
+
+        $src_path = $img_dir . $s['file'];
+        if ( file_exists( $src_path ) ) {
+            $tmp = wp_tempnam( $s['file'] );
+            if ( $tmp && copy( $src_path, $tmp ) ) {
+                $att_id = media_handle_sideload( array(
+                    'name'     => $s['file'],
+                    'tmp_name' => $tmp,
+                ), $bid );
+                if ( ! is_wp_error( $att_id ) ) {
+                    set_post_thumbnail( $bid, $att_id );
+                } else {
+                    @unlink( $tmp );
+                }
+            }
+        }
+        if ( ! empty( $s['mobile_file'] ) ) {
+            $mob_path = $img_dir . $s['mobile_file'];
+            if ( file_exists( $mob_path ) ) {
+                $mtmp = wp_tempnam( $s['mobile_file'] );
+                if ( $mtmp && copy( $mob_path, $mtmp ) ) {
+                    $matt_id = media_handle_sideload( array(
+                        'name'     => $s['mobile_file'],
+                        'tmp_name' => $mtmp,
+                    ), $bid );
+                    if ( ! is_wp_error( $matt_id ) ) {
+                        update_post_meta( $bid, '_zorafe_banner_mobile_image_id', $matt_id );
+                    } else {
+                        @unlink( $mtmp );
+                    }
+                }
+            }
+        }
+    }
+    update_option( 'zorafe_banner_mode', 'custom' );
+}
+
+/**
+ * Ensure the Winter Collection Full-Bleed banner exists as Slide #1 without removing existing banners.
+ */
+function zorafe_ensure_winter_banner_in_db() {
+    $existing = get_posts( array(
+        'post_type'      => 'zorafe_banner',
+        'posts_per_page' => 20,
+        'post_status'    => 'publish',
+        'orderby'        => array( 'menu_order' => 'ASC', 'ID' => 'ASC' ),
+    ) );
+    foreach ( $existing as $ep ) {
+        if ( false !== stripos( $ep->post_title, 'Stay Warm' ) ) {
+            return;
+        }
+    }
+
+    require_once ABSPATH . 'wp-admin/includes/media.php';
+    require_once ABSPATH . 'wp-admin/includes/file.php';
+    require_once ABSPATH . 'wp-admin/includes/image.php';
+
+    // Shift existing banners down by 1 so Winter Collection opens first.
+    foreach ( $existing as $idx => $ep ) {
+        wp_update_post( array( 'ID' => $ep->ID, 'menu_order' => $idx + 1 ) );
+    }
+
+    $shop_url = function_exists( 'wc_get_page_permalink' ) ? wc_get_page_permalink( 'shop' ) : home_url( '/shop/' );
+    $bid      = wp_insert_post( array(
+        'post_type'   => 'zorafe_banner',
+        'post_title'  => "Stay Warm.\nLook Sharp.",
+        'post_status' => 'publish',
+        'menu_order'  => 0,
+    ) );
+    if ( $bid && ! is_wp_error( $bid ) ) {
+        update_post_meta( $bid, '_zorafe_banner_style', 'editorial' );
+        update_post_meta( $bid, '_zorafe_banner_theme', 'dark' );
+        update_post_meta( $bid, '_zorafe_banner_bg_color', '#000000' );
+        update_post_meta( $bid, '_zorafe_banner_image_fit', 'cover' );
+        update_post_meta( $bid, '_zorafe_banner_blend_white', '0' );
+        update_post_meta( $bid, '_zorafe_banner_eyebrow', 'WINTER COLLECTION' );
+        update_post_meta( $bid, '_zorafe_banner_watermark', '' );
+        update_post_meta( $bid, '_zorafe_banner_subtitle', 'PREMIUM WINTER WEAR  ·  TIMELESS STYLE' );
+        update_post_meta( $bid, '_zorafe_banner_cta_text', 'SHOP NOW' );
+        update_post_meta( $bid, '_zorafe_banner_cta_link', $shop_url );
+
+        $src_path = trailingslashit( get_template_directory() ) . 'assets/images/banner-winter-model.jpg';
+        if ( file_exists( $src_path ) ) {
+            $tmp = wp_tempnam( 'banner-winter-model.jpg' );
+            if ( $tmp && copy( $src_path, $tmp ) ) {
+                $att_id = media_handle_sideload( array(
+                    'name'     => 'banner-winter-model.jpg',
+                    'tmp_name' => $tmp,
+                ), $bid );
+                if ( ! is_wp_error( $att_id ) ) {
+                    set_post_thumbnail( $bid, $att_id );
+                } else {
+                    @unlink( $tmp );
+                }
+            }
+        }
+    }
+}
+
+/**
+ * Ensure the Wear the Difference Dual Poster banner exists as Slide #2 (updates v2.9.39 in-place if present).
+ */
+function zorafe_ensure_wear_difference_banner_in_db() {
+    $existing = get_posts( array(
+        'post_type'      => 'zorafe_banner',
+        'posts_per_page' => 20,
+        'post_status'    => 'publish',
+        'orderby'        => array( 'menu_order' => 'ASC', 'ID' => 'ASC' ),
+    ) );
+    $target_id = 0;
+    foreach ( $existing as $ep ) {
+        if ( false !== stripos( $ep->post_title, 'Wear the' ) ) {
+            $target_id = (int) $ep->ID;
+            break;
+        }
+    }
+
+    require_once ABSPATH . 'wp-admin/includes/media.php';
+    require_once ABSPATH . 'wp-admin/includes/file.php';
+    require_once ABSPATH . 'wp-admin/includes/image.php';
+
+    $shop_url = function_exists( 'wc_get_page_permalink' ) ? wc_get_page_permalink( 'shop' ) : home_url( '/shop/' );
+
+    if ( $target_id <= 0 ) {
+        $order_cursor = 2;
+        foreach ( $existing as $ep ) {
+            if ( false !== stripos( $ep->post_title, 'Stay Warm' ) ) {
+                wp_update_post( array( 'ID' => $ep->ID, 'menu_order' => 0 ) );
+            } else {
+                wp_update_post( array( 'ID' => $ep->ID, 'menu_order' => $order_cursor++ ) );
+            }
+        }
+        $target_id = wp_insert_post( array(
+            'post_type'   => 'zorafe_banner',
+            'post_title'  => "Wear the\nDifference.",
+            'post_status' => 'publish',
+            'menu_order'  => 1,
+        ) );
+    }
+
+    if ( $target_id && ! is_wp_error( $target_id ) ) {
+        update_post_meta( $target_id, '_zorafe_banner_style', 'poster' );
+        update_post_meta( $target_id, '_zorafe_banner_theme', 'light' );
+        update_post_meta( $target_id, '_zorafe_banner_bg_color', '#f2f3f6' );
+        update_post_meta( $target_id, '_zorafe_banner_image_fit', 'cover' );
+        update_post_meta( $target_id, '_zorafe_banner_blend_white', '0' );
+        update_post_meta( $target_id, '_zorafe_banner_eyebrow', '' );
+        update_post_meta( $target_id, '_zorafe_banner_watermark', '' );
+        update_post_meta( $target_id, '_zorafe_banner_subtitle', '' );
+        update_post_meta( $target_id, '_zorafe_banner_cta_text', 'SHOP NOW' );
+        update_post_meta( $target_id, '_zorafe_banner_cta_link', $shop_url );
+
+        $img_dir   = trailingslashit( get_template_directory() ) . 'assets/images/';
+        $desk_path = $img_dir . 'banner-poster-wear-desktop.jpg';
+        if ( file_exists( $desk_path ) ) {
+            $tmp = wp_tempnam( 'banner-poster-wear-desktop.jpg' );
+            if ( $tmp && copy( $desk_path, $tmp ) ) {
+                $att_id = media_handle_sideload( array(
+                    'name'     => 'banner-poster-wear-desktop.jpg',
+                    'tmp_name' => $tmp,
+                ), $target_id );
+                if ( ! is_wp_error( $att_id ) ) {
+                    set_post_thumbnail( $target_id, $att_id );
+                } else {
+                    @unlink( $tmp );
+                }
+            }
+        }
+
+        $mob_path = $img_dir . 'banner-poster-wear-mobile.jpg';
+        if ( file_exists( $mob_path ) ) {
+            $mtmp = wp_tempnam( 'banner-poster-wear-mobile.jpg' );
+            if ( $mtmp && copy( $mob_path, $mtmp ) ) {
+                $matt_id = media_handle_sideload( array(
+                    'name'     => 'banner-poster-wear-mobile.jpg',
+                    'tmp_name' => $mtmp,
+                ), $target_id );
+                if ( ! is_wp_error( $matt_id ) ) {
+                    update_post_meta( $target_id, '_zorafe_banner_mobile_image_id', $matt_id );
+                } else {
+                    @unlink( $mtmp );
+                }
+            }
+        }
+    }
+}
+
+/**
+ * Sync the 5 Splayd-style Full-Body Lookbook Models into zorafe_video CPT (replacing old video demo items if any).
+ */
+function zorafe_sync_lookbook_models_to_db( $product_pool_ids = array() ) {
+    require_once ABSPATH . 'wp-admin/includes/media.php';
+    require_once ABSPATH . 'wp-admin/includes/file.php';
+    require_once ABSPATH . 'wp-admin/includes/image.php';
+
+    if ( empty( $product_pool_ids ) ) {
+        $product_pool_ids = get_posts( array(
+            'post_type'      => 'product',
+            'posts_per_page' => 24,
+            'post_status'    => 'publish',
+            'fields'         => 'ids',
+            'orderby'        => 'date',
+            'order'          => 'DESC',
+        ) );
+    }
+
+    $existing = get_posts( array(
+        'post_type'      => 'zorafe_video',
+        'posts_per_page' => -1,
+        'post_status'    => 'publish',
+    ) );
+
+    $old_demo_titles = array( 'Shadow Runner On-Feet Lookbook', 'How to Keep White Sneakers Spotless' );
+    $custom_count    = 0;
+    foreach ( $existing as $ep ) {
+        if ( in_array( $ep->post_title, $old_demo_titles, true ) ) {
+            wp_trash_post( $ep->ID );
+        } else {
+            $custom_count++;
+        }
+    }
+    if ( $custom_count > 0 ) {
+        return;
+    }
+
+    $looks = array(
+        array(
+            'title'    => 'THE ART OF WINTER',
+            'drop'     => 'ZORAFE · WINTER EDIT',
+            'subtitle' => 'Crisp outerwear layers built for Dhaka streets.',
+            'file'     => 'lookbook-model-1.webp',
+        ),
+        array(
+            'title'    => 'NOIR BOMBER ROTATION',
+            'drop'     => 'ZORAFE · MONOCHROME',
+            'subtitle' => 'Clean tonal fits paired with everyday comfort.',
+            'file'     => 'lookbook-model-2.webp',
+        ),
+        array(
+            'title'    => 'URBAN STREET STYLE',
+            'drop'     => 'ZORAFE · STREET DROP',
+            'subtitle' => 'Relaxed proportions with sharp footwear accents.',
+            'file'     => 'lookbook-model-3.webp',
+        ),
+        array(
+            'title'    => 'TAILORED EVERYDAY',
+            'drop'     => 'ZORAFE · ESSENTIALS',
+            'subtitle' => 'Refined smart-casual staples for any occasion.',
+            'file'     => 'lookbook-model-4.webp',
+        ),
+        array(
+            'title'    => 'CONTRAST COLLECTION',
+            'drop'     => 'ZORAFE · SIGNATURE',
+            'subtitle' => 'Bold monochrome contrast engineered to stand out.',
+            'file'     => 'lookbook-model-5.webp',
+        ),
+    );
+
+    $img_dir    = trailingslashit( get_template_directory() ) . 'assets/images/';
+    $pool_total = count( $product_pool_ids );
+
+    foreach ( $looks as $idx => $lk ) {
+        $linked = array();
+        if ( $pool_total > 0 ) {
+            for ( $k = 0; $k < min( 4, $pool_total ); $k++ ) {
+                $linked[] = (int) $product_pool_ids[ ( ( $idx * 4 ) + $k ) % $pool_total ];
+            }
+        }
+
+        $vid = wp_insert_post( array(
+            'post_type'   => 'zorafe_video',
+            'post_title'  => $lk['title'],
+            'post_status' => 'publish',
+            'menu_order'  => $idx + 1,
+        ) );
+        if ( $vid && ! is_wp_error( $vid ) ) {
+            update_post_meta( $vid, '_zorafe_video_drop', $lk['drop'] );
+            update_post_meta( $vid, '_zorafe_video_subtitle', $lk['subtitle'] );
+            update_post_meta( $vid, '_zorafe_video_products', $linked );
+            update_post_meta( $vid, '_zorafe_video_active', '1' );
+            update_post_meta( $vid, '_zorafe_lookbook_cutout', '1' );
+
+            $src_path = $img_dir . $lk['file'];
+            if ( file_exists( $src_path ) ) {
+                $tmp = wp_tempnam( $lk['file'] );
+                if ( $tmp && copy( $src_path, $tmp ) ) {
+                    $att_id = media_handle_sideload( array(
+                        'name'     => $lk['file'],
+                        'tmp_name' => $tmp,
+                    ), $vid );
+                    if ( ! is_wp_error( $att_id ) ) {
+                        set_post_thumbnail( $vid, $att_id );
+                    } else {
+                        @unlink( $tmp );
+                    }
+                }
+            }
+        }
+    }
+}
+
+/**
+ * Refresh the 5 seeded Lookbook Model posts with upgraded HD (1400px) cutout WebP attachments.
+ */
+function zorafe_refresh_lookbook_hd_images() {
+    require_once ABSPATH . 'wp-admin/includes/media.php';
+    require_once ABSPATH . 'wp-admin/includes/file.php';
+    require_once ABSPATH . 'wp-admin/includes/image.php';
+
+    $title_to_file = array(
+        'THE ART OF WINTER'     => 'lookbook-model-1.webp',
+        'NOIR BOMBER ROTATION'  => 'lookbook-model-2.webp',
+        'URBAN STREET STYLE'    => 'lookbook-model-3.webp',
+        'TAILORED EVERYDAY'     => 'lookbook-model-4.webp',
+        'CONTRAST COLLECTION'   => 'lookbook-model-5.webp',
+    );
+    $img_dir = trailingslashit( get_template_directory() ) . 'assets/images/';
+    $posts   = get_posts( array(
+        'post_type'      => 'zorafe_video',
+        'posts_per_page' => -1,
+        'post_status'    => 'publish',
+    ) );
+    foreach ( $posts as $p ) {
+        $fname = isset( $title_to_file[ $p->post_title ] ) ? $title_to_file[ $p->post_title ] : '';
+        if ( ! $fname ) {
+            continue;
+        }
+        $src_path = $img_dir . $fname;
+        if ( ! file_exists( $src_path ) ) {
+            continue;
+        }
+        $tmp = wp_tempnam( $fname );
+        if ( $tmp && copy( $src_path, $tmp ) ) {
+            $hd_name = str_replace( '.webp', '-hd.webp', $fname );
+            $att_id  = media_handle_sideload( array(
+                'name'     => $hd_name,
+                'tmp_name' => $tmp,
+            ), $p->ID );
+            if ( ! is_wp_error( $att_id ) ) {
+                set_post_thumbnail( $p->ID, $att_id );
+                update_post_meta( $p->ID, '_zorafe_lookbook_cutout', '1' );
+            } else {
+                @unlink( $tmp );
+            }
+        }
+    }
+}
+
+/**
+ * Upgrade the 4 seeded editorial cutout banners to their lightweight WebP assets without modifying custom banners.
+ */
+function zorafe_refresh_seeded_banner_webp() {
+    require_once ABSPATH . 'wp-admin/includes/media.php';
+    require_once ABSPATH . 'wp-admin/includes/file.php';
+    require_once ABSPATH . 'wp-admin/includes/image.php';
+
+    $banner_map = array(
+        "Monochrome\nCulture." => 'banner-cutout-shoes.webp',
+        "Step Into\nthe Noir."   => 'banner-cutout-sneakers.webp',
+        "Made For\nEvery Day."   => 'banner-cutout-clothing.webp',
+        "Finish the\nLook."      => 'banner-cutout-accessories.webp',
+    );
+    $img_dir = trailingslashit( get_template_directory() ) . 'assets/images/';
+    $banners = get_posts( array(
+        'post_type'      => 'zorafe_banner',
+        'posts_per_page' => -1,
+        'post_status'    => 'publish',
+    ) );
+    foreach ( $banners as $b ) {
+        $fname = isset( $banner_map[ $b->post_title ] ) ? $banner_map[ $b->post_title ] : '';
+        if ( ! $fname ) {
+            continue;
+        }
+        $src_path = $img_dir . $fname;
+        if ( ! file_exists( $src_path ) ) {
+            continue;
+        }
+        $tmp = wp_tempnam( $fname );
+        if ( $tmp && copy( $src_path, $tmp ) ) {
+            $att_id = media_handle_sideload( array(
+                'name'     => $fname,
+                'tmp_name' => $tmp,
+            ), $b->ID );
+            if ( ! is_wp_error( $att_id ) ) {
+                set_post_thumbnail( $b->ID, $att_id );
+            } else {
+                @unlink( $tmp );
+            }
+        }
+    }
+}
+
+/**
+ * Automatically run 1-time catalog & editorial banner sync on theme deploy, then hand full control to WordPress/Store Admin.
  */
 function zorafe_maybe_auto_sync_catalog() {
     if ( wp_doing_ajax() || wp_doing_cron() ) {
         return;
+    }
+    if ( '2.9.40' !== get_option( 'zorafe_banners_synced_ver' ) ) {
+        update_option( 'zorafe_banners_synced_ver', '2.9.40', true );
+        zorafe_seed_editorial_banners_to_db();
+        zorafe_ensure_winter_banner_in_db();
+        zorafe_ensure_wear_difference_banner_in_db();
+    }
+    if ( '2.9.51' !== get_option( 'zorafe_lookbook_synced_ver' ) ) {
+        update_option( 'zorafe_lookbook_synced_ver', '2.9.51', true );
+        zorafe_sync_lookbook_models_to_db();
+        zorafe_refresh_lookbook_hd_images();
+        zorafe_refresh_seeded_banner_webp();
     }
     if ( '2.9.19' === get_option( 'zorafe_catalog_synced_ver' ) ) {
         return;

@@ -343,7 +343,7 @@ foreach ( $all_products as $lp ) {
             'banners'     => 'Banners',
             'deal'        => 'Deal of the Day',
             'categories'  => 'Categories',
-            'videos'      => 'Features Videos',
+            'videos'      => 'Lookbook',
             'community'   => 'Community',
             'settings'    => 'Settings & Coupons',
         );
@@ -1144,18 +1144,17 @@ foreach ( $all_products as $lp ) {
         <div class="za-grid-2" style="align-items:start;">
             <!-- Left Column: Simple Non-Tech Friendly Form -->
             <div class="za-card">
-                <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px;">
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:14px;">
                     <h2 id="za-banner-form-heading" style="margin:0; border:none; padding:0;">Add New Hero Banner</h2>
                     <button type="button" id="za-banner-cancel-edit" onclick="zorafeResetBannerForm()" style="display:none; padding:5px 10px; font-size:11px; font-weight:600; border:1px solid #d4d4d4; background:#fff; border-radius:6px; cursor:pointer;">Cancel Edit</button>
                 </div>
-                <p style="font-size:12px; color:#525252; margin-top:0; margin-bottom:16px;">Select a style, upload your photo, and check the <strong>Live Preview on the top-right</strong> before saving.</p>
 
                 <form method="post" enctype="multipart/form-data" id="za-banner-main-form">
                     <?php wp_nonce_field( 'zorafe_store_admin_nonce', 'zorafe_admin_nonce' ); ?>
                     <input type="hidden" name="zorafe_admin_action" value="add_banner" />
                     <input type="hidden" name="banner_id" id="za-banner-edit-id" value="0" />
                     <input type="hidden" name="banner_style" id="za-banner-style-select" value="editorial" />
-                    <input type="hidden" name="banner_image_fit" id="za-banner-fit-select" value="cover" />
+                    <input type="hidden" name="banner_image_fit" id="za-banner-fit-select" value="contain" />
 
                     <!-- Step 1: Layout Type Cards -->
                     <div class="za-field">
@@ -1166,8 +1165,8 @@ foreach ( $all_products as $lp ) {
                                 <div style="font-size:10px; opacity:0.8; margin-top:2px;">Image with headline &amp; button</div>
                             </button>
                             <button type="button" class="za-layout-card" data-layout="poster" onclick="zorafePickBannerLayout('poster')" style="padding:10px 8px; border:1px solid #d4d4d4; background:#fff; color:#111; border-radius:8px; text-align:left; cursor:pointer;">
-                                <div style="font-size:12px; font-weight:700;">Canva Poster</div>
-                                <div style="font-size:10px; opacity:0.7; margin-top:2px;">Ready-made design image only</div>
+                                <div style="font-size:12px; font-weight:700;">Full Poster</div>
+                                <div style="font-size:10px; opacity:0.7; margin-top:2px;">Image only</div>
                             </button>
                             <button type="button" class="za-layout-card" data-layout="overlay" onclick="zorafePickBannerLayout('overlay')" style="padding:10px 8px; border:1px solid #d4d4d4; background:#fff; color:#111; border-radius:8px; text-align:left; cursor:pointer;">
                                 <div style="font-size:12px; font-weight:700;">Photo Overlay</div>
@@ -1176,16 +1175,40 @@ foreach ( $all_products as $lp ) {
                         </div>
                     </div>
 
-                    <!-- Step 2: Upload Photo -->
+                    <!-- Step 2: Upload Photo + Built-In Background Remover -->
                     <div class="za-field">
-                        <label>2. Upload Banner Image <span id="za-banner-img-hint" style="font-weight:400; color:#737373;">(Preview updates automatically)</span></label>
+                        <label>2. Upload Banner Image <span id="za-banner-img-hint" style="font-weight:400; color:#737373;"></span></label>
                         <input type="file" id="za-banner-file-input" name="banner_image" accept="image/*" class="za-input" onchange="zorafeHandleBannerFilePreview(this)" />
+                        <div id="za-bg-tools-bar" style="display:none; margin-top:8px; padding:9px 10px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px;">
+                            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px;">
+                                <button type="button" id="za-btn-fast-rembg" onclick="zorafeRemoveBgFast(this)" style="padding:6px 12px; font-size:11px; font-weight:700; border-radius:6px; border:1px solid #111; background:#111; color:#fff; cursor:pointer;">&#9889; Remove Photo Background</button>
+                                <button type="button" id="za-btn-reset-bg" onclick="zorafeResetBannerOriginalImg()" style="display:none; padding:6px 10px; font-size:11px; font-weight:600; border-radius:6px; border:1px solid #fca5a5; background:#fff; color:#b91c1c; cursor:pointer;">Reset Original</button>
+                            </div>
+                            <div id="za-bg-tol-wrap" style="display:none; align-items:center; gap:8px; margin-top:7px;">
+                                <label style="font-size:10px; font-weight:600; color:#475569; margin:0; white-space:nowrap;">Edge Cleanup:</label>
+                                <input type="range" id="za-bg-tol-slider" min="15" max="85" value="38" oninput="zorafeRemoveBgFast(null)" style="flex:1; cursor:pointer;" />
+                            </div>
+                            <p id="za-bg-status-msg" style="margin:6px 0 0; font-size:11px; color:#475569; line-height:1.4;"></p>
+                        </div>
+                        <div id="za-poster-extra-fields" style="display:none; margin-top:10px; padding:10px 12px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px;">
+                            <div class="za-field" style="margin-bottom:10px;">
+                                <label>Mobile Poster Image (Optional)</label>
+                                <input type="file" id="za-banner-mobile-file-input" name="banner_mobile_image" accept="image/*" class="za-input" onchange="zorafeHandleBannerMobilePreview(this)" />
+                            </div>
+                            <div class="za-field" style="margin-bottom:0;">
+                                <label>Header Contrast on Poster</label>
+                                <select id="za-poster-theme-sync" class="za-select" onchange="document.getElementById('za-banner-theme-select').value=this.value; zorafeUpdateBannerPreview();">
+                                    <option value="dark">White Header Text (for Dark Poster)</option>
+                                    <option value="light">Black Header Text (for Light Poster)</option>
+                                </select>
+                            </div>
+                        </div>
                     </div>
 
                     <div id="za-banner-text-fields">
                         <!-- Step 3: Background Color + Photo Fit -->
                         <div class="za-field" id="za-banner-bg-row">
-                            <label>3. Background Color <span style="font-weight:400; color:#737373;">(Text color adjusts automatically)</span></label>
+                            <label>3. Background Color</label>
                             <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
                                 <button type="button" onclick="zorafePickBannerPreset('#111111','dark')" style="display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;border:1px solid #d4d4d4;background:#fff;font-size:11px;font-weight:600;cursor:pointer;"><span style="width:14px;height:14px;border-radius:999px;background:#111111;display:inline-block;"></span>Black</button>
                                 <button type="button" onclick="zorafePickBannerPreset('#1e293b','dark')" style="display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;border:1px solid #d4d4d4;background:#fff;font-size:11px;font-weight:600;cursor:pointer;"><span style="width:14px;height:14px;border-radius:999px;background:#1e293b;display:inline-block;"></span>Navy</button>
@@ -1199,8 +1222,8 @@ foreach ( $all_products as $lp ) {
                         <div class="za-field" id="za-banner-fit-row">
                             <label>Photo Fit Style</label>
                             <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-                                <button type="button" class="za-fit-card" data-fit="cover" onclick="zorafePickBannerFit('cover')" style="padding:8px 10px; border:2px solid #111; background:#111; color:#fff; border-radius:6px; font-size:11px; font-weight:600; cursor:pointer;">Full Photo (Blends with BG)</button>
-                                <button type="button" class="za-fit-card" data-fit="contain" onclick="zorafePickBannerFit('contain')" style="padding:8px 10px; border:1px solid #d4d4d4; background:#fff; color:#111; border-radius:6px; font-size:11px; font-weight:600; cursor:pointer;">Product Cutout (Transparent PNG)</button>
+                                <button type="button" class="za-fit-card" data-fit="contain" onclick="zorafePickBannerFit('contain')" style="padding:8px 10px; border:2px solid #111; background:#111; color:#fff; border-radius:6px; font-size:11px; font-weight:600; cursor:pointer;">Product Cutout (No Crop)</button>
+                                <button type="button" class="za-fit-card" data-fit="cover" onclick="zorafePickBannerFit('cover')" style="padding:8px 10px; border:1px solid #d4d4d4; background:#fff; color:#111; border-radius:6px; font-size:11px; font-weight:600; cursor:pointer;">Model / Full-Bleed Photo</button>
                             </div>
                         </div>
 
@@ -1285,23 +1308,13 @@ foreach ( $all_products as $lp ) {
                 </div>
 
                 <div class="za-card" style="margin-bottom:0;">
-                    <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px;">
-                        <h2 style="margin:0; border:none; padding:0;">Active Hero Banners</h2>
-                        <form method="post" style="display:flex; align-items:center; gap:8px; margin:0;">
-                            <?php wp_nonce_field( 'zorafe_store_admin_nonce', 'zorafe_admin_nonce' ); ?>
-                            <input type="hidden" name="zorafe_admin_action" value="set_banner_mode" />
-                            <?php $cur_bmode = get_option( 'zorafe_banner_mode', 'editorial_demo' ); ?>
-                            <select name="banner_mode" class="za-select" style="min-height:34px; padding:4px 10px; font-size:12px; width:auto;">
-                                <option value="custom" <?php selected( $cur_bmode, 'custom' ); ?>>My Custom Banners</option>
-                                <option value="editorial_demo" <?php selected( $cur_bmode, 'editorial_demo' ); ?>>4-Slide Default Demo</option>
-                            </select>
-                            <button type="submit" class="za-btn za-btn-outline" style="padding:6px 12px; font-size:11px;">Switch</button>
-                        </form>
-                    </div>
+                    <h2 style="margin:0 0 12px 0;">Active Hero Banners</h2>
                     <?php if ( empty( $banners ) ) : ?>
                         <p style="color:#737373;">No banners yet.</p>
                     <?php else : $b_total = count( $banners ); foreach ( $banners as $b_idx => $b ) :
                         $img       = get_the_post_thumbnail_url( $b->ID, 'large' ) ?: '';
+                        $b_mob_id  = (int) get_post_meta( $b->ID, '_zorafe_banner_mobile_image_id', true );
+                        $b_mob_img = $b_mob_id ? ( wp_get_attachment_image_url( $b_mob_id, 'large' ) ?: '' ) : '';
                         $b_style   = get_post_meta( $b->ID, '_zorafe_banner_style', true ) ?: 'editorial';
                         $b_theme   = get_post_meta( $b->ID, '_zorafe_banner_theme', true ) ?: 'dark';
                         $b_bg      = get_post_meta( $b->ID, '_zorafe_banner_bg_color', true ) ?: '#111111';
@@ -1313,19 +1326,20 @@ foreach ( $all_products as $lp ) {
                         $b_cta     = get_post_meta( $b->ID, '_zorafe_banner_cta_text', true ) ?: 'SHOP NOW';
                         $b_link    = get_post_meta( $b->ID, '_zorafe_banner_cta_link', true ) ?: home_url( '/shop/' );
                         $b_payload = wp_json_encode( array(
-                            'id'        => $b->ID,
-                            'title'     => $b->post_title,
-                            'style'     => $b_style,
-                            'theme'     => $b_theme,
-                            'bgColor'    => $b_bg,
-                            'imageFit'   => $b_fit,
-                            'blendWhite' => $b_blend,
-                            'eyebrow'    => $b_eyebrow,
-                            'watermark' => $b_wm,
-                            'subtitle'  => $b_sub,
-                            'ctaText'   => $b_cta,
-                            'ctaLink'   => $b_link,
-                            'image'     => $img,
+                            'id'          => $b->ID,
+                            'title'       => $b->post_title,
+                            'style'       => $b_style,
+                            'theme'       => $b_theme,
+                            'bgColor'     => $b_bg,
+                            'imageFit'    => $b_fit,
+                            'blendWhite'  => $b_blend,
+                            'eyebrow'     => $b_eyebrow,
+                            'watermark'   => $b_wm,
+                            'subtitle'    => $b_sub,
+                            'ctaText'     => $b_cta,
+                            'ctaLink'     => $b_link,
+                            'image'       => $img,
+                            'mobileImage' => $b_mob_img,
                         ) );
                         ?>
                         <div class="za-banner-row" style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; padding:10px 0; border-bottom:1px solid #efefef;">
@@ -1705,40 +1719,42 @@ foreach ( $all_products as $lp ) {
         ?>
         <div class="za-grid-2">
             <div class="za-card">
-                <h2>Add Features Video (Watch &amp; Shop / SHOP THIS)</h2>
+                <h2>Add Lookbook Model (Shop the Look)</h2>
                 <form method="post" enctype="multipart/form-data">
                     <?php wp_nonce_field( 'zorafe_store_admin_nonce', 'zorafe_admin_nonce' ); ?>
                     <input type="hidden" name="zorafe_admin_action" value="add_video" />
 
                     <div class="za-field">
-                        <label>Video Title *</label>
-                        <input type="text" name="video_title" required class="za-input" placeholder="Shadow Runner On-Feet Lookbook" />
+                        <label>Look Heading *</label>
+                        <input type="text" name="video_title" required class="za-input" placeholder="THE ART OF WINTER" />
                     </div>
-                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
-                        <div class="za-field">
-                            <label>Drop Label</label>
-                            <input type="text" name="video_drop" class="za-input" value="ZORAFE — DROP 01" />
+                    <div class="za-field">
+                        <label>Collection / Drop Eyebrow</label>
+                        <input type="text" name="video_drop" class="za-input" value="ZORAFE · COLLECTION" />
+                    </div>
+                    <div class="za-field">
+                        <label>Short Editorial Subtitle</label>
+                        <input type="text" name="video_subtitle" class="za-input" placeholder="Crisp outerwear layers built for Dhaka streets." />
+                    </div>
+                    <div class="za-field">
+                        <label>Full-Body Model Photo * (PNG Cutout or Studio Photo)</label>
+                        <input type="file" id="za-lb-file-input" name="video_cover" accept="image/*" class="za-input" onchange="zorafeHandleLookbookFilePreview(this)" />
+                        <div id="za-lb-preview-box" style="display:none; margin-top:8px; padding:10px; background:#f3f3f1; border:1px solid #e5e5e5; border-radius:6px; text-align:center;">
+                            <img id="za-lb-preview-img" src="" alt="" style="max-height:180px; width:auto; margin:0 auto; display:block;" />
+                            <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:6px; margin-top:8px;">
+                                <button type="button" id="za-lb-btn-rembg" onclick="zorafeRemoveLookbookBg(this)" style="padding:6px 12px; font-size:11px; font-weight:700; border-radius:6px; border:1px solid #111; background:#111; color:#fff; cursor:pointer;">&#9889; Remove Photo Background</button>
+                                <button type="button" id="za-lb-btn-reset" onclick="zorafeResetLookbookImg()" style="display:none; padding:6px 10px; font-size:11px; font-weight:600; border-radius:6px; border:1px solid #fca5a5; background:#fff; color:#b91c1c; cursor:pointer;">Reset</button>
+                            </div>
+                            <div id="za-lb-tol-wrap" style="display:none; align-items:center; gap:8px; margin-top:8px;">
+                                <label style="font-size:10px; font-weight:600; color:#475569; margin:0; white-space:nowrap;">Edge Cleanup:</label>
+                                <input type="range" id="za-lb-tol-slider" min="8" max="60" value="22" oninput="zorafeRemoveLookbookBg(null)" style="flex:1; cursor:pointer;" />
+                            </div>
+                            <p id="za-lb-bg-msg" style="margin:6px 0 0; font-size:11px; color:#475569;"></p>
                         </div>
-                        <div class="za-field">
-                            <label>Duration Badge</label>
-                            <input type="text" name="video_duration" class="za-input" value="0:45" />
-                        </div>
-                    </div>
-                    <div class="za-field">
-                        <label>Subtitle</label>
-                        <input type="text" name="video_subtitle" class="za-input" placeholder="Crisp monochrome street styling." />
-                    </div>
-                    <div class="za-field">
-                        <label>Video URL (YouTube / Shorts / MP4 Link) *</label>
-                        <input type="url" name="video_url" required class="za-input" placeholder="https://www.youtube.com/watch?v=... or .mp4" />
-                    </div>
-                    <div class="za-field">
-                        <label>Cover Thumbnail Image</label>
-                        <input type="file" name="video_cover" accept="image/*" class="za-input" />
                     </div>
                     <div class="za-field" data-za-video-limit-wrap>
                         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-                            <label style="margin:0;">Select up to 4 Related Products (2&times;2 Grid &amp; SHOP THIS Sidebar)</label>
+                            <label style="margin:0;">Select 4 Outfit Products (2&times;2 Grid &amp; SHOP THIS Drawer)</label>
                             <span class="za-vid-limit-counter" style="font-size:11px; font-weight:700; color:#525252;">0 / 4 selected</span>
                         </div>
                         <div style="max-height:170px; overflow-y:auto; border:1px solid #e5e5e5; padding:10px; background:#fafafa;">
@@ -1749,7 +1765,7 @@ foreach ( $all_products as $lp ) {
                                 </label>
                             <?php endforeach; ?>
                         </div>
-                        <small class="za-vid-limit-msg" style="display:none; color:#dc2626; font-weight:600; margin-top:4px;">Maximum 4 products can be selected per video.</small>
+                        <small class="za-vid-limit-msg" style="display:none; color:#dc2626; font-weight:600; margin-top:4px;">Maximum 4 products can be selected per look.</small>
                     </div>
                     <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; align-items:end; margin-bottom:14px;">
                         <div class="za-field" style="margin:0;">
@@ -1761,23 +1777,23 @@ foreach ( $all_products as $lp ) {
                             <span>Show on Homepage</span>
                         </label>
                     </div>
-                    <button type="submit" class="za-btn" style="width:100%;">Publish Video &amp; Products</button>
+                    <button type="submit" class="za-btn" style="width:100%;">Publish Lookbook Model &amp; Products</button>
                 </form>
             </div>
 
             <div class="za-card">
                 <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; border-bottom:1px solid #efefef; padding-bottom:10px; margin-bottom:14px;">
-                    <h2 style="border:none; margin:0; padding:0;">Published Watch &amp; Shop Videos</h2>
+                    <h2 style="border:none; margin:0; padding:0;">Published Lookbook Models</h2>
                     <span id="za-video-active-badge" class="za-badge za-badge-green">
                         <?php echo esc_html( $active_vid_count ); ?> Active on Homepage
                     </span>
                 </div>
                 <?php if ( empty( $videos ) ) : ?>
-                    <p style="color:#737373;">No videos yet.</p>
+                    <p style="color:#737373;">No lookbook models yet.</p>
                 <?php else : ?>
                     <div id="za-video-list">
                         <?php foreach ( $videos as $v_idx => $v ) :
-                            $img       = get_the_post_thumbnail_url( $v->ID, 'thumbnail' );
+                            $img       = get_the_post_thumbnail_url( $v->ID, 'medium' ) ?: get_the_post_thumbnail_url( $v->ID, 'thumbnail' );
                             $links     = (array) get_post_meta( $v->ID, '_zorafe_video_products', true );
                             $is_active = ( '0' !== get_post_meta( $v->ID, '_zorafe_video_active', true ) );
                             $ord_val   = max( 1, (int) $v->menu_order ?: ( $v_idx + 1 ) );
@@ -1788,12 +1804,12 @@ foreach ( $all_products as $lp ) {
                                     <input type="number" min="1" value="<?php echo esc_attr( $ord_val ); ?>" onchange="zorafeSaveVideoControl(this)" class="za-input za-vid-order-inp" style="width:58px; min-height:34px; padding:4px 6px; text-align:center; font-weight:700;" />
                                 </div>
                                 <?php if ( $img ) : ?>
-                                    <img src="<?php echo esc_url( $img ); ?>" alt="" style="width:54px; height:72px; object-fit:cover; border:1px solid #e5e5e5; flex-shrink:0;" />
+                                    <img src="<?php echo esc_url( $img ); ?>" alt="" style="width:54px; height:76px; object-fit:contain; background:#f3f3f1; border:1px solid #e5e5e5; flex-shrink:0;" />
                                 <?php endif; ?>
                                 <div style="flex:1; min-width:0;">
                                     <small style="color:#737373;"><?php echo esc_html( get_post_meta( $v->ID, '_zorafe_video_drop', true ) ); ?></small><br/>
                                     <strong><?php echo esc_html( $v->post_title ); ?></strong><br/>
-                                    <small style="color:#525252;"><?php echo esc_html( count( array_filter( $links ) ) ); ?> linked products (SHOP THIS)</small>
+                                    <small style="color:#525252;"><?php echo esc_html( count( array_filter( $links ) ) ); ?> linked outfit products</small>
                                     <span class="za-save-msg" style="margin-left:8px; font-size:11px; font-weight:600;"></span>
                                 </div>
                                 <div style="display:flex; align-items:center; gap:8px; flex-shrink:0;">
@@ -1806,7 +1822,7 @@ foreach ( $all_products as $lp ) {
                                     </span>
                                 </div>
                                 <button type="button" onclick="zorafeToggleVideoProductsEdit(<?php echo esc_attr( $v->ID ); ?>)" class="za-btn za-btn-outline" style="padding:6px 10px; font-size:10px; flex-shrink:0;">Edit Products</button>
-                                <form method="post" onsubmit="return confirm('Delete this video?');" style="flex-shrink:0;">
+                                <form method="post" onsubmit="return confirm('Delete this lookbook model?');" style="flex-shrink:0;">
                                     <?php wp_nonce_field( 'zorafe_store_admin_nonce', 'zorafe_admin_nonce' ); ?>
                                     <input type="hidden" name="zorafe_admin_action" value="delete_post" />
                                     <input type="hidden" name="post_id" value="<?php echo esc_attr( $v->ID ); ?>" />
@@ -1819,7 +1835,7 @@ foreach ( $all_products as $lp ) {
                                         <input type="hidden" name="zorafe_admin_action" value="update_video_products" />
                                         <input type="hidden" name="video_id" value="<?php echo esc_attr( $v->ID ); ?>" />
                                         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-                                            <p style="font-size:11px; font-weight:700; margin:0; text-transform:uppercase; color:#525252;">Select up to 4 products for &ldquo;SHOP THIS&rdquo;:</p>
+                                            <p style="font-size:11px; font-weight:700; margin:0; text-transform:uppercase; color:#525252;">Select up to 4 products for this look:</p>
                                             <span class="za-vid-limit-counter" style="font-size:11px; font-weight:700; color:#525252;">0 / 4 selected</span>
                                         </div>
                                         <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(190px, 1fr)); gap:6px; max-height:150px; overflow-y:auto; padding:8px; border:1px solid #e5e5e5; background:#fafafa; margin-bottom:6px;">
@@ -1834,7 +1850,7 @@ foreach ( $all_products as $lp ) {
                                                 </label>
                                             <?php endforeach; ?>
                                         </div>
-                                        <small class="za-vid-limit-msg" style="display:none; color:#dc2626; font-weight:600; margin-bottom:8px;">Maximum 4 products can be selected per video.</small>
+                                        <small class="za-vid-limit-msg" style="display:none; color:#dc2626; font-weight:600; margin-bottom:8px;">Maximum 4 products can be selected per look.</small>
                                         <button type="submit" class="za-btn" style="padding:7px 14px; font-size:10px;">Save Products</button>
                                     </form>
                                 </div>
@@ -1920,16 +1936,16 @@ foreach ( $all_products as $lp ) {
                     <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
                         <div class="za-field">
                             <label>Support Phone</label>
-                            <input type="text" name="zorafe_phone" value="<?php echo esc_attr( get_theme_mod( 'zorafe_phone', '01815-608888' ) ); ?>" class="za-input" />
+                            <input type="text" name="zorafe_phone" value="<?php echo esc_attr( get_theme_mod( 'zorafe_phone', '+8801815608888' ) ); ?>" class="za-input" />
                         </div>
                         <div class="za-field">
                             <label>Support Email</label>
-                            <input type="email" name="zorafe_email" value="<?php echo esc_attr( get_theme_mod( 'zorafe_email', 'support@zorafe.com.bd' ) ); ?>" class="za-input" />
+                            <input type="email" name="zorafe_email" value="<?php echo esc_attr( get_theme_mod( 'zorafe_email', 'zorafe82@gmail.com' ) ); ?>" class="za-input" />
                         </div>
                     </div>
                     <div class="za-field">
                         <label>Store Address</label>
-                        <input type="text" name="zorafe_address" value="<?php echo esc_attr( get_theme_mod( 'zorafe_address', 'Chattogram, Bangladesh' ) ); ?>" class="za-input" />
+                        <input type="text" name="zorafe_address" value="<?php echo esc_attr( get_theme_mod( 'zorafe_address', 'Khulshi Nasirabad Properties, Road No- 9, J Noor Tower, Chattogram' ) ); ?>" class="za-input" />
                     </div>
                     <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
                         <div class="za-field">
@@ -2626,6 +2642,145 @@ function zorafeToggleVideoProductsEdit(vid) {
     panel.style.display = (panel.style.display === 'none' || !panel.style.display) ? 'block' : 'none';
 }
 
+let zorafeLbOriginalFile = null;
+function zorafeHandleLookbookFilePreview(input) {
+    if (!input || !input.files || !input.files[0]) return;
+    zorafeLbOriginalFile = input.files[0];
+    const box = document.getElementById('za-lb-preview-box');
+    const img = document.getElementById('za-lb-preview-img');
+    const msg = document.getElementById('za-lb-bg-msg');
+    const resetBtn = document.getElementById('za-lb-btn-reset');
+    const tolWrap = document.getElementById('za-lb-tol-wrap');
+    if (img) img.src = URL.createObjectURL(zorafeLbOriginalFile);
+    if (box) box.style.display = 'block';
+    if (resetBtn) resetBtn.style.display = 'none';
+    if (tolWrap) tolWrap.style.display = 'none';
+    if (msg) {
+        msg.textContent = 'Model photo loaded. Click "Remove Photo Background" for a transparent cutout.';
+        msg.style.color = '#475569';
+    }
+}
+
+async function zorafeRemoveLookbookBg(btn) {
+    if (!zorafeLbOriginalFile) return;
+    const origTxt = btn ? btn.textContent : '';
+    const msg = document.getElementById('za-lb-bg-msg');
+    const imgEl = document.getElementById('za-lb-preview-img');
+    try {
+        if (btn) { btn.disabled = true; btn.textContent = 'Removing BG...'; }
+        const url = URL.createObjectURL(zorafeLbOriginalFile);
+        const img = await new Promise((resolve, reject) => {
+            const i = new Image();
+            i.onload = () => resolve(i);
+            i.onerror = reject;
+            i.src = url;
+        });
+        URL.revokeObjectURL(url);
+        const maxDim = 960;
+        let w = img.naturalWidth || img.width;
+        let h = img.naturalHeight || img.height;
+        if (w > maxDim || h > maxDim) {
+            const sc = maxDim / Math.max(w, h);
+            w = Math.round(w * sc);
+            h = Math.round(h * sc);
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+        const imgData = ctx.getImageData(0, 0, w, h);
+        const d = imgData.data;
+        const sample = (x, y) => { const idx = (y * w + x) * 4; return [d[idx], d[idx + 1], d[idx + 2]]; };
+        const corners = [sample(2, 2), sample(w - 3, 2), sample(2, h - 3), sample(w - 3, h - 3)];
+        const bgR = Math.round(corners.reduce((a, c) => a + c[0], 0) / 4);
+        const bgG = Math.round(corners.reduce((a, c) => a + c[1], 0) / 4);
+        const bgB = Math.round(corners.reduce((a, c) => a + c[2], 0) / 4);
+        const tol = parseInt(document.getElementById('za-lb-tol-slider')?.value || '22', 10) || 22;
+        const visited = new Uint8Array(w * h);
+        const isBg = new Uint8Array(w * h);
+        const queue = new Int32Array(w * h);
+        let head = 0, tail = 0;
+        const push = (idx) => { if (!visited[idx]) { visited[idx] = 1; queue[tail++] = idx; } };
+        for (let x = 0; x < w; x++) { push(x); push((h - 1) * w + x); }
+        for (let y = 0; y < h; y++) { push(y * w); push(y * w + (w - 1)); }
+        while (head < tail) {
+            const idx = queue[head++];
+            const p = idx * 4;
+            if (Math.abs(d[p] - bgR) <= tol && Math.abs(d[p + 1] - bgG) <= tol && Math.abs(d[p + 2] - bgB) <= tol) {
+                isBg[idx] = 1;
+                const x = idx % w;
+                const y = (idx - x) / w;
+                if (x > 0) push(idx - 1);
+                if (x + 1 < w) push(idx + 1);
+                if (y > 0) push(idx - w);
+                if (y + 1 < h) push(idx + w);
+            }
+        }
+        let minX = w, minY = h, maxX = 0, maxY = 0;
+        for (let idx = 0; idx < w * h; idx++) {
+            const p = idx * 4;
+            if (isBg[idx]) {
+                d[p + 3] = 0;
+            } else if (d[p + 3] > 20) {
+                const x = idx % w;
+                const y = (idx - x) / w;
+                if (x < minX) minX = x;
+                if (x > maxX) maxX = x;
+                if (y < minY) minY = y;
+                if (y > maxY) maxY = y;
+            }
+        }
+        ctx.putImageData(imgData, 0, 0);
+        let out = canvas;
+        if (maxX > minX && maxY > minY) {
+            const cx = Math.max(0, minX - 4);
+            const cy = Math.max(0, minY - 6);
+            const cw = Math.min(w - cx, (maxX - minX) + 8);
+            const ch = Math.min(h - cy, (maxY - minY) + 6);
+            out = document.createElement('canvas');
+            out.width = cw;
+            out.height = ch;
+            out.getContext('2d').drawImage(canvas, cx, cy, cw, ch, 0, 0, cw, ch);
+        }
+        const blob = await new Promise((resolve) => out.toBlob(resolve, 'image/png'));
+        const fileInput = document.getElementById('za-lb-file-input');
+        const pngFile = new File([blob], (zorafeLbOriginalFile.name || 'lookbook').replace(/\.[^.]+$/, '') + '-cutout.png', { type: 'image/png' });
+        if (fileInput && typeof DataTransfer !== 'undefined') {
+            const dt = new DataTransfer();
+            dt.items.add(pngFile);
+            fileInput.files = dt.files;
+        }
+        if (imgEl) imgEl.src = URL.createObjectURL(pngFile);
+        const resetBtn = document.getElementById('za-lb-btn-reset');
+        const tolWrap = document.getElementById('za-lb-tol-wrap');
+        if (resetBtn) resetBtn.style.display = 'inline-block';
+        if (tolWrap) tolWrap.style.display = 'flex';
+        if (msg) { msg.textContent = 'Background removed cleanly!'; msg.style.color = '#15803d'; }
+    } catch (err) {
+        if (msg) { msg.textContent = 'Could not auto-remove background.'; msg.style.color = '#b91c1c'; }
+    } finally {
+        if (btn) { btn.disabled = false; btn.textContent = origTxt; }
+    }
+}
+
+function zorafeResetLookbookImg() {
+    const fileInput = document.getElementById('za-lb-file-input');
+    const imgEl = document.getElementById('za-lb-preview-img');
+    const resetBtn = document.getElementById('za-lb-btn-reset');
+    const tolWrap = document.getElementById('za-lb-tol-wrap');
+    const msg = document.getElementById('za-lb-bg-msg');
+    if (zorafeLbOriginalFile && fileInput && typeof DataTransfer !== 'undefined') {
+        const dt = new DataTransfer();
+        dt.items.add(zorafeLbOriginalFile);
+        fileInput.files = dt.files;
+        if (imgEl) imgEl.src = URL.createObjectURL(zorafeLbOriginalFile);
+    }
+    if (resetBtn) resetBtn.style.display = 'none';
+    if (tolWrap) tolWrap.style.display = 'none';
+    if (msg) { msg.textContent = 'Original image restored.'; msg.style.color = '#475569'; }
+}
+
 (function zorafeInitVideoProductLimits() {
     const maxAllowed = 4;
     document.querySelectorAll('[data-za-video-limit-wrap]').forEach(function (wrap) {
@@ -2783,9 +2938,13 @@ function zorafeToggleBannerStyleFields(styleVal) {
     const titleInp = document.getElementById('za-banner-title-input');
     const bgRow = document.getElementById('za-banner-bg-row');
     const fitRow = document.getElementById('za-banner-fit-row');
+    const posterExtra = document.getElementById('za-poster-extra-fields');
+    const bgToolsBar = document.getElementById('za-bg-tools-bar');
     const isPoster = (styleVal === 'poster');
     const isOverlay = (styleVal === 'overlay');
     if (wrap) wrap.style.display = isPoster ? 'none' : 'block';
+    if (posterExtra) posterExtra.style.display = isPoster ? 'block' : 'none';
+    if (bgToolsBar && isPoster) bgToolsBar.style.display = 'none';
     if (bgRow) bgRow.style.display = isOverlay ? 'none' : 'block';
     if (fitRow) fitRow.style.display = isOverlay ? 'none' : 'block';
     if (titleInp) titleInp.required = !isPoster;
@@ -2808,12 +2967,21 @@ function zorafeEditBanner(data) {
     document.getElementById('za-banner-link-input').value = data.ctaLink || '';
     document.getElementById('za-banner-bg-input').value = data.bgColor || '#111111';
     document.getElementById('za-banner-theme-select').value = data.theme || 'dark';
+    const posterThemeSync = document.getElementById('za-poster-theme-sync');
+    if (posterThemeSync) posterThemeSync.value = data.theme || 'dark';
     const blendInp = document.getElementById('za-banner-blend-input');
     if (blendInp) blendInp.checked = !!data.blendWhite;
     if (data.image) zorafeBannerPreviewImgUrl = data.image;
+    zorafeBannerMobilePreviewImgUrl = data.mobileImage || '';
+    zorafeBannerOriginalFile = null;
+    zorafeBannerOriginalUrl = data.image || '';
+    const bgToolsBar = document.getElementById('za-bg-tools-bar');
+    const resetBgBtn = document.getElementById('za-btn-reset-bg');
+    if (bgToolsBar) bgToolsBar.style.display = (data.image && data.style !== 'poster') ? 'block' : 'none';
+    if (resetBgBtn) resetBgBtn.style.display = 'none';
 
     zorafePickBannerLayout(data.style || 'editorial');
-    zorafePickBannerFit(data.imageFit || 'cover');
+    zorafePickBannerFit(data.imageFit || 'contain');
     window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
@@ -2824,14 +2992,22 @@ function zorafeResetBannerForm() {
     document.getElementById('za-banner-cancel-edit').style.display = 'none';
     document.getElementById('za-banner-submit-btn').textContent = 'Publish Banner';
     document.getElementById('za-banner-img-hint').textContent = '(Preview updates automatically)';
+    zorafeBannerOriginalFile = null;
+    zorafeBannerOriginalUrl = '';
+    zorafeBannerMobilePreviewImgUrl = '';
+    const bgToolsBar = document.getElementById('za-bg-tools-bar');
+    const resetBgBtn = document.getElementById('za-btn-reset-bg');
+    if (bgToolsBar) bgToolsBar.style.display = 'none';
+    if (resetBgBtn) resetBgBtn.style.display = 'none';
     zorafeBannerPreviewImgUrl = 'https://images.unsplash.com/photo-1600269452121-4f2416e55c28?auto=format&fit=crop&w=800&q=80';
     zorafePickBannerLayout('editorial');
-    zorafePickBannerFit('cover');
+    zorafePickBannerFit('contain');
     zorafePickBannerPreset('#111111', 'dark');
 }
 
 let zorafeBannerPreviewMode = 'desktop';
 let zorafeBannerPreviewImgUrl = 'https://images.unsplash.com/photo-1600269452121-4f2416e55c28?auto=format&fit=crop&w=800&q=80';
+let zorafeBannerMobilePreviewImgUrl = '';
 
 function zorafePickBannerPreset(hex, themeVal) {
     const bgInp = document.getElementById('za-banner-bg-input');
@@ -2857,11 +3033,219 @@ function zorafeSetPreviewMode(mode) {
     zorafeUpdateBannerPreview();
 }
 
-function zorafeHandleBannerFilePreview(input) {
+let zorafeBannerOriginalFile = null;
+let zorafeBannerOriginalUrl = '';
+
+function zorafeSetBgStatus(msg, isErr) {
+    const el = document.getElementById('za-bg-status-msg');
+    if (!el) return;
+    el.textContent = msg;
+    el.style.color = isErr ? '#b91c1c' : '#15803d';
+}
+
+function zorafeApplyProcessedBlobToInput(blob, filename) {
+    const fileInput = document.getElementById('za-banner-file-input');
+    const cleanName = (filename || 'banner-cutout').replace(/\.[^.]+$/, '') + '-cutout.png';
+    const pngFile = new File([blob], cleanName, { type: 'image/png' });
+    if (fileInput && typeof DataTransfer !== 'undefined') {
+        const dt = new DataTransfer();
+        dt.items.add(pngFile);
+        fileInput.files = dt.files;
+    }
+    zorafeBannerPreviewImgUrl = URL.createObjectURL(pngFile);
+    const resetBtn = document.getElementById('za-btn-reset-bg');
+    if (resetBtn) resetBtn.style.display = 'inline-block';
+    zorafePickBannerFit('contain');
+}
+
+function zorafeResetBannerOriginalImg() {
+    const fileInput = document.getElementById('za-banner-file-input');
+    if (zorafeBannerOriginalFile && fileInput && typeof DataTransfer !== 'undefined') {
+        const dt = new DataTransfer();
+        dt.items.add(zorafeBannerOriginalFile);
+        fileInput.files = dt.files;
+        zorafeBannerPreviewImgUrl = URL.createObjectURL(zorafeBannerOriginalFile);
+    } else if (zorafeBannerOriginalUrl) {
+        zorafeBannerPreviewImgUrl = zorafeBannerOriginalUrl;
+    }
+    const resetBtn = document.getElementById('za-btn-reset-bg');
+    const tolWrap = document.getElementById('za-bg-tol-wrap');
+    if (resetBtn) resetBtn.style.display = 'none';
+    if (tolWrap) tolWrap.style.display = 'none';
+    zorafeSetBgStatus('Restored original image.', false);
+    zorafeUpdateBannerPreview();
+}
+
+function zorafeHandleBannerMobilePreview(input) {
     if (input && input.files && input.files[0]) {
-        zorafeBannerPreviewImgUrl = URL.createObjectURL(input.files[0]);
+        zorafeBannerMobilePreviewImgUrl = URL.createObjectURL(input.files[0]);
         zorafeUpdateBannerPreview();
     }
+}
+
+function zorafeHandleBannerFilePreview(input) {
+    if (input && input.files && input.files[0]) {
+        zorafeBannerOriginalFile = input.files[0];
+        zorafeBannerOriginalUrl = URL.createObjectURL(input.files[0]);
+        zorafeBannerPreviewImgUrl = zorafeBannerOriginalUrl;
+        const styleVal = (document.getElementById('za-banner-style-select')?.value) || 'editorial';
+        const bar = document.getElementById('za-bg-tools-bar');
+        const resetBtn = document.getElementById('za-btn-reset-bg');
+        const tolWrap = document.getElementById('za-bg-tol-wrap');
+        if (bar) bar.style.display = (styleVal === 'poster') ? 'none' : 'block';
+        if (resetBtn) resetBtn.style.display = 'none';
+        if (tolWrap) tolWrap.style.display = 'none';
+        zorafeSetBgStatus('Photo loaded! Click "Remove Photo Background" to make white/solid backgrounds transparent.', false);
+        zorafeUpdateBannerPreview();
+    }
+}
+
+async function zorafeGetSourceBlobForRembg() {
+    if (zorafeBannerOriginalFile) return zorafeBannerOriginalFile;
+    if (zorafeBannerPreviewImgUrl) {
+        const res = await fetch(zorafeBannerPreviewImgUrl);
+        return await res.blob();
+    }
+    return null;
+}
+
+async function zorafeRemoveBgFast(btn) {
+    const origText = btn ? btn.textContent : '';
+    try {
+        if (btn) { btn.disabled = true; btn.textContent = 'Removing BG...'; }
+        zorafeSetBgStatus('Removing solid studio background...', false);
+        const srcBlob = await zorafeGetSourceBlobForRembg();
+        if (!srcBlob) {
+            zorafeSetBgStatus('Please upload an image first.', true);
+            return;
+        }
+        const imgUrl = URL.createObjectURL(srcBlob);
+        const img = await new Promise((resolve, reject) => {
+            const i = new Image();
+            i.crossOrigin = 'anonymous';
+            i.onload = () => resolve(i);
+            i.onerror = reject;
+            i.src = imgUrl;
+        });
+        URL.revokeObjectURL(imgUrl);
+
+        const maxDim = 1100;
+        let w = img.naturalWidth || img.width;
+        let h = img.naturalHeight || img.height;
+        if (w > maxDim || h > maxDim) {
+            const scale = maxDim / Math.max(w, h);
+            w = Math.round(w * scale);
+            h = Math.round(h * scale);
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+        const imgData = ctx.getImageData(0, 0, w, h);
+        const d = imgData.data;
+
+        const sample = (x, y) => {
+            const i = (y * w + x) * 4;
+            return [d[i], d[i + 1], d[i + 2]];
+        };
+        const corners = [sample(2, 2), sample(w - 3, 2), sample(2, h - 3), sample(w - 3, h - 3)];
+        const bgR = Math.round(corners.reduce((a, c) => a + c[0], 0) / 4);
+        const bgG = Math.round(corners.reduce((a, c) => a + c[1], 0) / 4);
+        const bgB = Math.round(corners.reduce((a, c) => a + c[2], 0) / 4);
+
+        const tol = parseInt(document.getElementById('za-bg-tol-slider')?.value || '38', 10) || 38;
+        const visited = new Uint8Array(w * h);
+        const isBgMask = new Uint8Array(w * h);
+        const queue = new Int32Array(w * h);
+        let head = 0, tail = 0;
+
+        const push = (idx) => {
+            if (!visited[idx]) {
+                visited[idx] = 1;
+                queue[tail++] = idx;
+            }
+        };
+        for (let x = 0; x < w; x++) {
+            push(x);
+            push((h - 1) * w + x);
+        }
+        for (let y = 0; y < h; y++) {
+            push(y * w);
+            push(y * w + (w - 1));
+        }
+
+        while (head < tail) {
+            const idx = queue[head++];
+            const p = idx * 4;
+            if (Math.abs(d[p] - bgR) <= tol && Math.abs(d[p + 1] - bgG) <= tol && Math.abs(d[p + 2] - bgB) <= tol) {
+                isBgMask[idx] = 1;
+                const x = idx % w;
+                const y = (idx - x) / w;
+                if (x > 0) push(idx - 1);
+                if (x + 1 < w) push(idx + 1);
+                if (y > 0) push(idx - w);
+                if (y + 1 < h) push(idx + w);
+            }
+        }
+
+        let minX = w, minY = h, maxX = 0, maxY = 0;
+        for (let idx = 0; idx < w * h; idx++) {
+            const p = idx * 4;
+            if (isBgMask[idx]) {
+                d[p + 3] = 0;
+            } else {
+                const x = idx % w;
+                const y = (idx - x) / w;
+                let bgNeighbors = 0;
+                if (x > 0 && isBgMask[idx - 1]) bgNeighbors++;
+                if (x + 1 < w && isBgMask[idx + 1]) bgNeighbors++;
+                if (y > 0 && isBgMask[idx - w]) bgNeighbors++;
+                if (y + 1 < h && isBgMask[idx + w]) bgNeighbors++;
+                if (bgNeighbors > 0) {
+                    const diff = (Math.abs(d[p] - bgR) + Math.abs(d[p + 1] - bgG) + Math.abs(d[p + 2] - bgB)) / 3;
+                    if (diff < tol + 24) {
+                        d[p + 3] = Math.min(d[p + 3], Math.round((diff / (tol + 24)) * 200));
+                    }
+                }
+                if (d[p + 3] > 20) {
+                    if (x < minX) minX = x;
+                    if (x > maxX) maxX = x;
+                    if (y < minY) minY = y;
+                    if (y > maxY) maxY = y;
+                }
+            }
+        }
+        ctx.putImageData(imgData, 0, 0);
+
+        let outCanvas = canvas;
+        if (maxX > minX && maxY > minY) {
+            const pad = 6;
+            const cx = Math.max(0, minX - pad);
+            const cy = Math.max(0, minY - pad);
+            const cw = Math.min(w - cx, (maxX - minX) + pad * 2);
+            const ch = Math.min(h - cy, (maxY - minY) + pad * 2);
+            outCanvas = document.createElement('canvas');
+            outCanvas.width = cw;
+            outCanvas.height = ch;
+            outCanvas.getContext('2d').drawImage(canvas, cx, cy, cw, ch, 0, 0, cw, ch);
+        }
+
+        const pngBlob = await new Promise((resolve) => outCanvas.toBlob(resolve, 'image/png'));
+        zorafeApplyProcessedBlobToInput(pngBlob, zorafeBannerOriginalFile ? zorafeBannerOriginalFile.name : 'banner.png');
+        const tolWrap = document.getElementById('za-bg-tol-wrap');
+        if (tolWrap) tolWrap.style.display = 'flex';
+        zorafeSetBgStatus('Background removed instantly! Adjust "Edge Cleanup" slider if any edge remains.', false);
+    } catch (err) {
+        console.error(err);
+        zorafeSetBgStatus('Could not remove background automatically. Try uploading a PNG.', true);
+    } finally {
+        if (btn) { btn.disabled = false; btn.textContent = origText; }
+    }
+}
+
+if (document.getElementById('za-banner-preview-stage')) {
+    document.addEventListener('DOMContentLoaded', zorafeUpdateBannerPreview);
 }
 
 function zorafeUpdateBannerPreview() {
@@ -2902,8 +3286,9 @@ function zorafeUpdateBannerPreview() {
     stage.style.padding = isMob ? '16px 14px 20px' : '18px 22px';
 
     if (imgEl) {
-        imgEl.src = zorafeBannerPreviewImgUrl;
-        imgEl.style.objectFit = isCover ? 'cover' : 'contain';
+        const useMobPoster = (isPoster && isMob && zorafeBannerMobilePreviewImgUrl);
+        imgEl.src = useMobPoster ? zorafeBannerMobilePreviewImgUrl : zorafeBannerPreviewImgUrl;
+        imgEl.style.objectFit = isPoster ? (useMobPoster ? 'cover' : 'contain') : (isCover ? 'cover' : 'contain');
         imgEl.style.opacity = isOverlay ? '0.6' : '1';
         imgEl.style.mixBlendMode = (!isCover && blendWhite) ? 'multiply' : 'normal';
         imgEl.style.webkitMaskImage = 'none';
@@ -2975,8 +3360,9 @@ function zorafeUpdateBannerPreview() {
     }
     if (btnEl) {
         btnEl.textContent = ctaVal;
-        btnEl.style.background = (isLight && !isOverlay) ? '#111111' : '#d4d4d4';
-        btnEl.style.color = (isLight && !isOverlay) ? '#ffffff' : '#111111';
+        btnEl.style.borderRadius = (isCover && !isOverlay) ? '0' : '999px';
+        btnEl.style.background = (isLight && !isOverlay) ? '#111111' : '#ffffff';
+        btnEl.style.color = (isLight && !isOverlay) ? '#ffffff' : '#000000';
     }
 }
 

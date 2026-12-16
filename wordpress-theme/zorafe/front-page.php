@@ -2,40 +2,72 @@
 get_header();
 
 $shop_url = function_exists( 'wc_get_page_permalink' ) ? wc_get_page_permalink( 'shop' ) : home_url( '/shop/' );
+$img_base = get_template_directory_uri() . '/assets/images/';
 
-// 1. Query Hero Banners (4-Slide Editorial Showcase or Custom Store Admin Banners)
-$banner_mode  = get_option( 'zorafe_banner_mode', 'editorial_demo' );
+// 1. Query Hero Banners (Always managed from Store Admin; falls back to 4-Slide Editorial if empty)
 $banner_posts = get_posts( array(
     'post_type'      => 'zorafe_banner',
-    'posts_per_page' => 6,
-    'orderby'        => 'menu_order',
-    'order'          => 'ASC',
+    'posts_per_page' => 10,
+    'post_status'    => 'publish',
+    'orderby'        => array( 'menu_order' => 'ASC', 'ID' => 'ASC' ),
 ) );
 
 $banners = array();
-if ( 'custom' === $banner_mode && ! empty( $banner_posts ) ) {
+if ( ! empty( $banner_posts ) ) {
     foreach ( $banner_posts as $bp ) {
-        $img = get_the_post_thumbnail_url( $bp->ID, 'full' );
+        $img    = get_the_post_thumbnail_url( $bp->ID, 'full' );
+        $mob_id = (int) get_post_meta( $bp->ID, '_zorafe_banner_mobile_image_id', true );
         $banners[] = array(
-            'style'      => get_post_meta( $bp->ID, '_zorafe_banner_style', true ) ?: 'editorial',
-            'theme'      => get_post_meta( $bp->ID, '_zorafe_banner_theme', true ) ?: 'dark',
-            'bgColor'    => get_post_meta( $bp->ID, '_zorafe_banner_bg_color', true ) ?: '#111111',
-            'imageFit'   => get_post_meta( $bp->ID, '_zorafe_banner_image_fit', true ) ?: 'contain',
-            'blendWhite' => ( '1' === get_post_meta( $bp->ID, '_zorafe_banner_blend_white', true ) ),
-            'eyebrow'    => get_post_meta( $bp->ID, '_zorafe_banner_eyebrow', true ) ?: '',
-            'watermark'  => get_post_meta( $bp->ID, '_zorafe_banner_watermark', true ) ?: '',
-            'title'      => $bp->post_title,
-            'subtitle'   => get_post_meta( $bp->ID, '_zorafe_banner_subtitle', true ) ?: 'WHERE MINIMAL MEETS CULTURE — INTRODUCING OUR MONOCHROME DROP.',
-            'ctaText'    => get_post_meta( $bp->ID, '_zorafe_banner_cta_text', true ) ?: 'Shop Now',
-            'ctaLink'    => get_post_meta( $bp->ID, '_zorafe_banner_cta_link', true ) ?: $shop_url,
-            'image'      => $img ?: ( get_template_directory_uri() . '/assets/images/banner-cutout-shoes.png' ),
-            'isSample'   => false,
+            'style'       => get_post_meta( $bp->ID, '_zorafe_banner_style', true ) ?: 'editorial',
+            'theme'       => get_post_meta( $bp->ID, '_zorafe_banner_theme', true ) ?: 'dark',
+            'bgColor'     => get_post_meta( $bp->ID, '_zorafe_banner_bg_color', true ) ?: '#111111',
+            'imageFit'    => get_post_meta( $bp->ID, '_zorafe_banner_image_fit', true ) ?: 'contain',
+            'blendWhite'  => ( '1' === get_post_meta( $bp->ID, '_zorafe_banner_blend_white', true ) ),
+            'eyebrow'     => get_post_meta( $bp->ID, '_zorafe_banner_eyebrow', true ) ?: '',
+            'watermark'   => get_post_meta( $bp->ID, '_zorafe_banner_watermark', true ) ?: '',
+            'title'       => $bp->post_title,
+            'subtitle'    => get_post_meta( $bp->ID, '_zorafe_banner_subtitle', true ) ?: 'WHERE MINIMAL MEETS CULTURE — INTRODUCING OUR MONOCHROME DROP.',
+            'ctaText'     => get_post_meta( $bp->ID, '_zorafe_banner_cta_text', true ) ?: 'Shop Now',
+            'ctaLink'     => get_post_meta( $bp->ID, '_zorafe_banner_cta_link', true ) ?: $shop_url,
+            'image'       => $img ?: ( get_template_directory_uri() . '/assets/images/banner-cutout-shoes.webp' ),
+            'mobileImage' => $mob_id ? ( wp_get_attachment_image_url( $mob_id, 'full' ) ?: '' ) : '',
+            'isSample'    => false,
         );
     }
 }
 if ( empty( $banners ) ) {
-    $img_base = get_template_directory_uri() . '/assets/images/';
     $banners  = array(
+        array(
+            'style'      => 'editorial',
+            'theme'      => 'dark',
+            'bgColor'    => '#000000',
+            'imageFit'   => 'cover',
+            'blendWhite' => false,
+            'eyebrow'    => 'WINTER COLLECTION',
+            'watermark'  => '',
+            'title'      => "Stay Warm.\nLook Sharp.",
+            'subtitle'   => 'PREMIUM WINTER WEAR  ·  TIMELESS STYLE',
+            'ctaText'    => 'SHOP NOW',
+            'ctaLink'    => $shop_url,
+            'image'      => $img_base . 'banner-winter-model.jpg',
+            'isSample'   => false,
+        ),
+        array(
+            'style'       => 'poster',
+            'theme'       => 'light',
+            'bgColor'     => '#f2f3f6',
+            'imageFit'    => 'cover',
+            'blendWhite'  => false,
+            'eyebrow'     => '',
+            'watermark'   => '',
+            'title'       => "Wear the\nDifference.",
+            'subtitle'    => '',
+            'ctaText'     => 'SHOP NOW',
+            'ctaLink'     => $shop_url,
+            'image'       => $img_base . 'banner-poster-wear-desktop.jpg',
+            'mobileImage' => $img_base . 'banner-poster-wear-mobile.jpg',
+            'isSample'    => false,
+        ),
         array(
             'style'      => 'editorial',
             'theme'      => 'dark',
@@ -48,7 +80,7 @@ if ( empty( $banners ) ) {
             'subtitle'   => "MEN'S FOOTWEAR FOR EVERY STREET",
             'ctaText'    => 'SHOP SHOES',
             'ctaLink'    => $shop_url,
-            'image'      => $img_base . 'banner-cutout-shoes.png',
+            'image'      => $img_base . 'banner-cutout-shoes.webp',
             'isSample'   => false,
         ),
         array(
@@ -63,7 +95,7 @@ if ( empty( $banners ) ) {
             'subtitle'   => 'OBSIDIAN MESH TRAINER · Tk 4,650',
             'ctaText'    => 'SHOP SNEAKERS',
             'ctaLink'    => home_url( '/product-category/sneakers/' ),
-            'image'      => $img_base . 'banner-cutout-sneakers.png',
+            'image'      => $img_base . 'banner-cutout-sneakers.webp',
             'isSample'   => false,
         ),
         array(
@@ -78,7 +110,7 @@ if ( empty( $banners ) ) {
             'subtitle'   => 'CLEAN CUTS. EVERYDAY CONFIDENCE.',
             'ctaText'    => 'SHOP CLOTHING',
             'ctaLink'    => $shop_url,
-            'image'      => $img_base . 'banner-cutout-clothing.png',
+            'image'      => $img_base . 'banner-cutout-clothing.webp',
             'isSample'   => false,
         ),
         array(
@@ -93,7 +125,7 @@ if ( empty( $banners ) ) {
             'subtitle'   => 'THE DETAILS THAT MAKE THE DIFFERENCE',
             'ctaText'    => 'SHOP ACCESSORIES',
             'ctaLink'    => $shop_url,
-            'image'      => $img_base . 'banner-cutout-accessories.png',
+            'image'      => $img_base . 'banner-cutout-accessories.webp',
             'isSample'   => false,
         ),
     );
@@ -108,7 +140,7 @@ $wc_products = function_exists( 'wc_get_products' )
     ? wc_get_products( array( 'limit' => 24, 'status' => 'publish', 'orderby' => 'date', 'order' => 'DESC' ) )
     : array();
 
-// 4. Query Features Videos (Watch & Shop — admin-controlled Active status & Serial order)
+// 4. Query Lookbook Models (Splayd-style Full-Body Interactive Carousel — admin-controlled via zorafe_video CPT)
 $all_video_posts = get_posts( array(
     'post_type'      => 'zorafe_video',
     'posts_per_page' => 50,
@@ -119,39 +151,88 @@ $video_posts = array_values( array_filter( $all_video_posts, function( $vp ) {
     return '0' !== get_post_meta( $vp->ID, '_zorafe_video_active', true );
 } ) );
 
+$zorafe_slice_distinct_products = function( $pool, $offset_idx ) {
+    $total = count( $pool );
+    if ( 0 === $total ) {
+        return array();
+    }
+    $picked = array();
+    for ( $k = 0; $k < min( 4, $total ); $k++ ) {
+        $picked[] = $pool[ ( ( $offset_idx * 4 ) + $k ) % $total ];
+    }
+    return $picked;
+};
+
 $video_sets = array();
-foreach ( $video_posts as $vp ) {
-    $linked_ids = (array) get_post_meta( $vp->ID, '_zorafe_video_products', true );
+foreach ( $video_posts as $vp_idx => $vp ) {
+    $linked_ids      = (array) get_post_meta( $vp->ID, '_zorafe_video_products', true );
     $linked_products = array();
     if ( function_exists( 'wc_get_product' ) ) {
         foreach ( array_slice( $linked_ids, 0, 4 ) as $pid ) {
             $p = wc_get_product( $pid );
-            if ( $p ) $linked_products[] = $p;
+            if ( $p ) {
+                $linked_products[] = $p;
+            }
         }
     }
     if ( empty( $linked_products ) && ! empty( $wc_products ) ) {
-        $linked_products = array_slice( $wc_products, 0, 4 );
+        $linked_products = $zorafe_slice_distinct_products( $wc_products, $vp_idx );
     }
+    $fallback_img = $img_base . 'lookbook-model-' . ( ( $vp_idx % 5 ) + 1 ) . '.webp';
+    $thumb_url    = get_the_post_thumbnail_url( $vp->ID, 'full' ) ?: $fallback_img;
+    $is_cutout    = ( '1' === get_post_meta( $vp->ID, '_zorafe_lookbook_cutout', true ) ) || ( false !== stripos( $thumb_url, '.png' ) ) || ( false !== stripos( $thumb_url, '.webp' ) );
     $video_sets[] = array(
-        'dropLabel' => get_post_meta( $vp->ID, '_zorafe_video_drop', true ) ?: 'ZORAFE — DROP 01',
+        'dropLabel' => get_post_meta( $vp->ID, '_zorafe_video_drop', true ) ?: 'ZORAFE · DROP 01',
         'heading'   => $vp->post_title,
-        'subtitle'  => get_post_meta( $vp->ID, '_zorafe_video_subtitle', true ) ?: 'Crisp silhouettes, monochrome palettes, and effortless Dhaka street styling.',
-        'videoUrl'  => get_post_meta( $vp->ID, '_zorafe_video_url', true ) ?: 'https://www.youtube.com/embed/dQw4w9WgXcQ?autoplay=1',
-        'duration'  => get_post_meta( $vp->ID, '_zorafe_video_duration', true ) ?: '0:42',
-        'cover'     => get_the_post_thumbnail_url( $vp->ID, 'large' ) ?: 'https://images.unsplash.com/photo-1552346154-21d32810aba3?auto=format&fit=crop&w=1000&q=85',
+        'subtitle'  => get_post_meta( $vp->ID, '_zorafe_video_subtitle', true ) ?: 'Crisp silhouettes, monochrome palettes, and effortless street styling.',
+        'cover'     => $thumb_url,
+        'isCutout'  => $is_cutout,
         'products'  => $linked_products,
     );
 }
 if ( empty( $all_video_posts ) ) {
-    $video_sets[] = array(
-        'dropLabel' => 'ZORAFE — DROP 01',
-        'heading'   => 'THE ART OF MONOCHROME',
-        'subtitle'  => 'Crisp silhouettes, monochrome palettes, and effortless Dhaka street styling.',
-        'videoUrl'  => 'https://www.youtube.com/embed/dQw4w9WgXcQ?autoplay=1',
-        'duration'  => '0:42',
-        'cover'     => 'https://images.unsplash.com/photo-1552346154-21d32810aba3?auto=format&fit=crop&w=1000&q=85',
-        'products'  => array_slice( $wc_products, 0, 4 ),
+    $default_looks = array(
+        array(
+            'dropLabel' => 'ZORAFE · WINTER EDIT',
+            'heading'   => 'THE ART OF WINTER',
+            'subtitle'  => 'Crisp outerwear layers built for Dhaka streets.',
+            'img'       => 'lookbook-model-1.webp',
+        ),
+        array(
+            'dropLabel' => 'ZORAFE · MONOCHROME',
+            'heading'   => 'NOIR BOMBER ROTATION',
+            'subtitle'  => 'Clean tonal fits paired with everyday comfort.',
+            'img'       => 'lookbook-model-2.webp',
+        ),
+        array(
+            'dropLabel' => 'ZORAFE · STREET DROP',
+            'heading'   => 'URBAN STREET STYLE',
+            'subtitle'  => 'Relaxed proportions with sharp footwear accents.',
+            'img'       => 'lookbook-model-3.webp',
+        ),
+        array(
+            'dropLabel' => 'ZORAFE · ESSENTIALS',
+            'heading'   => 'TAILORED EVERYDAY',
+            'subtitle'  => 'Refined smart-casual staples for any occasion.',
+            'img'       => 'lookbook-model-4.webp',
+        ),
+        array(
+            'dropLabel' => 'ZORAFE · SIGNATURE',
+            'heading'   => 'CONTRAST COLLECTION',
+            'subtitle'  => 'Bold monochrome contrast engineered to stand out.',
+            'img'       => 'lookbook-model-5.webp',
+        ),
     );
+    foreach ( $default_looks as $dl_idx => $dl ) {
+        $video_sets[] = array(
+            'dropLabel' => $dl['dropLabel'],
+            'heading'   => $dl['heading'],
+            'subtitle'  => $dl['subtitle'],
+            'cover'     => $img_base . $dl['img'],
+            'isCutout'  => true,
+            'products'  => $zorafe_slice_distinct_products( $wc_products, $dl_idx ),
+        );
+    }
 }
 
 $custom_deal_id = (int) get_option( 'zorafe_deal_product_id', 0 );
@@ -260,7 +341,7 @@ $social_posts = array(
             $b_eyebrow   = $b['eyebrow'] ?? '';
             $b_watermark = $b['watermark'] ?? '';
             ?>
-            <div data-hero-slide data-hero-theme="<?php echo esc_attr( $b_theme ); ?>" class="absolute inset-0 transition-opacity duration-700 <?php echo 0 === $idx ? 'opacity-100 z-10' : 'opacity-0 z-0 pointer-events-none'; ?>">
+            <div data-hero-slide data-hero-theme="<?php echo esc_attr( $b_theme ); ?>" data-hero-style="<?php echo esc_attr( $b_style ); ?>" class="absolute inset-0 transition-opacity duration-700 <?php echo 0 === $idx ? 'opacity-100 z-10' : 'opacity-0 z-0 pointer-events-none'; ?>">
                 <?php if ( 'editorial' === $b_style ) : ?>
                     <div class="zorafe-hero-ed <?php echo 'light' === $b_theme ? 'is-light' : 'is-dark'; ?> <?php echo 'cover' === $b_fit ? 'is-cover-photo' : ''; ?>" style="background-color: <?php echo esc_attr( $b_bg ); ?>;">
                         <div class="zorafe-hero-ed-inner">
@@ -290,8 +371,13 @@ $social_posts = array(
                         </div>
                     </div>
                 <?php elseif ( 'poster' === $b_style ) : ?>
-                    <a href="<?php echo esc_url( $b['ctaLink'] ); ?>" class="zorafe-hero-poster-link" aria-label="<?php echo esc_attr( $b['title'] ); ?>">
-                        <img src="<?php echo esc_url( $b['image'] ); ?>" alt="<?php echo esc_attr( $b['title'] ); ?>" class="zorafe-hero-poster-img" />
+                    <a href="<?php echo esc_url( $b['ctaLink'] ); ?>" class="zorafe-hero-poster-link" style="background-color: <?php echo esc_attr( $b_bg ); ?>;" aria-label="<?php echo esc_attr( $b['title'] ); ?>">
+                        <picture class="zorafe-hero-poster-pic">
+                            <?php if ( ! empty( $b['mobileImage'] ) ) : ?>
+                                <source media="(max-width: 767px)" srcset="<?php echo esc_url( $b['mobileImage'] ); ?>" />
+                            <?php endif; ?>
+                            <img src="<?php echo esc_url( $b['image'] ); ?>" alt="<?php echo esc_attr( $b['title'] ); ?>" class="zorafe-hero-poster-img" <?php echo 0 === $idx ? 'fetchpriority="high"' : 'loading="lazy"'; ?> decoding="async" />
+                        </picture>
                     </a>
                 <?php elseif ( 'split' === $b_style ) : ?>
                     <div class="zorafe-hero-split">
@@ -366,87 +452,113 @@ $social_posts = array(
         </div>
     </div>
 
-    <!-- 2. WATCH & SHOP — Interactive Video & Products Split Section -->
-    <?php if ( ! empty( $video_sets ) ) : ?>
-    <section class="bg-white pt-8" id="zorafe-features-video">
-        <div class="pb-5 text-center">
-            <h2 class="text-xl font-bold tracking-wide text-black uppercase sm:text-2xl">WATCH &amp; SHOP</h2>
-            <div class="mx-auto mt-2 h-[2px] w-10 bg-black"></div>
-        </div>
-
-        <?php foreach ( $video_sets as $v_idx => $vset ) : ?>
-            <div data-video-set="<?php echo esc_attr( $v_idx ); ?>" class="<?php echo 0 === $v_idx ? 'grid' : 'hidden'; ?> grid-cols-1 border-y border-neutral-200 lg:grid-cols-12">
-                <!-- Left 2x2 Premium Quick-Add Grid -->
-                <div class="zorafe-fv-products flex flex-col justify-between bg-[#fafafa] lg:col-span-4 border-b border-neutral-200 lg:border-b-0 lg:border-r">
-                    <div class="zorafe-fv-grid-modern">
-                        <?php foreach ( $vset['products'] as $vp ) :
-                            $vp_img = wp_get_attachment_image_url( $vp->get_image_id(), 'woocommerce_thumbnail' ) ?: wc_placeholder_img_src();
-                            ?>
-                            <div class="zorafe-fv-card-modern">
-                                <a href="<?php echo esc_url( $vp->get_permalink() ); ?>" class="zorafe-fv-card-img">
-                                    <img src="<?php echo esc_url( $vp_img ); ?>" alt="<?php echo esc_attr( $vp->get_name() ); ?>" loading="lazy" decoding="async" />
-                                </a>
-                                <div class="zorafe-fv-card-meta">
-                                    <div class="zorafe-fv-card-text">
-                                        <a href="<?php echo esc_url( $vp->get_permalink() ); ?>" class="zorafe-fv-card-title">
-                                            <?php echo esc_html( $vp->get_name() ); ?>
+    <!-- 2. SPLAYD-STYLE LOOKBOOK — Interactive Perspective Model & 2x2 Outfit Grid -->
+    <?php if ( ! empty( $video_sets ) ) :
+        $total_looks = count( $video_sets );
+        $first_look  = $video_sets[0];
+        ?>
+    <section class="zorafe-lb-section border-y border-neutral-200 bg-white" id="zorafe-lookbook">
+        <div class="grid grid-cols-1 lg:grid-cols-12">
+            <!-- Left Column: Active Look 2x2 Products + SHOP NOW CTA -->
+            <div class="zorafe-lb-left order-2 flex flex-col justify-between border-t border-neutral-200 bg-white lg:order-1 lg:col-span-4 lg:border-t-0 lg:border-r">
+                <div class="zorafe-lb-products-wrap">
+                    <?php foreach ( $video_sets as $v_idx => $vset ) : ?>
+                        <div data-lookbook-products-panel="<?php echo esc_attr( $v_idx ); ?>" class="zorafe-lb-products-panel <?php echo 0 === $v_idx ? 'is-active' : ''; ?>">
+                            <div class="zorafe-fv-grid-modern">
+                                <?php foreach ( $vset['products'] as $vp ) :
+                                    $vp_img       = wp_get_attachment_image_url( $vp->get_image_id(), 'woocommerce_thumbnail' ) ?: wc_placeholder_img_src();
+                                    $vp_in_stock  = $vp->is_in_stock();
+                                    ?>
+                                    <div class="zorafe-fv-card-modern">
+                                        <a href="<?php echo esc_url( $vp->get_permalink() ); ?>" class="zorafe-fv-card-img relative">
+                                            <img src="<?php echo esc_url( $vp_img ); ?>" alt="<?php echo esc_attr( $vp->get_name() ); ?>" loading="lazy" decoding="async" />
+                                            <?php if ( ! $vp_in_stock ) : ?>
+                                                <span class="zorafe-lb-sold-badge">SOLD OUT</span>
+                                            <?php endif; ?>
                                         </a>
-                                        <p class="zorafe-fv-card-price"><?php echo esc_html( zorafe_format_price( $vp->get_price() ) ); ?></p>
+                                        <div class="zorafe-fv-card-meta">
+                                            <div class="zorafe-fv-card-text">
+                                                <a href="<?php echo esc_url( $vp->get_permalink() ); ?>" class="zorafe-fv-card-title">
+                                                    <?php echo esc_html( $vp->get_name() ); ?>
+                                                </a>
+                                                <p class="zorafe-fv-card-price"><?php echo esc_html( zorafe_format_price( $vp->get_price() ) ); ?></p>
+                                            </div>
+                                            <?php if ( $vp_in_stock ) : ?>
+                                                <button type="button" data-zorafe-quick-add data-product-id="<?php echo esc_attr( $vp->get_id() ); ?>" aria-label="Quick add <?php echo esc_attr( $vp->get_name() ); ?>" class="zorafe-fv-card-plus">+</button>
+                                            <?php endif; ?>
+                                        </div>
                                     </div>
-                                    <button type="button" data-zorafe-quick-add data-product-id="<?php echo esc_attr( $vp->get_id() ); ?>" aria-label="Quick add" class="zorafe-fv-card-plus">
-                                        +
-                                    </button>
-                                </div>
+                                <?php endforeach; ?>
                             </div>
-                        <?php endforeach; ?>
-                    </div>
-                    <div class="zorafe-fv-cta-wrap">
-                        <button type="button" data-zorafe-open-shop-this="<?php echo esc_attr( $v_idx ); ?>" class="zorafe-fv-look-btn">
-                            <span>SHOP THE LOOK</span>
-                            <span aria-hidden="true">&rarr;</span>
-                        </button>
-                    </div>
+                        </div>
+                    <?php endforeach; ?>
                 </div>
 
-                <!-- Right Video Showcase -->
-                <div class="zorafe-fv-showcase relative flex min-h-[420px] flex-col justify-between bg-[#f5f4f0] p-5 sm:p-7 lg:col-span-8 lg:min-h-0 lg:p-8">
-                    <div class="flex flex-col items-end text-right">
-                        <div class="flex items-center gap-2 text-[10px] font-semibold tracking-[0.22em] text-neutral-500 uppercase">
-                            <span class="h-[1px] w-6 bg-neutral-400"></span>
-                            <span>WATCH &amp; SHOP • <?php echo esc_html( $vset['dropLabel'] ); ?></span>
-                        </div>
-                        <h3 class="mt-1.5 text-xl font-bold tracking-tight text-black uppercase sm:text-2xl"><?php echo esc_html( $vset['heading'] ); ?></h3>
-                        <p class="mt-1 max-w-xs text-xs leading-relaxed text-neutral-500"><?php echo esc_html( $vset['subtitle'] ); ?></p>
-                    </div>
+                <div class="zorafe-lb-cta-wrap">
+                    <button type="button" id="zorafe-lb-shop-btn" data-zorafe-open-shop-this="0" class="zorafe-lb-shop-btn">
+                        <span>SHOP NOW</span>
+                        <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <polyline points="9 18 15 12 9 6" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
 
-                    <div class="my-3 flex items-end justify-center gap-4 sm:gap-5">
-                        <div class="zorafe-fv-player-box relative overflow-hidden rounded-sm bg-black shadow-md">
-                            <button type="button" data-zorafe-play-video="<?php echo esc_url( $vset['videoUrl'] ); ?>" class="group relative block h-full w-full">
-                                <img src="<?php echo esc_url( $vset['cover'] ); ?>" alt="<?php echo esc_attr( $vset['heading'] ); ?>" class="h-full w-full object-cover opacity-90 transition duration-500 group-hover:scale-105" />
-                                <span class="absolute inset-0 flex items-center justify-center">
-                                    <span class="flex h-12 w-12 items-center justify-center rounded-full bg-white text-black shadow-lg transition group-hover:scale-110">▶</span>
-                                </span>
-                                <span class="absolute top-3 right-3 rounded-sm bg-black/75 px-2 py-0.5 text-[10px] font-semibold text-white">
-                                    <?php echo esc_html( $vset['duration'] ); ?>
-                                </span>
+            <!-- Right Column: Perspective Full-Body Model Lineup Stage -->
+            <div class="zorafe-lb-stage-col order-1 lg:order-2 lg:col-span-8">
+                <div class="zorafe-lb-header" id="zorafe-lb-header">
+                    <div class="zorafe-lb-eyebrow-row">
+                        <span class="zorafe-lb-eyebrow-line" aria-hidden="true"></span>
+                        <span id="zorafe-lb-drop"><?php echo esc_html( $first_look['dropLabel'] ); ?></span>
+                    </div>
+                    <h2 id="zorafe-lb-heading" class="zorafe-lb-heading"><?php echo esc_html( $first_look['heading'] ); ?></h2>
+                    <p id="zorafe-lb-subtitle" class="zorafe-lb-subtitle"><?php echo esc_html( $first_look['subtitle'] ); ?></p>
+                </div>
+
+                <div class="zorafe-lb-stage" data-lookbook-stage>
+                    <div class="zorafe-lb-floor-shadow" aria-hidden="true"></div>
+                    <?php foreach ( $video_sets as $v_idx => $vset ) :
+                        $slot_attr = ( $v_idx <= 4 ) ? (string) $v_idx : 'parked';
+                        ?>
+                        <button type="button"
+                                class="zorafe-lb-model"
+                                data-lookbook-model="<?php echo esc_attr( $v_idx ); ?>"
+                                data-slot="<?php echo esc_attr( $slot_attr ); ?>"
+                                data-drop="<?php echo esc_attr( $vset['dropLabel'] ); ?>"
+                                data-heading="<?php echo esc_attr( $vset['heading'] ); ?>"
+                                data-subtitle="<?php echo esc_attr( $vset['subtitle'] ); ?>"
+                                aria-label="<?php echo esc_attr( 'View look ' . ( $v_idx + 1 ) . ': ' . $vset['heading'] ); ?>">
+                            <img src="<?php echo esc_url( $vset['cover'] ); ?>"
+                                 alt="<?php echo esc_attr( $vset['heading'] ); ?>"
+                                 class="zorafe-lb-model-img <?php echo ! empty( $vset['isCutout'] ) ? 'is-cutout' : 'is-photo'; ?>"
+                                 loading="<?php echo 0 === $v_idx ? 'eager' : 'lazy'; ?>"
+                                 decoding="async" />
+                        </button>
+                    <?php endforeach; ?>
+                </div>
+
+                <div class="zorafe-lb-controls">
+                    <span id="zorafe-lb-counter" class="zorafe-lb-counter">
+                        <?php echo esc_html( '01 / ' . str_pad( $total_looks, 2, '0', STR_PAD_LEFT ) ); ?>
+                    </span>
+                    <span class="zorafe-lb-controls-line" aria-hidden="true"></span>
+                    <?php if ( $total_looks > 1 ) : ?>
+                        <div class="zorafe-lb-nav-group">
+                            <button type="button" data-lookbook-nav="prev" aria-label="Previous look" class="zorafe-lb-nav-btn">
+                                <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                    <polyline points="15 18 9 12 15 6" />
+                                </svg>
                             </button>
-                        </div>
-                    </div>
-
-                    <?php if ( count( $video_sets ) > 1 ) : ?>
-                        <div class="flex items-center justify-end gap-4">
-                            <span class="text-xs font-semibold tracking-widest text-black">
-                                <?php echo esc_html( str_pad( $v_idx + 1, 2, '0', STR_PAD_LEFT ) . ' / ' . str_pad( count( $video_sets ), 2, '0', STR_PAD_LEFT ) ); ?>
-                            </span>
-                            <div class="flex items-center gap-2">
-                                <button type="button" data-video-nav="prev" class="flex h-8 w-8 items-center justify-center rounded-full border border-neutral-300 bg-white text-black hover:border-black">&lt;</button>
-                                <button type="button" data-video-nav="next" class="flex h-8 w-8 items-center justify-center rounded-full border border-neutral-300 bg-white text-black hover:border-black">&gt;</button>
-                            </div>
+                            <button type="button" data-lookbook-nav="next" aria-label="Next look" class="zorafe-lb-nav-btn">
+                                <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                    <polyline points="9 18 15 12 9 6" />
+                                </svg>
+                            </button>
                         </div>
                     <?php endif; ?>
                 </div>
             </div>
-        <?php endforeach; ?>
+        </div>
     </section>
 
     <!-- Slide-Over SHOP THIS (COMPLETE THE LOOK) Sidebar Drawer -->
@@ -811,17 +923,7 @@ $social_posts = array(
 
         <div class="mt-6 grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 lg:grid-cols-6">
             <?php
-            $video_prod_ids = array();
-            foreach ( $video_sets as $vs ) {
-                foreach ( $vs['products'] as $vp_item ) {
-                    $video_prod_ids[] = (int) $vp_item->get_id();
-                }
-            }
-            $non_vid_prods = array_values( array_filter( $wc_products, function( $wp_item ) use ( $video_prod_ids ) {
-                return ! in_array( (int) $wp_item->get_id(), $video_prod_ids, true );
-            } ) );
-            $grid_products = ! empty( $non_vid_prods ) ? $non_vid_prods : $wc_products;
-            foreach ( $grid_products as $wc_prod ) {
+            foreach ( $wc_products as $wc_prod ) {
                 set_query_var( 'zorafe_product', $wc_prod );
                 get_template_part( 'woocommerce/content-product' );
             }
@@ -846,15 +948,15 @@ $social_posts = array(
                 <?php
                 $fan_cards = array(
                     'is-left'   => array(
-                        'img' => get_template_directory_uri() . '/assets/images/fan-model-left.jpg',
+                        'img' => get_template_directory_uri() . '/assets/images/fan-model-left.webp',
                         'alt' => 'Zorafe Fashion Model Left',
                     ),
                     'is-center' => array(
-                        'img' => get_template_directory_uri() . '/assets/images/fan-model-center.jpg',
+                        'img' => get_template_directory_uri() . '/assets/images/fan-model-center.webp',
                         'alt' => 'Zorafe Fashion Model Center',
                     ),
                     'is-right'  => array(
-                        'img' => get_template_directory_uri() . '/assets/images/fan-model-right.jpg',
+                        'img' => get_template_directory_uri() . '/assets/images/fan-model-right.webp',
                         'alt' => 'Zorafe Fashion Model Right',
                     ),
                 );

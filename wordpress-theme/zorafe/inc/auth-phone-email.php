@@ -136,7 +136,7 @@ function zorafe_handle_custom_auth_post() {
             }
             $username = $phone;
             // WordPress requires an email internally; generate a safe placeholder if user signed up with phone only
-            $email = $phone . '@customer.zorafe.local';
+            $email = $phone . '@customer.zorafe.com';
         }
 
         // Always create as WooCommerce 'customer' role (never admin)
@@ -166,7 +166,7 @@ function zorafe_handle_custom_auth_post() {
 add_action( 'template_redirect', 'zorafe_handle_custom_auth_post' );
 
 /**
- * Return clean display phone and real email for a customer (hiding placeholder @customer.zorafe.local).
+ * Return clean display phone and real email for a customer (hiding internal @customer.zorafe.* placeholder).
  *
  * @param WP_User|null $user
  * @return array{phone: string, email: string}
@@ -181,7 +181,7 @@ function zorafe_get_customer_contact_summary( $user = null ) {
 
     $phone = trim( (string) get_user_meta( $user->ID, 'billing_phone', true ) );
     $email = trim( (string) $user->user_email );
-    if ( false !== strpos( $email, '@customer.zorafe.local' ) ) {
+    if ( false !== strpos( $email, '@customer.zorafe.' ) ) {
         $email = '';
     }
 

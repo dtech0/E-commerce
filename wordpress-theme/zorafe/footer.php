@@ -5,9 +5,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 $shop_url = function_exists( 'wc_get_page_permalink' ) ? wc_get_page_permalink( 'shop' ) : home_url( '/shop/' );
 $acct_url = function_exists( 'wc_get_page_permalink' ) ? wc_get_page_permalink( 'myaccount' ) : home_url( '/my-account/' );
 $p_saved  = trim( (string) get_theme_mod( 'zorafe_phone', '' ) );
-$phone    = ( $p_saved && '+880 1700-000000' !== $p_saved ) ? $p_saved : '01815-608888';
-$email    = get_theme_mod( 'zorafe_email', 'support@zorafe.com.bd' );
-$address  = get_theme_mod( 'zorafe_address', 'Chattogram, Bangladesh' );
+$phone    = ( $p_saved && '+880 1700-000000' !== $p_saved ) ? $p_saved : '+8801815608888';
+$e_saved  = trim( (string) get_theme_mod( 'zorafe_email', '' ) );
+$email    = ( $e_saved && 'support@zorafe.com.bd' !== $e_saved ) ? $e_saved : 'zorafe82@gmail.com';
+$a_saved  = trim( (string) get_theme_mod( 'zorafe_address', '' ) );
+$address  = ( $a_saved && ! in_array( $a_saved, array( 'Chattogram, Bangladesh', 'Chittagong, Bangladesh' ), true ) ) ? $a_saved : 'Khulshi Nasirabad Properties, Road No- 9, J Noor Tower, Chattogram';
 ?>
 </main>
 
