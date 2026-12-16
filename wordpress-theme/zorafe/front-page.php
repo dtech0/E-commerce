@@ -459,7 +459,7 @@ $social_posts = array(
         ?>
     <section class="zorafe-lb-section border-y border-neutral-200 bg-white" id="zorafe-lookbook">
         <div class="grid grid-cols-1 lg:grid-cols-12">
-            <!-- Left Column: Active Look 2x2 Products + SHOP NOW CTA -->
+            <!-- Left Column: Active Look 2x2 Products + SHOP THE LOOK CTA -->
             <div class="zorafe-lb-left order-2 flex flex-col justify-between border-t border-neutral-200 bg-white lg:order-1 lg:col-span-4 lg:border-t-0 lg:border-r">
                 <div class="zorafe-lb-products-wrap">
                     <?php foreach ( $video_sets as $v_idx => $vset ) : ?>
@@ -496,7 +496,7 @@ $social_posts = array(
 
                 <div class="zorafe-lb-cta-wrap">
                     <button type="button" id="zorafe-lb-shop-btn" data-zorafe-open-shop-this="0" class="zorafe-lb-shop-btn">
-                        <span>SHOP NOW</span>
+                        <span>SHOP THE LOOK</span>
                         <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                             <polyline points="9 18 15 12 9 6" />
                         </svg>
