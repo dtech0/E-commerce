@@ -26,6 +26,12 @@ foreach ( $cart_items as $cart_item_key => $cart_item ) {
     $unit_price = (float) $_product->get_price();
     $line_total = $unit_price * $qty;
     $is_sel     = ! in_array( (string) $cart_item_key, $unselected_keys, true );
+    $size_label = '';
+    if ( ! empty( $cart_item['zorafe_selected_size'] ) ) {
+        $size_label = sanitize_text_field( (string) $cart_item['zorafe_selected_size'] );
+    } elseif ( ! empty( $cart_item['variation'] ) && is_array( $cart_item['variation'] ) ) {
+        $size_label = implode( ' / ', array_map( 'strtoupper', array_filter( array_map( 'strval', $cart_item['variation'] ) ) ) );
+    }
 
     if ( $is_sel ) {
         $selected_rows++;
@@ -39,7 +45,48 @@ foreach ( $cart_items as $cart_item_key => $cart_item ) {
         'unit_price' => $unit_price,
         'line_total' => $line_total,
         'selected'   => $is_sel,
+        'size_label' => $size_label,
     );
+}
+
+if ( '' !== $buy_now_key && function_exists( 'WC' ) && WC()->session ) {
+    $stashed_items = WC()->session->get( 'zorafe_stashed_unselected_items', array() );
+    if ( is_array( $stashed_items ) && ! empty( $stashed_items ) ) {
+        foreach ( $stashed_items as $s_idx => $s_item ) {
+            $s_pid    = isset( $s_item['product_id'] ) ? absint( $s_item['product_id'] ) : 0;
+            $s_vid    = isset( $s_item['variation_id'] ) ? absint( $s_item['variation_id'] ) : 0;
+            $_product = function_exists( 'wc_get_product' ) ? wc_get_product( $s_vid ? $s_vid : $s_pid ) : null;
+            if ( ! $_product || ! $_product->exists() ) {
+                continue;
+            }
+            $qty        = isset( $s_item['quantity'] ) ? max( 1, absint( $s_item['quantity'] ) ) : 1;
+            $unit_price = (float) $_product->get_price();
+            $line_total = $unit_price * $qty;
+            $stash_key  = 'stash_' . (int) $s_idx;
+            $is_sel     = ! in_array( $stash_key, $unselected_keys, true );
+            $size_label = '';
+            if ( ! empty( $s_item['zorafe_selected_size'] ) ) {
+                $size_label = sanitize_text_field( (string) $s_item['zorafe_selected_size'] );
+            } elseif ( ! empty( $s_item['variation'] ) && is_array( $s_item['variation'] ) ) {
+                $size_label = implode( ' / ', array_map( 'strtoupper', array_filter( array_map( 'strval', $s_item['variation'] ) ) ) );
+            }
+
+            if ( $is_sel ) {
+                $selected_rows++;
+                $selected_subtotal += $line_total;
+            }
+
+            $visible_items[] = array(
+                'key'        => $stash_key,
+                'product'    => $_product,
+                'qty'        => $qty,
+                'unit_price' => $unit_price,
+                'line_total' => $line_total,
+                'selected'   => $is_sel,
+                'size_label' => $size_label,
+            );
+        }
+    }
 }
 
 $total_rows   = count( $visible_items );
@@ -103,6 +150,9 @@ $all_selected = ( $total_rows > 0 && $selected_rows === $total_rows );
                             <a href="<?php echo esc_url( $_product->get_permalink() ); ?>" class="block truncate text-xs font-semibold text-black hover:underline">
                                 <?php echo esc_html( $_product->get_name() ); ?>
                             </a>
+                            <?php if ( ! empty( $row['size_label'] ) ) : ?>
+                                <p class="mt-0.5 text-[11px] font-medium text-neutral-500">Size: <?php echo esc_html( $row['size_label'] ); ?></p>
+                            <?php endif; ?>
                             <p class="mt-1 text-xs font-medium text-neutral-800">
                                 <?php echo esc_html( zorafe_format_price( $row['unit_price'] ) ); ?>
                             </p>

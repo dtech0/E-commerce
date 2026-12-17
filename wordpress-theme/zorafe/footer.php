@@ -63,8 +63,8 @@ $address  = ( $a_saved && ! in_array( $a_saved, array( 'Chattogram, Bangladesh',
                     Subscribe to our newsletter and get exciting offers
                 </p>
                 <form id="zorafe-newsletter-form" class="mt-4 flex">
-                    <input type="email" required placeholder="Your email address" class="w-full min-w-0 px-3 py-2.5 text-[12px] focus:outline-none" style="background:#111111; border:1px solid #333333; color:#ffffff;" />
-                    <button type="submit" class="shrink-0 px-4 py-2.5 text-[11px] font-semibold tracking-widest uppercase transition" style="background:#ffffff; color:#000000; border:1px solid #ffffff;">
+                    <input type="email" required placeholder="Enter your email" class="w-full min-w-0 px-2.5 py-2.5 text-[11.5px] focus:outline-none" style="background:#111111; border:1px solid #333333; color:#ffffff;" />
+                    <button type="submit" class="shrink-0 px-3 py-2.5 text-[10.5px] font-semibold tracking-wider uppercase transition" style="background:#ffffff; color:#000000; border:1px solid #ffffff;">
                         SUBSCRIBE
                     </button>
                 </form>
@@ -161,7 +161,7 @@ $address  = ( $a_saved && ! in_array( $a_saved, array( 'Chattogram, Bangladesh',
 <?php get_template_part( 'template-parts/floating-chat' ); ?>
 
 <!-- Back to Top Button -->
-<button type="button" id="zorafe-back-to-top" aria-label="Back to top" class="hidden fixed bottom-20 right-4 z-30 h-10 w-10 items-center justify-center border border-neutral-200 bg-white text-neutral-700 shadow-md transition hover:border-black hover:text-black md:bottom-6 md:right-6">
+<button type="button" id="zorafe-back-to-top" aria-label="Back to top" class="hidden fixed bottom-[124px] right-3 z-30 h-10 w-10 items-center justify-center border border-neutral-200 bg-white text-neutral-700 shadow-md transition hover:border-black hover:text-black md:bottom-6 md:right-6">
     <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
         <line x1="12" y1="19" x2="12" y2="5" />
         <polyline points="5 12 12 5 19 12" />

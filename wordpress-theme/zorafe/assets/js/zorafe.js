@@ -822,7 +822,14 @@
           selected_keys: selectedKeys.join(","),
         });
         if (json && json.success && json.data && json.data.checkoutUrl) {
-          window.location.href = json.data.checkoutUrl;
+          navigatingToCheckout = true;
+          const targetPath = String(json.data.checkoutUrl).replace(/\/+$/, "");
+          const currentPath = window.location.pathname.replace(/\/+$/, "");
+          if (currentPath === targetPath) {
+            window.location.reload();
+          } else {
+            window.location.href = json.data.checkoutUrl;
+          }
           return;
         }
         const notice = document.getElementById("zorafe-drawer-notice");

@@ -188,7 +188,6 @@ HTML
         'privacy-policy' => array(
             'title'   => 'Privacy Policy',
             'content' => <<<HTML
-<h2>Privacy Policy</h2>
 <p><strong>ZORAFE</strong> values the trust you place in us when shopping on our website. This Privacy Policy explains what personal information we collect, how we use and safeguard it, and your rights as a customer in Bangladesh.</p>
 
 <h3>1. Information We Collect</h3>
@@ -238,7 +237,6 @@ HTML
         'terms-and-conditions' => array(
             'title'   => 'Terms & Conditions',
             'content' => <<<HTML
-<h2>Terms &amp; Conditions</h2>
 <p>By accessing <strong>ZORAFE</strong> or placing an order through our store, you agree to the terms and conditions outlined below.</p>
 
 <h3>1. Product Descriptions &amp; Availability</h3>
@@ -273,7 +271,7 @@ function zorafe_sync_store_info_pages() {
         return;
     }
 
-    $target_ver = '2.9.49';
+    $target_ver = '2.9.53';
     if ( $target_ver === get_option( 'zorafe_store_pages_ver' ) ) {
         return;
     }

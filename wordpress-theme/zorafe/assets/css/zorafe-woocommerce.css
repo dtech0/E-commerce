@@ -41,6 +41,11 @@
   text-underline-offset: 3px;
 }
 
+.woocommerce-checkout .woocommerce-form-login-toggle,
+.woocommerce-checkout form.woocommerce-form-login {
+  display: none !important;
+}
+
 /* Coupon Box on Checkout */
 form.checkout_coupon {
   border: 1px solid #e5e5e5;
@@ -5065,8 +5070,8 @@ form.zorafe-sp-checkout #place_order {
    ========================================================================== */
 .zorafe-fab-wrap {
   position: fixed;
-  right: 16px;
-  bottom: 124px;
+  right: 12px;
+  bottom: 74px;
   z-index: 40;
   display: flex;
   flex-direction: column;
@@ -5115,8 +5120,8 @@ form.zorafe-sp-checkout #place_order {
 
 .zorafe-fab-icon,
 .zorafe-fab-trigger {
-  width: 44px;
-  height: 44px;
+  width: 40px;
+  height: 40px;
   border-radius: 9999px;
   display: inline-flex;
   align-items: center;
@@ -5125,6 +5130,13 @@ form.zorafe-sp-checkout #place_order {
   cursor: pointer;
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
   transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
+}
+
+@media (min-width: 768px) {
+  .zorafe-fab-trigger {
+    width: 44px;
+    height: 44px;
+  }
 }
 
 .zorafe-fab-icon:hover,

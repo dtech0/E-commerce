@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-define( 'ZORAFE_VERSION', '2.9.52' );
+define( 'ZORAFE_VERSION', '2.9.54' );
 
 /**
  * Dynamically rewrite non-production dev host URLs (localhost / 127.0.0.1) to the active
@@ -722,8 +722,16 @@ function zorafe_get_unselected_cart_keys() {
     }
     $raw        = WC()->session->get( 'zorafe_unselected_keys', array() );
     $unselected = is_array( $raw ) ? array_map( 'strval', $raw ) : array();
-    $cart_keys  = array_keys( WC()->cart->get_cart() );
-    return array_values( array_intersect( $unselected, $cart_keys ) );
+    $valid_keys = array_keys( WC()->cart->get_cart() );
+    if ( '' !== (string) WC()->session->get( 'zorafe_buy_now_temp_key', '' ) ) {
+        $stashed = WC()->session->get( 'zorafe_stashed_unselected_items', array() );
+        if ( is_array( $stashed ) ) {
+            foreach ( array_keys( $stashed ) as $s_idx ) {
+                $valid_keys[] = 'stash_' . (int) $s_idx;
+            }
+        }
+    }
+    return array_values( array_intersect( $unselected, $valid_keys ) );
 }
 
 /**
@@ -781,6 +789,7 @@ function zorafe_restore_stashed_unselected_items() {
             $var_id    = isset( $item['variation_id'] ) ? absint( $item['variation_id'] ) : 0;
             $qty       = isset( $item['quantity'] ) ? max( 1, absint( $item['quantity'] ) ) : 1;
             $variation = ( isset( $item['variation'] ) && is_array( $item['variation'] ) ) ? $item['variation'] : array();
+            $sel_size  = isset( $item['zorafe_selected_size'] ) ? sanitize_text_field( (string) $item['zorafe_selected_size'] ) : '';
 
             if ( ! $prod_id ) {
                 continue;
@@ -797,7 +806,8 @@ function zorafe_restore_stashed_unselected_items() {
                 $qty = min( $qty, $avail );
             }
 
-            $restored_key = WC()->cart->add_to_cart( $prod_id, $qty, $var_id, $variation );
+            $restore_data = ( 0 === $var_id && '' !== $sel_size ) ? array( 'zorafe_selected_size' => $sel_size ) : array();
+            $restored_key = WC()->cart->add_to_cart( $prod_id, $qty, $var_id, $variation, $restore_data );
             if ( $restored_key ) {
                 $restored_keys[] = $restored_key;
             }
@@ -1070,10 +1080,11 @@ function zorafe_ajax_add_to_cart() {
             $e_pid = isset( $existing_item['product_id'] ) ? (int) $existing_item['product_id'] : 0;
             $e_vid = ! empty( $existing_item['variation_id'] ) ? (int) $existing_item['variation_id'] : 0;
             $stash_payload[] = array(
-                'product_id'   => $e_pid,
-                'variation_id' => $e_vid,
-                'quantity'     => isset( $existing_item['quantity'] ) ? (int) $existing_item['quantity'] : 1,
-                'variation'    => ( ! empty( $existing_item['variation'] ) && is_array( $existing_item['variation'] ) ) ? $existing_item['variation'] : array(),
+                'product_id'           => $e_pid,
+                'variation_id'         => $e_vid,
+                'quantity'             => isset( $existing_item['quantity'] ) ? (int) $existing_item['quantity'] : 1,
+                'variation'            => ( ! empty( $existing_item['variation'] ) && is_array( $existing_item['variation'] ) ) ? $existing_item['variation'] : array(),
+                'zorafe_selected_size' => isset( $existing_item['zorafe_selected_size'] ) ? (string) $existing_item['zorafe_selected_size'] : '',
             );
         }
 
@@ -1125,7 +1136,12 @@ function zorafe_ajax_add_to_cart() {
         }
     }
 
-    $added_key = WC()->cart->add_to_cart( $product_id, $quantity, $variation_id, $variation_attrs );
+    $cart_item_data = array();
+    if ( 0 === $variation_id && '' !== $size_val ) {
+        $cart_item_data['zorafe_selected_size'] = $size_val;
+    }
+
+    $added_key = WC()->cart->add_to_cart( $product_id, $quantity, $variation_id, $variation_attrs, $cart_item_data );
     if ( ! $added_key ) {
         $err_msg = 'Could not add this item to your bag. Please try again.';
         if ( function_exists( 'wc_get_notices' ) ) {
@@ -1172,6 +1188,22 @@ function zorafe_ajax_add_to_cart() {
 }
 add_action( 'wp_ajax_zorafe_add_to_cart', 'zorafe_ajax_add_to_cart' );
 add_action( 'wp_ajax_nopriv_zorafe_add_to_cart', 'zorafe_ajax_add_to_cart' );
+
+add_filter( 'woocommerce_get_item_data', function( $item_data, $cart_item ) {
+    if ( ! empty( $cart_item['zorafe_selected_size'] ) ) {
+        $item_data[] = array(
+            'key'   => 'Size',
+            'value' => wc_clean( (string) $cart_item['zorafe_selected_size'] ),
+        );
+    }
+    return $item_data;
+}, 10, 2 );
+
+add_action( 'woocommerce_checkout_create_order_line_item', function( $item, $cart_item_key, $values ) {
+    if ( ! empty( $values['zorafe_selected_size'] ) ) {
+        $item->add_meta_data( 'Size', wc_clean( (string) $values['zorafe_selected_size'] ), true );
+    }
+}, 10, 3 );
 
 /**
  * Extract size/variation options with stock & formatted pricing for any WooCommerce product.
@@ -1329,7 +1361,8 @@ function zorafe_ajax_add_bundle_to_cart() {
             }
         }
 
-        $added_key = WC()->cart->add_to_cart( $product_id, $quantity, $variation_id, $variation_attrs );
+        $cart_item_data = ( 0 === $variation_id && '' !== $size_val ) ? array( 'zorafe_selected_size' => $size_val ) : array();
+        $added_key      = WC()->cart->add_to_cart( $product_id, $quantity, $variation_id, $variation_attrs, $cart_item_data );
         if ( $added_key ) {
             $added_count++;
             $unselected = array_values( array_diff( $unselected, array( $added_key ) ) );
@@ -1366,6 +1399,45 @@ function zorafe_ajax_update_cart_qty() {
     }
     $cart_item_key = isset( $_POST['cart_item_key'] ) ? sanitize_text_field( wp_unslash( $_POST['cart_item_key'] ) ) : '';
     $quantity      = isset( $_POST['quantity'] ) ? intval( $_POST['quantity'] ) : 1;
+
+    if ( 0 === strpos( $cart_item_key, 'stash_' ) ) {
+        $stash_idx = absint( substr( $cart_item_key, 6 ) );
+        $stashed   = WC()->session ? WC()->session->get( 'zorafe_stashed_unselected_items', array() ) : array();
+        if ( is_array( $stashed ) && isset( $stashed[ $stash_idx ] ) ) {
+            $entry = $stashed[ $stash_idx ];
+            $pid   = isset( $entry['product_id'] ) ? absint( $entry['product_id'] ) : 0;
+            $vid   = isset( $entry['variation_id'] ) ? absint( $entry['variation_id'] ) : 0;
+            $prod  = ( $vid || $pid ) ? wc_get_product( $vid ? $vid : $pid ) : null;
+            if ( $quantity <= 0 ) {
+                unset( $stashed[ $stash_idx ] );
+                $stashed = array_values( $stashed );
+                zorafe_set_unselected_cart_keys( array() );
+            } else {
+                if ( $prod && $prod->managing_stock() ) {
+                    $max_stock = max( 0, (int) $prod->get_stock_quantity() );
+                    if ( $max_stock <= 0 ) {
+                        unset( $stashed[ $stash_idx ] );
+                        $stashed = array_values( $stashed );
+                        zorafe_set_unselected_cart_keys( array() );
+                    } else {
+                        $stashed[ $stash_idx ]['quantity'] = max( 1, min( $quantity, $max_stock ) );
+                    }
+                } else {
+                    $stashed[ $stash_idx ]['quantity'] = max( 1, $quantity );
+                }
+            }
+            if ( WC()->session ) {
+                WC()->session->set( 'zorafe_stashed_unselected_items', $stashed );
+                if ( method_exists( WC()->session, 'save_data' ) ) {
+                    WC()->session->save_data();
+                }
+            }
+        }
+        wp_send_json_success( array(
+            'cartCount'  => zorafe_get_cart_distinct_count(),
+            'drawerHtml' => zorafe_render_cart_drawer_inner(),
+        ) );
+    }
 
     if ( $quantity <= 0 ) {
         WC()->cart->remove_cart_item( $cart_item_key );
@@ -1412,10 +1484,81 @@ function zorafe_ajax_prepare_selected_checkout() {
         wp_send_json_error( array( 'message' => 'Cart unavailable.' ) );
     }
 
-    zorafe_restore_stashed_unselected_items();
-
     $raw      = isset( $_POST['selected_keys'] ) ? sanitize_text_field( wp_unslash( $_POST['selected_keys'] ) ) : '';
     $selected = array_values( array_unique( array_filter( array_map( 'trim', explode( ',', $raw ) ) ) ) );
+
+    $buy_now_key        = WC()->session ? (string) WC()->session->get( 'zorafe_buy_now_temp_key', '' ) : '';
+    $has_stash_selected = false;
+    foreach ( $selected as $s_key ) {
+        if ( 0 === strpos( $s_key, 'stash_' ) ) {
+            $has_stash_selected = true;
+            break;
+        }
+    }
+
+    if ( '' !== $buy_now_key && $has_stash_selected ) {
+        $stashed         = WC()->session ? WC()->session->get( 'zorafe_stashed_unselected_items', array() ) : array();
+        $stashed         = is_array( $stashed ) ? $stashed : array();
+        $chosen          = array();
+        $remaining_stash = array();
+
+        foreach ( $stashed as $s_idx => $s_item ) {
+            if ( in_array( 'stash_' . (int) $s_idx, $selected, true ) ) {
+                $chosen[] = $s_item;
+            } else {
+                $remaining_stash[] = $s_item;
+            }
+        }
+
+        if ( empty( $chosen ) ) {
+            wp_send_json_error( array( 'message' => 'Please select at least one product to check out.' ) );
+        }
+
+        WC()->session->set( 'zorafe_buy_now_temp_key', '' );
+        WC()->cart->empty_cart( true );
+
+        $added_count = 0;
+        foreach ( $chosen as $c_item ) {
+            $prod_id   = isset( $c_item['product_id'] ) ? absint( $c_item['product_id'] ) : 0;
+            $var_id    = isset( $c_item['variation_id'] ) ? absint( $c_item['variation_id'] ) : 0;
+            $qty       = isset( $c_item['quantity'] ) ? max( 1, absint( $c_item['quantity'] ) ) : 1;
+            $variation = ( isset( $c_item['variation'] ) && is_array( $c_item['variation'] ) ) ? $c_item['variation'] : array();
+            $sel_size  = isset( $c_item['zorafe_selected_size'] ) ? sanitize_text_field( (string) $c_item['zorafe_selected_size'] ) : '';
+
+            if ( ! $prod_id ) {
+                continue;
+            }
+            $obj = wc_get_product( $var_id ? $var_id : $prod_id );
+            if ( ! $obj || ! $obj->is_in_stock() ) {
+                continue;
+            }
+            if ( $obj->managing_stock() ) {
+                $avail = max( 0, (int) $obj->get_stock_quantity() );
+                if ( $avail <= 0 ) {
+                    continue;
+                }
+                $qty = min( $qty, $avail );
+            }
+            $extra_data = ( 0 === $var_id && '' !== $sel_size ) ? array( 'zorafe_selected_size' => $sel_size ) : array();
+            if ( WC()->cart->add_to_cart( $prod_id, $qty, $var_id, $variation, $extra_data ) ) {
+                $added_count++;
+            }
+        }
+
+        if ( $added_count <= 0 ) {
+            wp_send_json_error( array( 'message' => 'Selected products are currently out of stock.' ) );
+        }
+
+        WC()->session->set( 'zorafe_stashed_unselected_items', array_values( $remaining_stash ) );
+        zorafe_set_unselected_cart_keys( array() );
+        zorafe_persist_ajax_cart();
+
+        wp_send_json_success( array(
+            'checkoutUrl' => wp_make_link_relative( wc_get_checkout_url() ),
+        ) );
+    }
+
+    zorafe_restore_stashed_unselected_items();
 
     $cart     = WC()->cart->get_cart();
     $matched  = 0;
@@ -1426,11 +1569,12 @@ function zorafe_ajax_prepare_selected_checkout() {
             $matched++;
         } else {
             $to_stash[] = array(
-                'product_id'   => (int) $item['product_id'],
-                'variation_id' => ! empty( $item['variation_id'] ) ? (int) $item['variation_id'] : 0,
-                'quantity'     => (int) $item['quantity'],
-                'variation'    => ( ! empty( $item['variation'] ) && is_array( $item['variation'] ) ) ? $item['variation'] : array(),
-                'key'          => $key,
+                'product_id'           => (int) $item['product_id'],
+                'variation_id'         => ! empty( $item['variation_id'] ) ? (int) $item['variation_id'] : 0,
+                'quantity'             => (int) $item['quantity'],
+                'variation'            => ( ! empty( $item['variation'] ) && is_array( $item['variation'] ) ) ? $item['variation'] : array(),
+                'zorafe_selected_size' => isset( $item['zorafe_selected_size'] ) ? (string) $item['zorafe_selected_size'] : '',
+                'key'                  => $key,
             );
         }
     }
@@ -1444,10 +1588,11 @@ function zorafe_ajax_prepare_selected_checkout() {
     foreach ( $to_stash as $s ) {
         WC()->cart->remove_cart_item( $s['key'] );
         $stash_payload[] = array(
-            'product_id'   => $s['product_id'],
-            'variation_id' => $s['variation_id'],
-            'quantity'     => $s['quantity'],
-            'variation'    => $s['variation'],
+            'product_id'           => $s['product_id'],
+            'variation_id'         => $s['variation_id'],
+            'quantity'             => $s['quantity'],
+            'variation'            => $s['variation'],
+            'zorafe_selected_size' => $s['zorafe_selected_size'],
         );
     }
 
@@ -1657,8 +1802,12 @@ add_filter( 'woocommerce_order_button_text', function() {
     return 'COMPLETE ORDER';
 } );
 
-// Move Checkout Coupon from top of page directly into "YOUR ORDER" box
+// Move Checkout Coupon from top of page directly into "YOUR ORDER" box & remove Returning Customer prompt
 remove_action( 'woocommerce_before_checkout_form', 'woocommerce_checkout_coupon_form', 10 );
+remove_action( 'woocommerce_before_checkout_form', 'woocommerce_checkout_login_form', 10 );
+add_action( 'wp', function() {
+    remove_action( 'woocommerce_before_checkout_form', 'woocommerce_checkout_login_form', 10 );
+}, 20 );
 
 function zorafe_get_applied_coupons_payload() {
     if ( ! function_exists( 'WC' ) || ! WC()->cart ) {
