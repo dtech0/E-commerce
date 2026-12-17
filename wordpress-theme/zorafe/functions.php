@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-define( 'ZORAFE_VERSION', '2.9.51' );
+define( 'ZORAFE_VERSION', '2.9.52' );
 
 /**
  * Dynamically rewrite non-production dev host URLs (localhost / 127.0.0.1) to the active
@@ -177,10 +177,10 @@ function zorafe_enqueue_assets() {
     );
 
     wp_localize_script( 'zorafe-main-js', 'zorafeConfig', array(
-        'ajaxUrl'     => admin_url( 'admin-ajax.php' ),
+        'ajaxUrl'     => admin_url( 'admin-ajax.php', 'relative' ),
         'nonce'       => wp_create_nonce( 'zorafe_ajax_nonce' ),
-        'cartUrl'     => function_exists( 'wc_get_cart_url' ) ? wc_get_cart_url() : home_url( '/cart/' ),
-        'checkoutUrl' => function_exists( 'wc_get_checkout_url' ) ? wc_get_checkout_url() : home_url( '/checkout/' ),
+        'cartUrl'     => wp_make_link_relative( function_exists( 'wc_get_cart_url' ) ? wc_get_cart_url() : home_url( '/cart/' ) ),
+        'checkoutUrl' => wp_make_link_relative( function_exists( 'wc_get_checkout_url' ) ? wc_get_checkout_url() : home_url( '/checkout/' ) ),
     ) );
 }
 add_action( 'wp_enqueue_scripts', 'zorafe_enqueue_assets' );
@@ -676,6 +676,42 @@ function zorafe_ensure_wc_session_cookie() {
 }
 
 /**
+ * Ensure WooCommerce session & cart are initialized in admin-ajax.php context with no-cache headers.
+ *
+ * @param bool $create_session_cookie Whether to ensure a guest session cookie exists.
+ * @return bool True when WC()->cart is ready.
+ */
+function zorafe_bootstrap_ajax_cart( $create_session_cookie = true ) {
+    nocache_headers();
+    if ( ! function_exists( 'WC' ) ) {
+        return false;
+    }
+    if ( function_exists( 'wc_load_cart' ) && ( is_null( WC()->cart ) || is_null( WC()->session ) ) ) {
+        wc_load_cart();
+    }
+    if ( $create_session_cookie ) {
+        zorafe_ensure_wc_session_cookie();
+    }
+    return (bool) WC()->cart;
+}
+
+/**
+ * Calculate cart totals and explicitly flush WooCommerce session + cookies for live hosts.
+ */
+function zorafe_persist_ajax_cart() {
+    if ( ! function_exists( 'WC' ) || ! WC()->cart ) {
+        return;
+    }
+    zorafe_ensure_wc_session_cookie();
+    WC()->cart->calculate_totals();
+    WC()->cart->set_session();
+    WC()->cart->maybe_set_cart_cookies();
+    if ( WC()->session && method_exists( WC()->session, 'save_data' ) ) {
+        WC()->session->save_data();
+    }
+}
+
+/**
  * Get unselected cart item keys stored in WooCommerce session.
  *
  * @return array<int, string>
@@ -994,9 +1030,8 @@ function zorafe_render_cart_drawer_inner() {
 }
 
 function zorafe_ajax_add_to_cart() {
-    check_ajax_referer( 'zorafe_ajax_nonce', 'nonce' );
-    if ( ! function_exists( 'WC' ) ) {
-        wp_send_json_error( array( 'message' => 'WooCommerce is not active.' ) );
+    if ( ! zorafe_bootstrap_ajax_cart( true ) ) {
+        wp_send_json_error( array( 'message' => 'WooCommerce cart is not available.' ) );
     }
 
     $product_id   = isset( $_POST['product_id'] ) ? absint( $_POST['product_id'] ) : 0;
@@ -1080,19 +1115,55 @@ function zorafe_ajax_add_to_cart() {
     }
 
     $variation_attrs = array();
-    if ( $variation_id && '' !== $size_val ) {
-        $variation_attrs[ $attr_key ] = $size_val;
+    if ( $variation_id > 0 ) {
+        $var_obj = wc_get_product( $variation_id );
+        if ( $var_obj && method_exists( $var_obj, 'get_variation_attributes' ) ) {
+            $variation_attrs = (array) $var_obj->get_variation_attributes();
+        }
+        if ( '' !== $size_val && ( ! isset( $variation_attrs[ $attr_key ] ) || '' === (string) $variation_attrs[ $attr_key ] ) ) {
+            $variation_attrs[ $attr_key ] = $size_val;
+        }
     }
 
     $added_key = WC()->cart->add_to_cart( $product_id, $quantity, $variation_id, $variation_attrs );
-    if ( $added_key && $is_buy_now && WC()->session ) {
+    if ( ! $added_key ) {
+        $err_msg = 'Could not add this item to your bag. Please try again.';
+        if ( function_exists( 'wc_get_notices' ) ) {
+            $wc_errors = wc_get_notices( 'error' );
+            if ( ! empty( $wc_errors ) ) {
+                $first     = reset( $wc_errors );
+                $raw_notice = is_array( $first ) && isset( $first['notice'] ) ? $first['notice'] : ( is_string( $first ) ? $first : '' );
+                $clean_msg = trim( wp_strip_all_tags( $raw_notice ) );
+                if ( '' !== $clean_msg ) {
+                    $err_msg = $clean_msg;
+                }
+            }
+            if ( function_exists( 'wc_clear_notices' ) ) {
+                wc_clear_notices();
+            }
+        }
+        if ( $is_buy_now && function_exists( 'zorafe_restore_stashed_unselected_items' ) ) {
+            zorafe_restore_stashed_unselected_items();
+        }
+        zorafe_persist_ajax_cart();
+        wp_send_json_error( array(
+            'message'    => $err_msg,
+            'cartCount'  => zorafe_get_cart_distinct_count(),
+            'drawerHtml' => zorafe_render_cart_drawer_inner(),
+        ) );
+    }
+
+    if ( function_exists( 'wc_clear_notices' ) ) {
+        wc_clear_notices();
+    }
+    if ( $is_buy_now && WC()->session ) {
         WC()->session->set( 'zorafe_buy_now_temp_key', (string) $added_key );
-    } elseif ( $added_key && ! $is_buy_now ) {
+    } elseif ( ! $is_buy_now ) {
         $unselected = zorafe_get_unselected_cart_keys();
         $unselected = array_values( array_diff( $unselected, array( $added_key ) ) );
         zorafe_set_unselected_cart_keys( $unselected );
     }
-    WC()->cart->calculate_totals();
+    zorafe_persist_ajax_cart();
 
     wp_send_json_success( array(
         'cartCount'  => zorafe_get_cart_distinct_count(),
@@ -1198,10 +1269,8 @@ function zorafe_get_product_size_options( $product ) {
  * AJAX: Add multiple selected items (e.g. from SHOP THIS drawer) to cart in one request.
  */
 function zorafe_ajax_add_bundle_to_cart() {
-    check_ajax_referer( 'zorafe_ajax_nonce', 'nonce' );
-
-    if ( function_exists( 'wc_load_cart' ) && ( ! function_exists( 'WC' ) || is_null( WC()->cart ) ) ) {
-        wc_load_cart();
+    if ( ! zorafe_bootstrap_ajax_cart( true ) ) {
+        wp_send_json_error( array( 'message' => 'WooCommerce cart is not available.' ) );
     }
 
     $raw_items = isset( $_POST['items'] ) ? wp_unslash( $_POST['items'] ) : '';
@@ -1251,8 +1320,13 @@ function zorafe_ajax_add_bundle_to_cart() {
         }
 
         $variation_attrs = array();
-        if ( $variation_id && '' !== $size_val ) {
-            $variation_attrs[ $attr_key ] = $size_val;
+        if ( $variation_id > 0 ) {
+            if ( $target_obj && method_exists( $target_obj, 'get_variation_attributes' ) ) {
+                $variation_attrs = (array) $target_obj->get_variation_attributes();
+            }
+            if ( '' !== $size_val && ( ! isset( $variation_attrs[ $attr_key ] ) || '' === (string) $variation_attrs[ $attr_key ] ) ) {
+                $variation_attrs[ $attr_key ] = $size_val;
+            }
         }
 
         $added_key = WC()->cart->add_to_cart( $product_id, $quantity, $variation_id, $variation_attrs );
@@ -1262,7 +1336,12 @@ function zorafe_ajax_add_bundle_to_cart() {
         }
     }
 
+    if ( function_exists( 'wc_clear_notices' ) ) {
+        wc_clear_notices();
+    }
+
     if ( $added_count <= 0 ) {
+        zorafe_persist_ajax_cart();
         wp_send_json_error( array(
             'message'    => 'Selected items are out of stock or already at max stock in your bag.',
             'cartCount'  => zorafe_get_cart_distinct_count(),
@@ -1271,9 +1350,7 @@ function zorafe_ajax_add_bundle_to_cart() {
     }
 
     zorafe_set_unselected_cart_keys( $unselected );
-    WC()->cart->calculate_totals();
-    WC()->cart->set_session();
-    WC()->cart->maybe_set_cart_cookies();
+    zorafe_persist_ajax_cart();
 
     wp_send_json_success( array(
         'cartCount'  => zorafe_get_cart_distinct_count(),
@@ -1284,7 +1361,9 @@ add_action( 'wp_ajax_zorafe_add_bundle_to_cart', 'zorafe_ajax_add_bundle_to_cart
 add_action( 'wp_ajax_nopriv_zorafe_add_bundle_to_cart', 'zorafe_ajax_add_bundle_to_cart' );
 
 function zorafe_ajax_update_cart_qty() {
-    check_ajax_referer( 'zorafe_ajax_nonce', 'nonce' );
+    if ( ! zorafe_bootstrap_ajax_cart( true ) ) {
+        wp_send_json_error( array( 'message' => 'Cart unavailable.' ) );
+    }
     $cart_item_key = isset( $_POST['cart_item_key'] ) ? sanitize_text_field( wp_unslash( $_POST['cart_item_key'] ) ) : '';
     $quantity      = isset( $_POST['quantity'] ) ? intval( $_POST['quantity'] ) : 1;
 
@@ -1302,7 +1381,7 @@ function zorafe_ajax_update_cart_qty() {
         WC()->cart->set_quantity( $cart_item_key, $quantity, true );
     }
 
-    WC()->cart->calculate_totals();
+    zorafe_persist_ajax_cart();
     wp_send_json_success( array(
         'cartCount'  => zorafe_get_cart_distinct_count(),
         'drawerHtml' => zorafe_render_cart_drawer_inner(),
@@ -1312,14 +1391,16 @@ add_action( 'wp_ajax_zorafe_update_cart_qty', 'zorafe_ajax_update_cart_qty' );
 add_action( 'wp_ajax_nopriv_zorafe_update_cart_qty', 'zorafe_ajax_update_cart_qty' );
 
 function zorafe_ajax_sync_cart_selection() {
-    check_ajax_referer( 'zorafe_ajax_nonce', 'nonce' );
-    if ( ! function_exists( 'WC' ) || ! WC()->cart ) {
+    if ( ! zorafe_bootstrap_ajax_cart( true ) ) {
         wp_send_json_error( array( 'message' => 'Cart unavailable.' ) );
     }
 
     $raw  = isset( $_POST['unselected_keys'] ) ? sanitize_text_field( wp_unslash( $_POST['unselected_keys'] ) ) : '';
     $keys = array_filter( array_map( 'trim', explode( ',', $raw ) ) );
     zorafe_set_unselected_cart_keys( $keys );
+    if ( WC()->session && method_exists( WC()->session, 'save_data' ) ) {
+        WC()->session->save_data();
+    }
 
     wp_send_json_success( array( 'saved' => true ) );
 }
@@ -1327,8 +1408,7 @@ add_action( 'wp_ajax_zorafe_sync_cart_selection', 'zorafe_ajax_sync_cart_selecti
 add_action( 'wp_ajax_nopriv_zorafe_sync_cart_selection', 'zorafe_ajax_sync_cart_selection' );
 
 function zorafe_ajax_prepare_selected_checkout() {
-    check_ajax_referer( 'zorafe_ajax_nonce', 'nonce' );
-    if ( ! function_exists( 'WC' ) || ! WC()->cart ) {
+    if ( ! zorafe_bootstrap_ajax_cart( true ) ) {
         wp_send_json_error( array( 'message' => 'Cart unavailable.' ) );
     }
 
@@ -1374,12 +1454,10 @@ function zorafe_ajax_prepare_selected_checkout() {
     WC()->session->set( 'zorafe_stashed_unselected_items', $stash_payload );
     zorafe_set_unselected_cart_keys( array() );
 
-    WC()->cart->calculate_totals();
-    WC()->cart->set_session();
-    WC()->cart->maybe_set_cart_cookies();
+    zorafe_persist_ajax_cart();
 
     wp_send_json_success( array(
-        'checkoutUrl' => wc_get_checkout_url(),
+        'checkoutUrl' => wp_make_link_relative( wc_get_checkout_url() ),
     ) );
 }
 add_action( 'wp_ajax_zorafe_prepare_selected_checkout', 'zorafe_ajax_prepare_selected_checkout' );
@@ -1741,9 +1819,7 @@ add_filter( 'woocommerce_update_order_review_fragments', function( $fragments ) 
 } );
 
 function zorafe_ajax_apply_checkout_coupon() {
-    check_ajax_referer( 'zorafe_ajax_nonce', 'nonce' );
-
-    if ( ! function_exists( 'WC' ) || ! WC()->cart ) {
+    if ( ! zorafe_bootstrap_ajax_cart( true ) ) {
         wp_send_json_error( array( 'message' => 'Coupon is not available' ) );
     }
 
@@ -1781,8 +1857,7 @@ function zorafe_ajax_apply_checkout_coupon() {
         wp_send_json_error( array( 'message' => 'Coupon is not available' ) );
     }
 
-    WC()->cart->calculate_totals();
-    WC()->cart->set_session();
+    zorafe_persist_ajax_cart();
 
     wp_send_json_success( array(
         'message' => 'Coupon "' . strtoupper( $code ) . '" applied!',
@@ -1793,9 +1868,7 @@ add_action( 'wp_ajax_zorafe_apply_checkout_coupon', 'zorafe_ajax_apply_checkout_
 add_action( 'wp_ajax_nopriv_zorafe_apply_checkout_coupon', 'zorafe_ajax_apply_checkout_coupon' );
 
 function zorafe_ajax_remove_checkout_coupon() {
-    check_ajax_referer( 'zorafe_ajax_nonce', 'nonce' );
-
-    if ( ! function_exists( 'WC' ) || ! WC()->cart ) {
+    if ( ! zorafe_bootstrap_ajax_cart( true ) ) {
         wp_send_json_error( array( 'message' => 'Cart unavailable.' ) );
     }
 
@@ -1807,8 +1880,7 @@ function zorafe_ajax_remove_checkout_coupon() {
         if ( function_exists( 'wc_clear_notices' ) ) {
             wc_clear_notices();
         }
-        WC()->cart->calculate_totals();
-        WC()->cart->set_session();
+        zorafe_persist_ajax_cart();
     }
 
     wp_send_json_success( array(

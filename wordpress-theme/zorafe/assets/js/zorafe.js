@@ -337,15 +337,33 @@
   async function postAjax(action, payload) {
     const body = new URLSearchParams({
       action,
-      nonce: cfg.nonce,
+      nonce: cfg.nonce || "",
       ...payload,
     });
-    const res = await fetch(cfg.ajaxUrl, {
+    const ajaxUrl = cfg.ajaxUrl || "/wp-admin/admin-ajax.php";
+    const res = await fetch(ajaxUrl, {
       method: "POST",
+      credentials: "same-origin",
+      cache: "no-store",
       headers: { "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8" },
       body: body.toString(),
     });
-    return res.json();
+    const text = await res.text();
+    let parsed = null;
+    try {
+      parsed = JSON.parse(text);
+    } catch (_) {
+      parsed = null;
+    }
+    if (!parsed || typeof parsed !== "object") {
+      return {
+        success: false,
+        data: {
+          message: "Could not connect to cart service. Please refresh and try again.",
+        },
+      };
+    }
+    return parsed;
   }
 
   function formatTkBdt(amount) {
@@ -415,17 +433,18 @@
   }
 
   function applyDrawerResponse(json) {
-    if (!json || !json.data) return;
-    if (typeof json.data.cartCount === "number") {
-      updateCartBadges(json.data.cartCount);
+    if (!json) return;
+    const data = json.data && typeof json.data === "object" ? json.data : {};
+    if (typeof data.cartCount === "number") {
+      updateCartBadges(data.cartCount);
     }
-    if (json.data.drawerHtml && cartPanel) {
-      cartPanel.innerHTML = json.data.drawerHtml;
+    if (data.drawerHtml && cartPanel) {
+      cartPanel.innerHTML = data.drawerHtml;
     }
-    if (!json.success && json.data.message) {
+    if (!json.success) {
       const notice = document.getElementById("zorafe-drawer-notice");
       if (notice) {
-        notice.textContent = json.data.message;
+        notice.textContent = data.message || "Could not update cart. Please try again.";
         notice.classList.remove("hidden");
       }
     }
@@ -701,8 +720,12 @@
       if (openQuickAddModal(productId)) {
         return;
       }
-      const json = await postAjax("zorafe_add_to_cart", { product_id: productId, quantity: 1 });
-      applyDrawerResponse(json);
+      try {
+        const json = await postAjax("zorafe_add_to_cart", { product_id: productId, quantity: 1 });
+        applyDrawerResponse(json);
+      } catch (err) {
+        applyDrawerResponse({ success: false, data: { message: "Could not add item to bag. Please try again." } });
+      }
       openCartDrawer();
       return;
     }
@@ -1465,41 +1488,63 @@
 
   if (pdpAdd) {
     pdpAdd.addEventListener("click", async () => {
+      if (pdpAdd.disabled) return;
       const pid = pdpAdd.getAttribute("data-product-id");
       const varId = pdpAdd.getAttribute("data-variation-id") || "0";
       const size = pdpAdd.getAttribute("data-size") || "";
       const attrKey = pdpAdd.getAttribute("data-attr-key") || "attribute_size";
-      const json = await postAjax("zorafe_add_to_cart", {
-        product_id: pid,
-        variation_id: varId,
-        size,
-        attr_key: attrKey,
-        quantity: pdpQty,
-      });
-      applyDrawerResponse(json);
+      const origTxt = pdpAdd.textContent;
+      pdpAdd.disabled = true;
+      pdpAdd.textContent = "ADDING...";
+      try {
+        const json = await postAjax("zorafe_add_to_cart", {
+          product_id: pid,
+          variation_id: varId,
+          size,
+          attr_key: attrKey,
+          quantity: pdpQty,
+        });
+        applyDrawerResponse(json);
+      } catch (err) {
+        applyDrawerResponse({ success: false, data: { message: "Could not add item to bag. Please try again." } });
+      } finally {
+        pdpAdd.disabled = false;
+        pdpAdd.textContent = origTxt;
+      }
       openCartDrawer();
     });
   }
   if (pdpBuyNow) {
     pdpBuyNow.addEventListener("click", async () => {
+      if (pdpBuyNow.disabled) return;
       const pid = pdpBuyNow.getAttribute("data-product-id");
       const varId = pdpBuyNow.getAttribute("data-variation-id") || "0";
       const size = pdpBuyNow.getAttribute("data-size") || "";
       const attrKey = pdpBuyNow.getAttribute("data-attr-key") || "attribute_size";
-      const json = await postAjax("zorafe_add_to_cart", {
-        product_id: pid,
-        variation_id: varId,
-        size,
-        attr_key: attrKey,
-        quantity: pdpQty,
-        buy_now: "1",
-      });
-      if (json && json.success) {
-        window.location.href = cfg.checkoutUrl;
-      } else {
+      const origTxt = pdpBuyNow.textContent;
+      pdpBuyNow.disabled = true;
+      pdpBuyNow.textContent = "PROCESSING...";
+      try {
+        const json = await postAjax("zorafe_add_to_cart", {
+          product_id: pid,
+          variation_id: varId,
+          size,
+          attr_key: attrKey,
+          quantity: pdpQty,
+          buy_now: "1",
+        });
+        if (json && json.success) {
+          navigatingToCheckout = true;
+          window.location.href = cfg.checkoutUrl || "/checkout/";
+          return;
+        }
         applyDrawerResponse(json);
-        openCartDrawer();
+      } catch (err) {
+        applyDrawerResponse({ success: false, data: { message: "Could not proceed to checkout. Please try again." } });
       }
+      pdpBuyNow.disabled = false;
+      pdpBuyNow.textContent = origTxt;
+      openCartDrawer();
     });
   }
 
@@ -1626,6 +1671,7 @@
   // 10. Real-Time Live Stock Tracking (PDP, Cart Drawer, Cart & Checkout + OK-before-remove Modal)
   let stockModalOpen = false;
   let liveCheckBusy = false;
+  let navigatingToCheckout = false;
   let pendingDepletedKeys = [];
 
   function setCheckoutLocked(locked) {
@@ -1743,7 +1789,7 @@
   }
 
   async function checkLiveStock() {
-    if (stockModalOpen || liveCheckBusy) return;
+    if (stockModalOpen || liveCheckBusy || navigatingToCheckout) return;
 
     const pdpId = pdpAdd ? pdpAdd.getAttribute("data-product-id") : "";
     const pathClean = window.location.pathname.replace(/\/+$/, "");

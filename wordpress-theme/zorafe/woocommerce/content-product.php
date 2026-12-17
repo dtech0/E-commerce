@@ -62,18 +62,19 @@ if ( empty( $card_sizes ) ) {
 }
 ?>
 <div class="group relative flex flex-col bg-white" data-product-card data-is-new="<?php echo $is_new ? '1' : '0'; ?>" data-is-best="<?php echo $is_best ? '1' : '0'; ?>">
-    <div class="relative aspect-[4/5] w-full overflow-hidden rounded-md bg-[#f5f5f5]">
+    <div class="relative aspect-[4/5] w-full overflow-hidden rounded-md bg-[#f5f5f5]" style="aspect-ratio:4/5;">
         <button type="button" data-zorafe-wishlist-btn="<?php echo esc_attr( $item->get_id() ); ?>" aria-label="Toggle Wishlist" class="zorafe-wish-card-btn <?php echo $in_wishlist ? 'is-wishlisted' : ''; ?>">
             <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7">
                 <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
             </svg>
         </button>
-        <a href="<?php echo esc_url( $item->get_permalink() ); ?>" class="zorafe-card-media-link block h-full w-full">
+        <a href="<?php echo esc_url( $item->get_permalink() ); ?>" class="zorafe-card-media-link absolute inset-0 z-[1] block h-full w-full" style="position:absolute;inset:0;z-index:1;display:block;width:100%;height:100%;">
             <img
                 src="<?php echo esc_url( $main_img ); ?>"
                 alt="<?php echo esc_attr( $item->get_name() ); ?>"
                 loading="lazy"
-                class="zorafe-card-img-main h-full w-full object-cover object-center transition-transform duration-500 <?php echo $second_img ? 'has-alt' : ''; ?>"
+                class="zorafe-card-img-main absolute inset-0 h-full w-full object-cover object-center transition-transform duration-500 <?php echo $second_img ? 'has-alt' : ''; ?>"
+                style="position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;object-position:center;"
             />
             <?php if ( $second_img ) : ?>
                 <img
@@ -81,12 +82,13 @@ if ( empty( $card_sizes ) ) {
                     alt="<?php echo esc_attr( $item->get_name() ); ?>"
                     loading="lazy"
                     class="zorafe-card-img-alt absolute inset-0 h-full w-full object-cover object-center"
+                    style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;"
                 />
             <?php endif; ?>
         </a>
 
         <!-- Top-Right Badges -->
-        <div class="pointer-events-none absolute top-2.5 right-2.5 flex flex-col items-end gap-1">
+        <div class="pointer-events-none absolute top-2.5 right-2.5 z-10 flex flex-col items-end gap-1">
             <?php if ( $is_new && $in_stock ) : ?>
                 <span class="rounded-[2px] bg-[#e60000] px-2.5 py-0.5 text-[10px] font-bold tracking-wider text-white uppercase">NEW</span>
             <?php endif; ?>

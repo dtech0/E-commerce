@@ -110,10 +110,13 @@ add_action( 'woocommerce_check_cart_items', 'zorafe_defer_stock_notice_to_modal'
  * AJAX 1: Check live stock for Cart items & optional Single Product Page
  */
 function zorafe_ajax_check_live_stock() {
-    check_ajax_referer( 'zorafe_ajax_nonce', 'nonce' );
-
-    if ( function_exists( 'wc_load_cart' ) && ( ! function_exists( 'WC' ) || is_null( WC()->cart ) ) ) {
-        wc_load_cart();
+    if ( function_exists( 'zorafe_bootstrap_ajax_cart' ) ) {
+        zorafe_bootstrap_ajax_cart( false );
+    } else {
+        nocache_headers();
+        if ( function_exists( 'wc_load_cart' ) && ( ! function_exists( 'WC' ) || is_null( WC()->cart ) ) ) {
+            wc_load_cart();
+        }
     }
 
     $pdp_id       = isset( $_POST['pdp_product_id'] ) ? absint( $_POST['pdp_product_id'] ) : 0;
@@ -202,10 +205,13 @@ add_action( 'wp_ajax_nopriv_zorafe_check_live_stock', 'zorafe_ajax_check_live_st
  * AJAX 2: Remove 0-stock / unavailable items ONLY after user clicks "OK" on popup
  */
 function zorafe_ajax_confirm_remove_unavailable() {
-    check_ajax_referer( 'zorafe_ajax_nonce', 'nonce' );
-
-    if ( function_exists( 'wc_load_cart' ) && ( ! function_exists( 'WC' ) || is_null( WC()->cart ) ) ) {
-        wc_load_cart();
+    if ( function_exists( 'zorafe_bootstrap_ajax_cart' ) ) {
+        zorafe_bootstrap_ajax_cart( true );
+    } else {
+        nocache_headers();
+        if ( function_exists( 'wc_load_cart' ) && ( ! function_exists( 'WC' ) || is_null( WC()->cart ) ) ) {
+            wc_load_cart();
+        }
     }
 
     $keys_raw = isset( $_POST['keys'] ) ? sanitize_text_field( wp_unslash( $_POST['keys'] ) ) : '';
@@ -221,9 +227,13 @@ function zorafe_ajax_confirm_remove_unavailable() {
                 WC()->cart->remove_cart_item( $cart_item_key );
             }
         }
-        WC()->cart->calculate_totals();
-        WC()->cart->set_session();
-        WC()->cart->maybe_set_cart_cookies();
+        if ( function_exists( 'zorafe_persist_ajax_cart' ) ) {
+            zorafe_persist_ajax_cart();
+        } else {
+            WC()->cart->calculate_totals();
+            WC()->cart->set_session();
+            WC()->cart->maybe_set_cart_cookies();
+        }
         if ( function_exists( 'wc_clear_notices' ) ) {
             wc_clear_notices();
         }
