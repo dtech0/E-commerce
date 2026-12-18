@@ -443,9 +443,15 @@ $social_posts = array(
 
     <div class="overflow-hidden border-y border-neutral-800 bg-black py-2.5 text-white">
         <div class="animate-marquee items-center gap-8 text-[11px] font-medium tracking-[0.16em] uppercase">
-            <?php foreach ( array_merge( $why_items, $why_items ) as $w_item ) : ?>
+            <?php foreach ( array_merge( $why_items, $why_items ) as $w_item ) :
+                $is_hotline = (bool) preg_match( '/(\+?880|01\d{3,}|hotline)/i', $w_item );
+                ?>
                 <span class="inline-flex items-center gap-8">
-                    <span><?php echo esc_html( $w_item ); ?></span>
+                    <?php if ( $is_hotline ) : ?>
+                        <span style="font-size:14px; font-weight:800; color:#ffffff; letter-spacing:0.14em;"><?php echo esc_html( $w_item ); ?></span>
+                    <?php else : ?>
+                        <span><?php echo esc_html( $w_item ); ?></span>
+                    <?php endif; ?>
                     <span class="text-neutral-500">-</span>
                 </span>
             <?php endforeach; ?>
