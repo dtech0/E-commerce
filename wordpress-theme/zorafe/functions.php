@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-define( 'ZORAFE_VERSION', '2.9.55' );
+define( 'ZORAFE_VERSION', '2.9.58' );
 
 /**
  * Dynamically rewrite non-production dev host URLs (localhost / 127.0.0.1) to the active

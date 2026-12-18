@@ -5,9 +5,26 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
+nocache_headers();
+do_action( 'litespeed_control_set_nocache', 'Zorafe Store Admin' );
+
+$tab  = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : 'orders';
+$base = get_permalink();
+
 $notice = function_exists( 'zorafe_process_store_admin_actions' ) ? zorafe_process_store_admin_actions() : null;
-$tab    = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : 'orders';
-$base   = get_permalink();
+if ( 'POST' === ( $_SERVER['REQUEST_METHOD'] ?? '' ) && ! empty( $notice ) && is_user_logged_in() ) {
+    set_transient( 'zorafe_admin_notice_' . get_current_user_id(), $notice, 60 );
+    wp_safe_redirect( add_query_arg( array( 'tab' => $tab, 'za_notice' => '1', 't' => time() ), $base ) );
+    exit;
+}
+if ( empty( $notice ) && isset( $_GET['za_notice'] ) && is_user_logged_in() ) {
+    $t_key  = 'zorafe_admin_notice_' . get_current_user_id();
+    $saved  = get_transient( $t_key );
+    if ( is_array( $saved ) ) {
+        $notice = $saved;
+        delete_transient( $t_key );
+    }
+}
 
 ?>
 <!DOCTYPE html>

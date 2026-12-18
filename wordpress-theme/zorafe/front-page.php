@@ -1030,21 +1030,27 @@ $social_posts = array(
         ?>
         <section class="zorafe-community-sec">
             <div class="zorafe-community-head">
-                <h2 class="zorafe-community-title">TRUSTED BY COMMUNITY</h2>
+                <h2 class="zorafe-community-title">THE ZORAFE COMMUNITY</h2>
+                <p class="zorafe-community-sub">STYLE IS PERSONAL. ELEGANCE IS TIMELESS.</p>
             </div>
-            <div class="zorafe-community-grid">
-                <?php foreach ( $comm_js_items as $c_idx => $cm ) : ?>
-                    <button
-                        type="button"
-                        class="zorafe-community-card"
-                        data-zorafe-comm-idx="<?php echo esc_attr( $c_idx ); ?>"
-                        aria-label="<?php echo esc_attr( $cm['name'] . ' — ' . $cm['caption'] ); ?>"
-                    >
-                        <img src="<?php echo esc_url( $cm['image'] ); ?>" alt="<?php echo esc_attr( $cm['caption'] ); ?>" loading="lazy" class="zorafe-community-img" />
-                        <span class="zorafe-community-hover" aria-hidden="true"></span>
-                    </button>
-                <?php endforeach; ?>
+            <div class="zorafe-community-marquee-wrap">
+                <div class="zorafe-community-grid">
+                    <?php for ( $comm_pass = 0; $comm_pass < 2; $comm_pass++ ) : ?>
+                        <?php foreach ( $comm_js_items as $c_idx => $cm ) : ?>
+                            <button
+                                type="button"
+                                class="zorafe-community-card"
+                                data-zorafe-comm-idx="<?php echo esc_attr( $c_idx ); ?>"
+                                aria-label="<?php echo esc_attr( $cm['name'] . ' — ' . $cm['caption'] ); ?>"
+                            >
+                                <img src="<?php echo esc_url( $cm['image'] ); ?>" alt="<?php echo esc_attr( $cm['caption'] ); ?>" loading="lazy" class="zorafe-community-img" />
+                                <span class="zorafe-community-hover" aria-hidden="true"></span>
+                            </button>
+                        <?php endforeach; ?>
+                    <?php endfor; ?>
+                </div>
             </div>
+            <p class="zorafe-community-foot">DISCOVER THE WORLD OF ZORAFE</p>
         </section>
 
         <!-- Community 2-Column Lightbox Modal -->

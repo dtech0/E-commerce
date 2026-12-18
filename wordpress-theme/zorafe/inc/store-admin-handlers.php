@@ -803,11 +803,13 @@ function zorafe_process_store_admin_actions() {
         if ( $is_edit ) {
             $items[ $edit_idx ] = $entry;
             update_option( 'zorafe_community_items', array_values( $items ) );
+            do_action( 'litespeed_purge_all' );
             return array( 'type' => 'success', 'text' => 'Community photo updated!' );
         }
 
         array_unshift( $items, $entry );
         update_option( 'zorafe_community_items', array_values( $items ) );
+        do_action( 'litespeed_purge_all' );
         return array( 'type' => 'success', 'text' => 'New Community photo added to homepage!' );
     }
 
@@ -1303,6 +1305,7 @@ add_action( 'wp_ajax_zorafe_remove_deal_of_day', 'zorafe_ajax_remove_deal_of_day
  * AJAX: Remove a "Trusted by Community" Photo
  */
 function zorafe_ajax_delete_community_item() {
+    nocache_headers();
     if ( ! current_user_can( 'manage_woocommerce' ) ) {
         wp_send_json_error( array( 'message' => 'Unauthorized' ) );
     }
@@ -1317,6 +1320,7 @@ function zorafe_ajax_delete_community_item() {
 
     unset( $items[ $idx ] );
     update_option( 'zorafe_community_items', array_values( $items ) );
+    do_action( 'litespeed_purge_all' );
 
     wp_send_json_success( array( 'message' => 'Community photo removed.' ) );
 }
